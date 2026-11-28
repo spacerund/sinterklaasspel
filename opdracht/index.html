@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verzin een opdracht voor de Sint</title>
+<meta name="description" content="De Sint vraagt je om een opdracht voor het Sinterklaasspel.">
+<meta property="og:title" content="Verzin een opdracht voor de Sint">
+<meta property="og:description" content="Schrijf een opdracht of quizvraag voor het Grote Boek van de Sint.">
+<meta property="og:image" content="https://sinterklaasspel.app/img/landing/groeten.webp">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120404">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Gastenpagina (28 nov): een gast schrijft een opdracht of quizvraag voor het spel van de organisator.
+     Zelfde stijl als de landingspagina. Vooral op de telefoon: smal, één kolom, grote velden. Geen ronde knoppen, geen emoji. */
+  :root {
+    --nacht: #120404; --nacht-2: #1b0707;
+    --goud: #d9b45a; --goud-licht: #f1d68a; --goud-zacht: rgba(217,180,90,.35);
+    --tekst: #f3e6c8; --tekst-zacht: rgba(243,230,200,.68);
+    --papier: #efe2c4; --inkt: #2b1a10; --inkt-zacht: #6a5038; --rood: #8a1c16;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--nacht); color: var(--tekst); font: 400 19px/1.6 "EB Garamond", Georgia, serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 0 1.3rem 4rem; }
+  .klein-kop { font-family: "IM Fell English SC", serif; letter-spacing: .26em; font-size: .9rem; color: var(--goud); text-transform: lowercase; }
+  h1 { font: 400 clamp(2.2rem, 9vw, 3rem)/1.1 "IM Fell English", serif; margin: .25em 0 .4em; color: var(--goud-licht); }
+  .lijn { display: block; width: 64px; height: 1px; background: var(--goud); margin: 0 0 1.4rem; opacity: .7; }
+  p { margin: 0 0 1rem; }
+  .zacht { color: var(--tekst-zacht); }
+
+  /* kop met de Sint */
+  .kop { position: relative; height: 46vh; min-height: 260px; max-height: 420px; background: url(../img/landing/kamer.webp) 72% 22% / cover no-repeat; }
+  .kop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--nacht) 4%, rgba(18,4,4,.25) 55%, rgba(18,4,4,.1)); }
+  .kop + main { margin-top: -4.5rem; position: relative; }
+
+  /* soort kiezen: twee vlakken, geen pillen */
+  .soorten { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 1.6rem 0 1.4rem; }
+  .soorten button { font: 400 1.05rem "IM Fell English SC", serif; letter-spacing: .12em; color: var(--tekst-zacht); background: transparent;
+    border: 1px solid var(--goud-zacht); padding: .9rem .6rem; cursor: pointer; }
+  .soorten button[aria-pressed=true] { color: #1d0a04; background: linear-gradient(#ecd08a, #c99d43); border-color: #f1d68a; }
+
+  label.veld { display: grid; gap: .35rem; margin: 0 0 1.2rem; font: 400 .82rem "IM Fell English SC", serif; letter-spacing: .18em; color: var(--goud); }
+  textarea, input[type=text] { width: 100%; margin-top: .35rem; font: 400 1.15rem/1.45 "EB Garamond", serif; color: var(--tekst); background: rgba(243,230,200,.05);
+    border: 1px solid var(--goud-zacht); padding: .7rem .8rem; resize: vertical; letter-spacing: 0; }
+  textarea:focus, input[type=text]:focus { outline: none; border-color: var(--goud); }
+  .tip { font: italic 400 .98rem/1.45 "EB Garamond", serif; color: var(--tekst-zacht); letter-spacing: 0; }
+
+  .antwoord { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .7rem; margin: 0 0 .6rem; }
+  .antwoord input[type=radio] { appearance: none; width: 1.5rem; height: 1.5rem; border: 1px solid var(--goud-zacht); margin: 0; cursor: pointer; display: grid; place-content: center; }
+  .antwoord input[type=radio]:checked { border-color: var(--goud); background: var(--goud); }
+  .antwoord input[type=radio]:checked::after { content: "\2713"; color: #1d0a04; font-size: 1rem; line-height: 1; }
+
+  /* wat er na afloop gebeurt: dezelfde keuzes als de wizard in het spel */
+  .gevolg { border: 0; padding: 0; margin: 0 0 1.4rem; }
+  .gevolg legend { padding: 0; margin: 0 0 .5rem; font: 400 .82rem "IM Fell English SC", serif; letter-spacing: .18em; color: var(--goud); }
+  .keuze { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; padding: .55rem 0; border-top: 1px solid rgba(217,180,90,.14); cursor: pointer; }
+  .keuze input { appearance: none; width: 1.35rem; height: 1.35rem; border: 1px solid var(--goud-zacht); margin: .15rem 0 0; display: grid; place-content: center; cursor: pointer; }
+  .keuze input:checked { border-color: var(--goud); background: var(--goud); }
+  .keuze input:checked::after { content: "\2713"; color: #1d0a04; font-size: .9rem; line-height: 1; }
+  .keuze small { display: block; color: var(--tekst-zacht); font-style: italic; font-size: .92rem; }
+  .aan { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; }
+  .aan button { font: 400 .95rem "EB Garamond", serif; color: var(--tekst-zacht); background: transparent; border: 1px solid var(--goud-zacht); padding: .35rem .8rem; cursor: pointer; }
+  .aan button[aria-pressed=true] { color: #1d0a04; background: var(--goud); border-color: var(--goud); }
+  .na-afloop { margin: -1rem 0 1.8rem; font-size: .95rem; color: var(--tekst-zacht); }
+  .na-afloop b { font-weight: 400; color: var(--goud); font-family: "IM Fell English SC", serif; letter-spacing: .08em; margin-right: .35rem; }
+
+  /* voorbeeld: zo komt het in het Grote Boek */
+  .boek { display: grid; grid-template-columns: .8fr 1.2fr; margin: .4rem 0 1.8rem; background: #5c1410; padding: .55rem; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .boek::after { content: ""; position: absolute; left: calc(.55rem + (100% - 1.1rem) * .4 - 2px); top: 0; bottom: -10px; width: 4px; background: #b3261e; }
+  .blad { background: radial-gradient(ellipse at 50% 40%, #f4ead2, #e5d4ad); color: var(--inkt); padding: 1.1rem .9rem; min-height: 10rem; }
+  .blad.links { text-align: center; display: grid; align-content: center; gap: .2rem; border-right: 1px solid rgba(90,60,30,.25); }
+  .blad.links .wie { font: 400 1rem "IM Fell English SC", serif; letter-spacing: .12em; color: var(--rood); }
+  .blad.links .voor { font: italic 400 .85rem "IM Fell English", serif; color: var(--inkt-zacht); }
+  .blad.rechts { font: 400 1.05rem/1.4 "IM Fell English", serif; display: grid; align-content: center; text-align: center; }
+  .blad.rechts ol { list-style: none; padding: 0; margin: .5rem 0 0; text-align: left; font-size: .92rem; }
+  .blad.rechts ol li { margin: .1rem 0; } .blad.rechts ol b { font-weight: 400; margin-right: .4rem; color: var(--rood); }
+  .leeg { color: rgba(43,26,16,.4); font-style: italic; }
+
+  .knop { display: block; width: 100%; font: 400 1.1rem "IM Fell English SC", serif; letter-spacing: .16em; color: #1d0a04; cursor: pointer;
+    background: linear-gradient(#ecd08a, #c99d43); border: 1px solid #f1d68a; padding: 1rem; }
+  .knop:disabled { opacity: .5; cursor: default; }
+  .knop.stil { color: var(--goud-licht); background: transparent; border-color: var(--goud-zacht); }
+  .fout { color: #f0a090; min-height: 1.6em; margin: .6rem 0 0; font-style: italic; }
+  .klein { font-size: .9rem; color: var(--tekst-zacht); margin-top: 1.6rem; }
+  [hidden] { display: none !important; }
+  .bedankt { text-align: center; padding-top: 1rem; }
+  .bedankt h1 { margin-top: .3em; }
+</style>
+</head>
+<body>
+<div class="kop"></div>
+<main>
+  <section id="schrijf" hidden>
+    <div class="klein-kop">Een verzoek van de Sint</div>
+    <h1>Verzin een opdracht</h1>
+    <span class="lijn"></span>
+    <p id="voor-wie"></p>
+    <p class="zacht">Tijdens het spel slaat de Sint af en toe zijn Grote Boek open en leest een opdracht voor aan wie er aan de beurt is. Schrijf er een bij. Hij is een verrassing voor de anderen.</p>
+
+    <div class="soorten" role="group" aria-label="Wat wil je schrijven?">
+      <button type="button" data-soort="opdracht" aria-pressed="true">Een opdracht</button>
+      <button type="button" data-soort="vraag" aria-pressed="false">Een quizvraag</button>
+    </div>
+
+    <div id="als-opdracht">
+      <label class="veld">Wat moet wie aan de beurt is doen?
+        <span class="tip">De Sint noemt eerst de naam van wie er aan de beurt is en leest dan jouw opdracht voor. Je weet niet wie hem krijgt, dus schrijf hem zo dat iedereen aan tafel hem kan doen.</span>
+        <textarea id="opdracht" rows="3" maxlength="260" placeholder="Zing een lied voor de Sint"></textarea>
+      </label>
+    </div>
+
+    <div id="als-vraag" hidden>
+      <label class="veld">De vraag
+        <textarea id="vraag" rows="2" maxlength="260" placeholder="Hoe heet het paard van de Sint?"></textarea>
+      </label>
+      <label class="veld" style="margin-bottom:.5rem">Vier antwoorden <span class="tip">Vink het goede aan.</span></label>
+      <div id="antwoorden"></div>
+    </div>
+
+    <fieldset class="gevolg" id="winst">
+      <legend id="winst-kop">Als het gelukt is</legend>
+      <label class="keuze"><input type="radio" name="winst" value="0" checked><span>Een cadeau, zoals bij de ronde hoort<small>In ronde 1 is dat een cadeau van de stapel.</small></span></label>
+      <label class="keuze"><input type="radio" name="winst" value="1"><span>Een cadeau afpakken van iemand<small>In elke ronde, ook als er nog een stapel ligt.</small></span></label>
+      <label class="keuze"><input type="radio" name="winst" value="2"><span>Niets, het is voor de lol</span></label>
+    </fieldset>
+    <fieldset class="gevolg" id="verlies">
+      <legend id="verlies-kop">Als het niet lukt</legend>
+      <label class="keuze"><input type="radio" name="verlies" value="0" checked><span>Er gebeurt niets</span></label>
+      <label class="keuze"><input type="radio" name="verlies" value="1"><span>Een cadeau weggeven
+        <span class="aan" id="aan" hidden><button type="button" data-aan="links" aria-pressed="true">aan de linkerbuur</button><button type="button" data-aan="rechts" aria-pressed="false">aan de rechterbuur</button><button type="button" data-aan="iemand" aria-pressed="false">aan iemand anders</button></span></span></label>
+      <label class="keuze"><input type="radio" name="verlies" value="2"><span>Een cadeau terugleggen op de stapel<small>Alleen in ronde 1. Daarna is er geen stapel meer.</small></span></label>
+    </fieldset>
+
+    <div class="klein-kop" style="margin-top:1.4rem">Zo komt hij in het boek</div>
+    <div class="boek" aria-hidden="true">
+      <div class="blad links"><span class="wie" id="b-wie">Sint zegt</span><span>&#10022; &#10022; &#10022;</span><span class="voor">voor Anna</span></div>
+      <div class="blad rechts" id="b-tekst"></div>
+    </div>
+    <p class="na-afloop" id="na-afloop"></p>
+
+    <label class="veld">Je naam <span class="tip">Mag leeg blijven. Alleen wie het spel klaarzet ziet hem.</span>
+      <input type="text" id="van" maxlength="30" autocomplete="given-name">
+    </label>
+    <button type="button" class="knop" id="stuur">Stuur naar de Sint</button>
+    <p class="fout" id="fout" role="alert"></p>
+    <p class="klein">Wie het spel klaarzet, leest je opdracht eerst en zet hem dan in het spel. Er wordt niets anders bewaard dan wat je hier schrijft, en alleen tot hij is opgehaald.</p>
+  </section>
+
+  <section id="bedankt" class="bedankt" hidden>
+    <div class="klein-kop">De Sint heeft hem</div>
+    <h1>Dank je wel!</h1>
+    <p class="zacht">Hij ligt in de brievenbus. Misschien leest de Sint hem op pakjesavond voor.</p>
+    <button type="button" class="knop stil" id="nog-een">Nog een verzinnen</button>
+  </section>
+
+  <section id="dicht" hidden>
+    <div class="klein-kop">Brievenbus van de Sint</div>
+    <h1 id="dicht-kop">Deze link werkt niet</h1>
+    <span class="lijn"></span>
+    <p class="zacht" id="dicht-tekst">Vraag wie het spel klaarzet om een nieuwe link.</p>
+  </section>
+</main>
+
+<script src="../spel/brievenbus.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const code = (location.hash.slice(1) || new URLSearchParams(location.search).get('b') || '').toUpperCase();
+  let soort = 'opdracht', goed = 0, aan = 'links';
+  const keuze = n => +document.querySelector(`input[name=${n}]:checked`).value;
+  const WINST = ['een cadeau, zoals bij de ronde hoort', 'een cadeau afpakken van iemand', 'niets, het is voor de lol'];
+  const AAN = { links: 'de linkerbuur', rechts: 'de rechterbuur', iemand: 'iemand anders' };
+  const verliesZin = () => ['er gebeurt niets', 'een cadeau weggeven aan ' + AAN[aan], 'een cadeau terugleggen op de stapel'][keuze('verlies')];
+
+  // vier antwoordvelden met een vinkje voor het goede
+  $('antwoorden').innerHTML = [0, 1, 2, 3].map(i => `<div class="antwoord"><input type="radio" name="goed" value="${i}" ${i ? '' : 'checked'} aria-label="Antwoord ${'ABCD'[i]} is goed">
+    <input type="text" data-antwoord="${i}" maxlength="60" placeholder="Antwoord ${'ABCD'[i]}"></div>`).join('');
+
+  // 'Zing een lied' wordt 'Anna, zing een lied' (afkortingen als 'TV' blijven staan)
+  const klein = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const antwoorden = () => [...document.querySelectorAll('[data-antwoord]')].map(i => i.value.trim());
+  function voorbeeld() {
+    const b = $('b-tekst'), vr = soort === 'vraag';
+    $('winst-kop').textContent = vr ? 'Bij een goed antwoord' : 'Als het gelukt is';
+    $('verlies-kop').textContent = vr ? 'Bij een fout antwoord' : 'Als het niet lukt';
+    $('aan').hidden = keuze('verlies') !== 1;
+    $('na-afloop').innerHTML = `<b>${vr ? 'Goed?' : 'Gedaan?'}</b>${WINST[keuze('winst')]}.<br><b>${vr ? 'Fout?' : 'Niet gedaan?'}</b>${verliesZin()[0].toUpperCase() + verliesZin().slice(1)}.`
+      .replace(/<\/b>(\w)/, (m, c) => '</b>' + c.toUpperCase());
+    $('b-wie').textContent = soort === 'vraag' ? 'Sint vraagt' : 'Sint zegt';
+    if (soort === 'opdracht') {
+      const t = $('opdracht').value.trim();
+      b.innerHTML = t ? 'Anna, ' + esc(klein(t)) : '<span class="leeg">Anna, ...</span>';
+    } else {
+      const v = $('vraag').value.trim(), a = antwoorden();
+      b.innerHTML = (v ? esc(v) : '<span class="leeg">Je vraag</span>') +
+        `<ol>${a.map((x, i) => `<li><b>${'ABCD'[i]}</b>${x ? esc(x) : '<span class="leeg">...</span>'}</li>`).join('')}</ol>`;
+    }
+  }
+  function kies(s) {
+    soort = s;
+    document.querySelectorAll('[data-soort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.soort === s));
+    $('als-opdracht').hidden = s !== 'opdracht'; $('als-vraag').hidden = s !== 'vraag';
+    $('fout').textContent = ''; voorbeeld();
+  }
+  document.querySelectorAll('[data-soort]').forEach(b => b.addEventListener('click', () => kies(b.dataset.soort)));
+  document.addEventListener('input', voorbeeld);
+  document.addEventListener('change', e => { if (e.target.name === 'goed') goed = +e.target.value; voorbeeld(); });
+  document.querySelectorAll('[data-aan]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); aan = b.dataset.aan;
+    document.querySelectorAll('[data-aan]').forEach(x => x.setAttribute('aria-pressed', x === b)); voorbeeld();
+  }));
+
+  function dicht(kop, tekst) { $('dicht-kop').textContent = kop; $('dicht-tekst').textContent = tekst; $('dicht').hidden = false; $('schrijf').hidden = true; }
+
+  $('stuur').addEventListener('click', async () => {
+    const tekst = (soort === 'vraag' ? $('vraag') : $('opdracht')).value.trim();
+    const inzending = { soort, tekst, van: $('van').value.trim(), winst: keuze('winst'), verlies: keuze('verlies'), aan };
+    if (tekst.length < 4) return void ($('fout').textContent = soort === 'vraag' ? 'Schrijf eerst je vraag.' : 'Schrijf eerst je opdracht.');
+    if (soort === 'vraag') {
+      const a = antwoorden();
+      if (a.some(x => !x)) return void ($('fout').textContent = 'Vul alle vier de antwoorden in.');
+      Object.assign(inzending, { opties: a, goed });
+    }
+    $('stuur').disabled = true; $('fout').textContent = '';
+    try {
+      await window.__bus.stuur(code, inzending);
+      $('schrijf').hidden = true; $('bedankt').hidden = false; scrollTo(0, 0);
+    } catch (e) {
+      $('fout').textContent = e.message === 'geen verbinding' ? 'Er is geen verbinding. Probeer het zo nog eens.' : e.message[0].toUpperCase() + e.message.slice(1) + '.';
+    }
+    $('stuur').disabled = false;
+  });
+  $('nog-een').addEventListener('click', () => {
+    $('opdracht').value = ''; $('vraag').value = ''; document.querySelectorAll('[data-antwoord]').forEach(i => i.value = '');
+    $('bedankt').hidden = true; $('schrijf').hidden = false; voorbeeld(); scrollTo(0, 0);
+  });
+
+  (async () => {
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return dicht('Deze link werkt niet', 'Er mist een stukje aan de link. Vraag wie het spel klaarzet om de link opnieuw te sturen.');
+    try {
+      const s = await window.__bus.stand(code);
+      if (!s.open) return dicht('De brievenbus zit vol', 'De Sint heeft al genoeg opdrachten voor deze avond. Dank je wel!');
+      $('voor-wie').textContent = s.titel ? `Voor ${s.titel}.` : '';
+      $('voor-wie').hidden = !s.titel;
+      $('schrijf').hidden = false; voorbeeld();
+    } catch (e) {
+      if (e.message === 'geen verbinding') dicht('Geen verbinding', 'De brievenbus is nu niet te bereiken. Probeer het straks nog eens.');
+      else dicht('Deze brievenbus is er niet meer', 'Misschien is pakjesavond al voorbij. Vraag wie het spel klaarzet om een nieuwe link.');
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><!-- tot de lancering: zoekmachines overslaan (Daniel, 28 nov) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pepernotenpong</title>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0402; overflow: hidden; color: #f3e6c8; font-family: "IM Fell English", Georgia, serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .kop { font-family: "IM Fell English SC", serif; color: #e2bf62; font-size: 4.2vmin; letter-spacing: .08em; margin-bottom: 1.2vmin; }
+  canvas { display: block; box-shadow: 0 0 6vmin rgba(0,0,0,.8); border-radius: .6vmin; image-rendering: pixelated; }
+  .spelers { display: flex; justify-content: space-between; width: var(--breed, 80vw); margin-top: 1.6vmin; }
+  .speler { display: flex; align-items: center; gap: 1.4vmin; font-family: "IM Fell English SC", serif; font-size: 3.4vmin; }
+  .speler.rechts { flex-direction: row-reverse; }
+  .pads { display: flex; flex-direction: column; gap: .8vmin; }
+  .pad { width: 6vmin; height: 6vmin; display: grid; place-items: center; border-radius: .8vmin; color: #fff; font-size: 3.2vmin;
+    border: .3vmin solid rgba(0,0,0,.45); box-shadow: inset 0 -.6vmin 0 rgba(0,0,0,.22); transition: transform .08s, filter .08s; }
+  .pad.in { transform: scale(.86); filter: brightness(1.35); }
+  .roze { background: #e9579b; } .rood { background: #b8241e; } .geel { background: #f2c230; color: #3a2400; } .groen { background: #2b8a43; }
+  .melding { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: rgba(8,2,1,.62); opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .melding.zicht { opacity: 1; }
+  .melding .groot { font-family: "IM Fell English SC", serif; font-size: 9vmin; color: #e2bf62; text-shadow: 0 0 4vmin rgba(226,191,98,.4); }
+  .melding .klein { font-style: italic; font-size: 3.4vmin; margin-top: 1.5vmin; max-width: 70vmin; }
+</style>
+</head>
+<body>
+<div class="kop">Pepernotenpong</div>
+<canvas id="c"></canvas>
+<div class="spelers" id="spelers">
+  <div class="speler links"><div class="pads"><div class="pad roze" data-k="roze">&#9650;</div><div class="pad rood" data-k="rood">&#9660;</div></div><span id="naamL">Speler 1</span></div>
+  <div class="speler rechts"><div class="pads"><div class="pad geel" data-k="geel">&#9650;</div><div class="pad groen" data-k="groen">&#9660;</div></div><span id="naamR">Speler 2</span></div>
+</div>
+<div class="melding" id="melding"><div class="groot" id="groot"></div><div class="klein" id="klein"></div></div>
+<script>
+// Pepernotenpong: twee stafjes en een pepernoot. Links: roze omhoog, rood omlaag. Rechts: geel omhoog, groen omlaag.
+// Toetsen: W/S links, pijltjes rechts. Het spel eromheen stuurt {type:'pad', kleur, in} en {type:'start'}.
+// Klaar = postMessage {type:'pong-klaar', winnaar:'links'|'rechts', stand:[l, r]}.
+const q = new URLSearchParams(location.search);
+const NAAM = { links: q.get('links') || 'Speler 1', rechts: q.get('rechts') || 'Speler 2' };
+const TOT = parseInt(q.get('tot'), 10) || 5;   // eerst tot zoveel punten
+document.getElementById('naamL').textContent = NAAM.links; document.getElementById('naamR').textContent = NAAM.rechts;
+
+const B = 240, H = 150;                       // speelveld in 'pixels' (wordt grof uitvergroot)
+const c = document.getElementById('c'), g = c.getContext('2d');
+c.width = B; c.height = H;
+function maat() {
+  const s = Math.max(1, Math.floor(Math.min(innerWidth * .9 / B, innerHeight * .68 / H) * 2) / 2);
+  c.style.width = B * s + 'px'; c.style.height = H * s + 'px';
+  document.getElementById('spelers').style.setProperty('--breed', B * s + 'px');
+}
+addEventListener('resize', maat); maat();
+
+const STAF = { hoog: 40, breed: 10, snel: 115 };
+let links, rechts, bal, stand, toestand = 'wacht', wachtTot = 0, ingedrukt = {};
+function nieuw() { links = { y: H / 2 }; rechts = { y: H / 2 }; stand = [0, 0]; serveer(Math.random() < .5 ? 1 : -1); }
+function serveer(richting) {
+  const hoek = (Math.random() * .8 - .4);
+  bal = { x: B / 2, y: H / 2, vx: Math.cos(hoek) * 90 * richting, vy: Math.sin(hoek) * 90, draai: 0 };
+  wachtTot = performance.now() + 900;
+}
+
+// ---------- geluid (zacht, 8-bit) ----------
+let ac = null, hoofd = null;
+function geluidAan() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); hoofd = ac.createGain(); hoofd.gain.value = .1; hoofd.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); }
+function toon(f, d, { golf = 'square', vol = .5, tot = null, start = 0 } = {}) {
+  if (!ac) return; const t = ac.currentTime + start, o = ac.createOscillator(), v = ac.createGain();
+  o.type = golf; o.frequency.setValueAtTime(f, t); if (tot) o.frequency.exponentialRampToValueAtTime(tot, t + d);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v); v.connect(hoofd); o.start(t); o.stop(t + d + .02);
+}
+const GELUID = {
+  tik(h) { toon(h ? 660 : 440, .07, { vol: .4 }); },
+  muur() { toon(260, .05, { golf: 'triangle', vol: .5 }); },
+  punt() { toon(520, .35, { tot: 130, vol: .35 }); },
+  piep(hoog) { toon(hoog ? 1046 : 523, hoog ? .3 : .12, { vol: .3 }); },
+  fanfare() { [0, 4, 7, 12].forEach((n, i) => toon(523 * Math.pow(2, n / 12), i === 3 ? .5 : .13, { vol: .35, start: i * .13 })); },
+};
+
+// ---------- besturing ----------
+const KLEUR = { roze: ['links', -1], rood: ['links', 1], geel: ['rechts', -1], groen: ['rechts', 1] };
+function knop(kleur, aan) {
+  if (!KLEUR[kleur]) return; ingedrukt[kleur] = aan;
+  document.querySelector(`.pad[data-k="${kleur}"]`)?.classList.toggle('in', aan);
+}
+const TOETS = { KeyW: 'roze', KeyS: 'rood', ArrowUp: 'geel', ArrowDown: 'groen' };
+addEventListener('keydown', e => { if (TOETS[e.code]) { e.preventDefault(); geluidAan(); knop(TOETS[e.code], true); } });
+addEventListener('keyup', e => { if (TOETS[e.code]) knop(TOETS[e.code], false); });
+addEventListener('message', e => { if (e.data?.type === 'pad') knop(e.data.kleur, e.data.in); if (e.data?.type === 'start') start(); });
+
+// ---------- spel ----------
+function stap(dt, nu) {
+  for (const [kleur, [kant, r]] of Object.entries(KLEUR)) if (ingedrukt[kleur]) {
+    const p = kant === 'links' ? links : rechts; p.y = Math.max(STAF.hoog / 2 + 4, Math.min(H - STAF.hoog / 2 - 4, p.y + r * STAF.snel * dt));
+  }
+  if (nu < wachtTot) return;
+  bal.x += bal.vx * dt; bal.y += bal.vy * dt; bal.draai += bal.vx * dt * .05;
+  if (bal.y < 7 && bal.vy < 0 || bal.y > H - 7 && bal.vy > 0) { bal.vy *= -1; GELUID.muur(); }
+  for (const [p, x, kant] of [[links, 14, -1], [rechts, B - 14, 1]]) {
+    if (Math.sign(bal.vx) !== kant) continue;
+    if (Math.abs(bal.x - x) < 8 && Math.abs(bal.y - p.y) < STAF.hoog / 2 + 4) {
+      const raak = (bal.y - p.y) / (STAF.hoog / 2);      // waar op het stafje: bepaalt de hoek
+      const snel = Math.min(240, Math.hypot(bal.vx, bal.vy) * 1.07);
+      const hoek = raak * .9;
+      bal.vx = -kant * Math.cos(hoek) * snel; bal.vy = Math.sin(hoek) * snel; bal.x = x - kant * 9;
+      GELUID.tik(kant > 0);
+    }
+  }
+  if (bal.x < -8 || bal.x > B + 8) {
+    const scoorder = bal.x < 0 ? 1 : 0; stand[scoorder]++; GELUID.punt();
+    if (stand[scoorder] >= TOT) return einde(scoorder ? 'rechts' : 'links');
+    parent !== window && parent.postMessage({ type: 'pong-punt', stand: [...stand] }, '*');   // de Sint mag commentaar geven
+    serveer(scoorder ? -1 : 1);
+  }
+}
+
+// ---------- tekenen (pixelig: alles op hele pixels) ----------
+const GOUD = '#e2bf62';
+// staf als pixel-sprite: goud met donkere rand, grote krul bovenaan (naar het midden toe), rood bandje
+const KRUL = [
+  '..XXXXX.',
+  '.XGGGGGX',
+  'XGGXXXGGX',
+  'XGX...XGX',
+  'XGX..XGGX',
+  'XGX..XXX.',
+  'XGGX.....',
+  '.XGGX....',
+  '..XGX....',
+];
+function tekenStaf(x, y, spiegel) {
+  const top = Math.round(y - STAF.hoog / 2), bodem = Math.round(y + STAF.hoog / 2), d = spiegel ? -1 : 1;
+  const P = 2;   // elke spritepixel is 2x2: grof en goed zichtbaar
+  const px = (dx, dy, kleur) => { g.fillStyle = kleur; g.fillRect(spiegel ? x - (dx + 1) * P + 1 : x + dx * P - 1, top + dy * P, P, P); };
+  const lang = Math.floor((bodem - top) / P);
+  // gloed zodat hij goed loskomt van het hout
+  g.fillStyle = 'rgba(226,191,98,.14)'; g.fillRect(x - 8, top - 3, 16, bodem - top + 6);
+  KRUL.forEach((rij, dy) => [...rij].forEach((t, dx) => { if (t === 'X') px(dx - 2, dy, '#3a2408'); if (t === 'G') px(dx - 2, dy, '#f6d77a'); }));
+  // steel: 3 breed met donkere rand en een lichte kant
+  for (let dy = 9; dy < lang; dy++) { px(-2, dy, '#3a2408'); px(-1, dy, '#f6d77a'); px(0, dy, '#e2bf62'); px(1, dy, '#b8902c'); px(2, dy, '#3a2408'); }
+  for (let dx = -2; dx <= 2; dx++) px(dx, lang, '#3a2408');
+  // rood bandje
+  for (let dx = -1; dx <= 1; dx++) px(dx, 11, '#d23a2a');
+}
+function teken(nu) {
+  // donker hout met nerf
+  g.fillStyle = '#1c0b06'; g.fillRect(0, 0, B, H);
+  g.fillStyle = '#241008'; for (let y = 0; y < H; y += 10) g.fillRect(0, y, B, 1);
+  // middenlijn en rand
+  g.fillStyle = 'rgba(226,191,98,.35)'; for (let y = 4; y < H; y += 10) g.fillRect(B / 2 - 1, y, 2, 5);
+  g.fillStyle = '#9c7a2c'; g.fillRect(0, 0, B, 2); g.fillRect(0, H - 2, B, 2);
+  // stand in blokcijfers
+  g.font = '22px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = 'rgba(226,191,98,.55)'; g.fillText(stand[0], B / 2 - 30, 8); g.fillText(stand[1], B / 2 + 30, 8);
+  tekenStaf(14, links.y, false); tekenStaf(B - 14, rechts.y, true);
+  // de pepernoot
+  if (nu >= wachtTot || Math.floor(nu / 150) % 2) {
+    const x = Math.round(bal.x), y = Math.round(bal.y);
+    g.fillStyle = '#6a3a1a'; g.fillRect(x - 4, y - 3, 8, 6); g.fillRect(x - 3, y - 4, 6, 8);
+    g.fillStyle = '#9a5b2a'; g.fillRect(x - 3, y - 3, 6, 5); g.fillRect(x - 2, y - 4, 4, 7);
+    g.fillStyle = '#c98a4a'; g.fillRect(x - 2, y - 2, 2, 2);
+  }
+}
+
+let vorige = 0;
+function lus(nu) {
+  const dt = Math.min(.04, (nu - vorige) / 1000 || 0); vorige = nu;
+  if (toestand === 'spelen') stap(dt, nu);
+  teken(nu); requestAnimationFrame(lus);
+}
+
+const melding = (groot, klein = '') => { document.getElementById('groot').textContent = groot; document.getElementById('klein').textContent = klein;
+  document.getElementById('melding').classList.toggle('zicht', !!groot); };
+async function start() {
+  geluidAan(); nieuw(); toestand = 'aftellen';
+  for (const n of ['3', '2', '1']) { melding(n, `Wie het eerst ${TOT} punten heeft, wint.`); GELUID.piep(false); await new Promise(r => setTimeout(r, 900)); }
+  melding(''); GELUID.piep(true); toestand = 'spelen'; serveer(Math.random() < .5 ? 1 : -1);
+}
+function einde(winnaar) {
+  toestand = 'klaar'; GELUID.fanfare();
+  melding(`${NAAM[winnaar]} wint!`, `${stand[0]} tegen ${stand[1]}`);
+  parent !== window && parent.postMessage({ type: 'pong-klaar', winnaar, stand }, '*');
+}
+nieuw(); requestAnimationFrame(lus);
+if (parent === window) start();
+addEventListener('pointerdown', geluidAan);
+</script>
+</body>
+</html>

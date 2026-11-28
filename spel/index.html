@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinterklaasspel</title>
+<meta name="robots" content="noindex">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* 16:9-podium dat altijd in het scherm past (beamer) */
+  .podium {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); overflow: hidden; background: #000;
+    container-type: size;
+    --opzij: 25cqw;   /* zoveel schuift alles opzij bij het gooien: video, kamer en stenen precies even ver */
+  }
+  /* 1 px overlap rondom: geen lichte naad door afronding op halve pixels */
+  .laag { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; }
+  video.laag { z-index: 1; }
+  video.laag.voor { z-index: 2; }
+
+  /* camera-zoom van de video het boek in (oorsprong = waar het boek in beeld ligt) */
+  video.laag { transform-origin: var(--zoom-x) var(--zoom-y); transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1); }
+  .podium.ingezoomd video.laag.voor { transform: scale(var(--zoom-schaal)); }
+
+  /* flikkerende kaarsen: warme gloed over de (wazige) vlammen in de video; schuift en zoomt mee met de video */
+  .kaarsen { z-index: 4; pointer-events: none; transform-origin: var(--zoom-x) var(--zoom-y);
+    transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1); }
+  .podium.ingezoomd .kaarsen { transform: scale(var(--zoom-schaal)); }
+  .podium.gooit .kaarsen { transform: translateX(var(--opzij)); }
+  /* easter egg: lieveheersbeestje op het dichte boek (beestje.js) */
+  .beestje { position: absolute; width: 1.3cqw; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .8s;
+    filter: drop-shadow(0 calc(.15cqw + var(--schaduw, 0cqw)) calc(.1cqw + var(--schaduw, 0cqw)) rgba(0,0,0,.6)) drop-shadow(0 0 .25cqw rgba(255,220,160,.35)); }
+  .beestje .vleugels { opacity: 0; transition: opacity .2s; } .beestje.open .vleugels { opacity: 1; }
+  .beestje.open .vleugels ellipse { animation: fladder .06s linear infinite alternate; transform-box: fill-box; transform-origin: center top; }
+  @keyframes fladder { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+  .beestje.poetst .sprieten path { animation: poets .22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .beestje.poetst .sprieten .s2 { animation-direction: alternate-reverse; }
+  @keyframes poets { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
+  .beestje svg { display: block; width: 100%; overflow: visible; }
+  .beestje.zicht { opacity: 1; }
+  .beestje { translate: 0 0; transition: opacity .8s, translate var(--zoom-duur) cubic-bezier(.55,0,.25,1); }
+  .podium.gooit .beestje { translate: var(--opzij) 0; }   /* schuift met het boek mee bij het dobbelen */
+  /* altijd onder de tekst en knoppen (Daniel: niet over 'Volgende' heen lopen); onder een balk is hij net zo gedimd als het boek */
+  .beestje.snelweg { transition: opacity .25s; }
+  .beestje.loopt .p1 { animation: pootje .18s ease-in-out infinite alternate; }
+  .beestje.loopt .p2 { animation: pootje .18s ease-in-out infinite alternate-reverse; }
+  @keyframes pootje { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  .beestje .poten path { transform-box: fill-box; transform-origin: center; }
+  /* worplijst: gouden letters op de boekenkast links, schuift met de kamer mee het beeld in bij het gooien */
+  .worplijst { position: absolute; left: 1.8cqw; top: 5.6cqw; width: 17cqw; z-index: 7; pointer-events: none;
+    padding: 1cqw 1.3cqw 1.1cqw; border-radius: 1cqw; color: #f0e2c0; font-family: "IM Fell English", Georgia, serif; font-size: 1.4cqw; line-height: 1.5;
+    background: radial-gradient(ellipse at 50% 50%, rgba(12,4,2,.74), rgba(12,4,2,.5) 70%, transparent); text-shadow: 0 0 .6cqw #000;
+    transform: translateX(calc(-1 * var(--opzij))); opacity: 0;
+    transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1), opacity calc(var(--zoom-duur) * .5) ease; }
+  .podium.gooit .worplijst { transform: none; opacity: 1; }
+  .worplijst .kop { font-family: "IM Fell English SC", serif; color: var(--goud, #e2bf62); font-size: 1.45cqw; letter-spacing: .06em; text-align: center;
+    border-bottom: .08cqw solid rgba(226,191,98,.45); padding-bottom: .3cqw; margin-bottom: .4cqw; }
+  .worplijst .r { display: flex; gap: .9cqw; white-space: nowrap; transition: color .4s, text-shadow .4s, transform .4s; transform-origin: left center; }
+  .worplijst .r b { width: 1.9cqw; flex: none; text-align: right; color: #e2bf62; font-family: "IM Fell English SC", serif; font-weight: normal; }
+  .worplijst .r.gegooid { color: #fff6dc; text-shadow: 0 0 1cqw rgba(226,191,98,.9), 0 0 .3cqw #000; transform: scale(1.12); }
+  .worplijst.uitslag .r:not(.gegooid) { opacity: .45; transition: opacity .4s; }
+  .kaarsen i { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; opacity: 0; will-change: opacity, transform; }
+  .kaarsen .vlam { width: 3.4cqw; height: 5.2cqw;
+    background: radial-gradient(closest-side, rgba(255,226,170,.95), rgba(255,176,90,.45) 45%, rgba(255,140,50,0)); }
+  .kaarsen .schijn { width: 26cqw; height: 30cqw;
+    background: radial-gradient(closest-side, rgba(255,150,70,.22), rgba(255,120,40,.07) 55%, rgba(255,110,30,0)); }
+
+  /* ================= het Grote Boek, volledig in code =================
+     Alle kleuren, maten en teksten komen uit BOEK in het script hieronder. */
+  .boek {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+    opacity: 0; transition: opacity calc(var(--zoom-duur) * .75) ease calc(var(--zoom-duur) * .25);
+    background:
+      radial-gradient(ellipse 60% 45% at 8% 0%, rgba(255,170,70,.28), transparent 70%),
+      radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(0,0,0,.75)),
+      var(--hout);
+  }
+  .boek.zichtbaar { opacity: 1; }
+  .boek.zichtbaar .band { transform: rotateX(var(--kanteling)); }
+  .boek::after { /* kaarslicht dat zacht flakkert */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 30% 10%, rgba(255,190,110,.10), transparent 70%);
+    animation: flakker 3.7s infinite;
+  }
+  @keyframes flakker { 0%,100%{opacity:1} 18%{opacity:.75} 22%{opacity:.95} 47%{opacity:.8} 63%{opacity:1} 80%{opacity:.85} }
+
+  /* alleen het boek groeit uit de video naar voren; de tafel vloeit eromheen in */
+  .camera { position: absolute; inset: 0;
+    transform: scale(calc(1 / var(--zoom-schaal))); transform-origin: var(--zoom-x) var(--zoom-y);
+    transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1); }
+  .boek.zichtbaar .camera { transform: scale(1); }
+  .duw { position: absolute; inset: 0; perspective: 120cqw; }
+  .boek.zichtbaar .duw { animation: duw 20s linear forwards; }
+  @keyframes duw { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  .band { /* het boek zelf: leren omslag, licht achterover gekanteld */
+    position: absolute; left: var(--marge-x); right: var(--marge-x); top: 5%; bottom: 4%;
+    transform: rotateX(var(--kanteling-start)); transform-origin: 50% 100%;
+    transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--leer) 80%, #fff 8%), var(--leer) 45%, color-mix(in srgb, var(--leer) 70%, #000));
+    border-radius: .8cqw; box-shadow: 0 2.5cqw 4cqw rgba(0,0,0,.7), inset 0 0 0 .25cqw rgba(0,0,0,.35);
+  }
+  .stapel { /* goud op snee: de randen van de bladzijden onder de open pagina's */
+    position: absolute; top: 3.5%; bottom: 2.5%; width: 48.6%;
+    background: repeating-linear-gradient(180deg, var(--goud) 0 .12cqw, color-mix(in srgb, var(--goud) 55%, #3a2208) .12cqw .22cqw);
+    border-radius: .6cqw; box-shadow: 0 .4cqw .8cqw rgba(0,0,0,.5);
+  }
+  .stapel.l { left: 1.2%; } .stapel.r { right: 1.2%; }
+
+  .blad {
+    position: absolute; top: 2.4%; bottom: 5.5%; width: 47.2%;
+    background: var(--papier-vlek), var(--papier-vezel),
+      radial-gradient(ellipse 90% 80% at 50% 45%, var(--papier) 45%, var(--papier-rand) 130%);
+    background-size: 60cqw 60cqw, 18cqw 18cqw, 100% 100%;
+    box-shadow: 0 .25cqw .5cqw rgba(0,0,0,.35);
+  }
+  .blad.links  { left: 2.8%;  border-radius: 1.6cqw .3cqw .3cqw 1cqw / 2.4cqw .3cqw .3cqw 1cqw; }
+  .blad.rechts { right: 2.8%; border-radius: .3cqw 1.6cqw 1cqw .3cqw / .3cqw 2.4cqw 1cqw .3cqw; }
+  .blad::before { /* schaduw in de rug + licht op de buitenrand */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  }
+  .blad.links::before  { background: linear-gradient(to left,  rgba(70,35,10,.55), rgba(70,35,10,.12) 7%, transparent 16%, transparent 90%, rgba(255,240,210,.18)); }
+  .blad.rechts::before { background: linear-gradient(to right, rgba(70,35,10,.55), rgba(70,35,10,.12) 7%, transparent 16%, transparent 90%, rgba(255,240,210,.18)); }
+
+  .kader { position: absolute; inset: 5.5% 7%; border: .18cqw solid var(--goud); box-shadow: 0 0 .15cqw rgba(120,80,20,.35); }
+  .kader::after { content: ""; position: absolute; inset: .45cqw; border: .06cqw solid color-mix(in srgb, var(--goud) 75%, transparent); }
+  .krul { position: absolute; width: 5.2cqw; height: 5.2cqw; color: var(--goud); filter: drop-shadow(0 0 .1cqw rgba(90,55,10,.5)); }
+  .krul.lb { left: -.9cqw; top: -.9cqw; } .krul.rb { right: -.9cqw; top: -.9cqw; transform: scaleX(-1); }
+  .krul.lo { left: -.9cqw; bottom: -.9cqw; transform: scaleY(-1); } .krul.ro { right: -.9cqw; bottom: -.9cqw; transform: scale(-1); }
+
+  .lint { /* rood leeslint door de rug */
+    position: absolute; left: 50%; width: 2.3%; top: 1%; bottom: -3.5%; transform: translateX(-50%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--lint) 70%, #000), var(--lint) 35%, color-mix(in srgb, var(--lint) 85%, #fff) 50%, var(--lint) 65%, color-mix(in srgb, var(--lint) 70%, #000));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 96%, 0 100%); box-shadow: 0 0 1cqw rgba(0,0,0,.5);
+  }
+
+  .inhoud {
+    position: absolute; inset: 11% 13%; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    color: var(--inkt); font-family: var(--letter); text-shadow: 0 0 1px rgba(60,30,10,.3);
+  }
+  .kop { font-family: var(--kop-letter); font-size: var(--kop-grootte); letter-spacing: .08em; color: var(--rood); }
+  .sier { font-size: calc(var(--kop-grootte) * .6); color: var(--goud-donker); margin: .7em 0; letter-spacing: .4em; }
+  .wie { font-style: italic; font-size: var(--wie-grootte); color: color-mix(in srgb, var(--inkt) 85%, var(--rood)); }
+  .tekst { line-height: 1.32; }
+  .woord { opacity: 0; filter: blur(3px); display: inline-block; transition: opacity .7s ease, filter .7s ease; }
+  .woord.in { opacity: 1; filter: none; }
+  /* vraag: plaatje als ingeplakte foto op de linkerpagina, antwoorden onder de vraag */
+  .foto { display: none; max-width: 90%; max-height: 50%; margin-top: 1.3cqw; object-fit: contain; background: #f7f0dc;
+    border: .45cqw solid #f7f0dc; box-shadow: 0 .25cqw .9cqw rgba(60,30,10,.35); transform: rotate(-1.5deg); }
+  .foto.heeft { display: block; }
+  .opties { margin-top: .75em; font-size: .64em; text-align: left; display: grid; gap: .3em; line-height: 1.22; }
+  .opties .optie { opacity: 0; filter: blur(3px); transition: opacity .6s ease, filter .6s ease, color .6s ease; }
+  .opties .optie.in { opacity: 1; filter: none; }
+  /* De merktekens op het scherm zijn dezelfde juwelen als op de telefoon (afstand.html), zodat je ziet welke knop je nodig hebt:
+     rood = gooien en antwoord A, goudgeel = verder en antwoord B, blauw = C, groen = D. (Eerder: gekleurde vierkantjes van de pads.) */
+  :root { --pad-a: #b8241e; --pad-b: #dba520; --pad-c: #2557a8; --pad-d: #2b8a43; --pad-gooi: #d8341f; --pad-volgende: #e8ad2a; }
+  /* Geen merkteken meer voor de knoppen en bij 'X gooit' (Daniel, 28 nov: de koperen knopjes op het grote scherm zijn niet mooi;
+     de vierkantjes van de oude pad zeiden niets meer). Alleen de antwoorden houden hun kleur, als gekleurde letter. */
+  .knop.hoofd::before { content: none; } .padje { display: none; }
+  /* drukeffect: vierkantje zakt in en geeft een gloed in zijn eigen kleur */
+  .knop.hoofd::before, .padje { --gloed: var(--pad-volgende); transition: transform .12s ease, box-shadow .3s ease, filter .12s; }
+  .knop.hoofd.gooi::before, .padje.gooi { --gloed: var(--pad-gooi); }
+  .knop.hoofd.druk::before { animation: paddruk .5s ease-out; }
+  .knop.antwoord.druk { animation: paddruk-knop .5s ease-out; }
+  .gooi-in .padje.gooi { background-image: url(img/juweel-a-aan.webp); filter: drop-shadow(0 0 .35em var(--gloed)) drop-shadow(0 0 .9em var(--gloed)); }   /* schudden: het juweel brandt, net als op de telefoon */
+  @keyframes paddruk {
+    25% { filter: brightness(1.7) drop-shadow(0 0 .35em var(--gloed)) drop-shadow(0 0 .9em var(--gloed)); }
+    100% { filter: brightness(1) drop-shadow(0 .05em .1em rgba(0,0,0,.6)); }
+  }
+  @keyframes paddruk-knop {
+    25% { filter: brightness(1.6) drop-shadow(0 0 .6cqw var(--pad)) drop-shadow(0 0 1.6cqw var(--pad)); }
+    100% { filter: brightness(1) drop-shadow(0 .15cqw .3cqw rgba(0,0,0,.6)); }
+  }
+  /* --inkt = de letter op het perkament van het boek, --licht = de letter op de donkere balk */
+  .pad-a { --pad: var(--pad-a); --inkt: #a51d18; --licht: #ee6a5c; } .pad-b { --pad: var(--pad-b); --inkt: #9a6e08; --licht: #edbf45; }
+  .pad-c { --pad: var(--pad-c); --inkt: #1f4c98; --licht: #7ba8f5; } .pad-d { --pad: var(--pad-d); --inkt: #21743a; --licht: #62cc82; }
+  .opties .optie { display: flex; align-items: center; }
+  .opties .optie b { font-family: var(--kop-letter); flex: none; min-width: 1.15em; margin-right: .35em; color: var(--inkt); font-size: 1.15em; line-height: 1; }
+  .opties.onthuld .optie { opacity: .3; }
+  .opties.onthuld .optie.goed { opacity: 1; color: #6e4f0c; text-shadow: 0 0 .7em rgba(226,191,98,.85); }
+  .opties.onthuld .optie.goed::after { content: '\00a0\2713'; color: var(--rood); }
+  .opties.onthuld .optie.fout { opacity: .55; text-decoration: line-through; text-decoration-color: var(--rood); }
+  .links .inhoud > * { opacity: 0; transition: opacity 1.2s ease; transition-delay: var(--zoom-duur); }
+  .boek.zichtbaar .links .inhoud > * { opacity: 1; }
+
+  /* ================= het spel ================= */
+  .dobbel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 8;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease-out; background: transparent; color-scheme: normal; }
+  .dobbel.aan { opacity: 1; pointer-events: auto; }
+  /* de stenen schuiven met de kamer mee het beeld in (zelfde beweging als de Sint), en weer naar links eruit */
+  .dobbel { transform: translateX(calc(-1 * var(--opzij)));
+    /* weg: eerst met de tafel mee naar links schuiven, pas in het laatste stuk vervagen (anders verdwijnen ze opeens) */
+    transition: opacity calc(var(--zoom-duur) * .45) ease-in calc(var(--zoom-duur) * .55), transform var(--zoom-duur) cubic-bezier(.55,0,.25,1) !important; }
+  .dobbel.aan { transform: none; transition: opacity .3s ease, transform var(--zoom-duur) cubic-bezier(.55,0,.25,1) !important; }
+  video.laag { transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1), filter .6s ease; }
+  /* tijdens het gooien schuift de Sint naar rechts; links verschijnt de rest van de kamer
+     (img/kamer.jpg: met ChatGPT naar links verlengde scène, gemaakt voor 25% opzij) */
+  .kamer { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; z-index: 0;
+    /* één panorama: in rust ligt de kamer een kwart naar links (onder de video), bij het gooien schuift alles samen */
+    transform: translateX(calc(-1 * var(--opzij))); transition: transform var(--zoom-duur) cubic-bezier(.55,0,.25,1);
+    /* alleen het stuk links náást de video (0-25%) met een smalle naad; de rest (o.a. de getekende kandelaar) is weggeknipt */
+    -webkit-mask-image: linear-gradient(90deg, #000 25.5%, transparent 27%); mask-image: linear-gradient(90deg, #000 25.5%, transparent 27%); }
+  .podium.gooit .kamer { transform: none; }
+  .podium.gooit video.laag:not(.voor):not(.komt), .podium.masker video.laag:not(.voor):not(.komt) { visibility: hidden; }  /* geen oude beelden in de overloop */
+  .podium.gooit video.laag { transform: translateX(var(--opzij)); }
+  .podium.gooit video.laag, .podium.masker video.laag {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%); mask-image: linear-gradient(90deg, transparent, #000 3%); }   /* smal: links van de kandelaar, anders zie je twee kandelaars door elkaar */
+  .dobbel { width: var(--steen-breedte, 48%) !important; }
+  .spel { position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    font-family: "IM Fell English", Georgia, serif; color: #f3e6c8; --goud: #e2bf62; --goud-donker: #9c7a2c; }
+  .spel > * { pointer-events: auto; }
+  .laag-ui { position: absolute; opacity: 0; transform: translateY(1cqw); transition: opacity .7s ease, transform .7s ease; }
+  .laag-ui.in { opacity: 1; transform: none; }
+
+  .sluier { inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(8,2,1,.72), rgba(8,2,1,.92)); }
+  .kaart { text-align: center; max-width: 60cqw; }
+  .boventitel { font-family: "IM Fell English SC", serif; color: var(--goud); font-size: 1.7cqw; letter-spacing: .45em; }
+  .titel { font-family: "IM Fell English SC", serif; font-size: 5.4cqw; color: #f3e6c8; margin: .25em 0 .3em; letter-spacing: .03em;
+    text-shadow: 0 0 3cqw rgba(226,191,98,.25); }
+  .uitleg { font-style: italic; font-size: 2cqw; line-height: 1.45; color: rgba(243,230,200,.85); max-width: 46cqw; margin: 0 auto; }
+  .sier-lijn { color: var(--goud-donker); letter-spacing: .5em; font-size: 1.4cqw; margin: 1.6cqw 0; }
+
+  .namen { margin: 1.6cqw auto 0; width: calc(var(--kol, 1) * 34cqw); max-width: 86cqw; text-align: left; max-height: 22cqw; overflow-y: auto;
+    display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--kol, 1), 1fr); grid-template-rows: repeat(var(--rijen, 2), auto); column-gap: 3cqw; }
+  .namen-kaart { max-width: 88cqw; }
+  .namen-kaart .titel { font-size: 4.6cqw; margin: .15em 0 .25em; }
+  .namen-kaart .uitleg { font-size: 1.7cqw; max-width: 60cqw; }
+  .namen-kaart .naam-rij input { font-size: 2cqw; min-width: 0; }
+  .namen-kaart .knoppen { margin-top: 1.8cqw; }
+  .knop { white-space: nowrap; }
+  .naam-rij { display: flex; align-items: baseline; gap: 1.2cqw; margin: .35cqw 0; }
+  .naam-rij .nr { font-family: "IM Fell English SC", serif; color: var(--goud); font-size: 1.6cqw; width: 3.4cqw; text-align: right;
+    cursor: grab; user-select: none; touch-action: none; white-space: nowrap; }
+  .naam-rij .nr::before { content: '\2261\00a0'; color: rgba(226,191,98,.3); transition: color .2s; }   /* greep: hier slepen */
+  .naam-rij:hover .nr::before, .naam-rij.sleept .nr::before { color: var(--goud); }
+  .namen.slepen, .namen.slepen * { cursor: grabbing; }
+  .naam-rij.sleept { background: rgba(226,191,98,.12); box-shadow: 0 0 0 .3cqw rgba(226,191,98,.12); }
+  .naam-rij input, .klok-invoer input { flex: 1; font: inherit; font-size: 2.3cqw; color: #f3e6c8; background: transparent;
+    border: 0; border-bottom: .08cqw solid rgba(226,191,98,.45); padding: .2cqw .2cqw; outline: none; }
+  .naam-rij input:focus, .klok-invoer input:focus { border-bottom-color: var(--goud); }
+  .naam-rij input::placeholder { color: rgba(243,230,200,.3); font-style: italic; }
+  /* joker per speler: alleen wie opdrachten heeft ingeleverd krijgt er een */
+  .naam-rij .joker { font-family: "IM Fell English SC", serif; font-size: 1.3cqw; letter-spacing: .12em; background: none; border: 0;
+    border-bottom: 1px solid transparent; color: rgba(243,230,200,.28); cursor: pointer; padding: .2cqw .3cqw; white-space: nowrap; }
+  .naam-rij .joker::before { content: '\25CB\00a0'; }
+  .naam-rij .joker:hover { color: rgba(243,230,200,.6); }
+  .naam-rij .joker.aan { color: var(--goud); border-bottom-color: var(--goud-donker); }
+  .naam-rij .joker.aan::before { content: '\2713\00a0'; }
+  .namen.geen-jokers .joker { display: none; }
+  /* 'spreek je uit als' en Luister: alleen als de stem aanstaat (.met-stem) */
+  .naam-rij .uitspraak, .naam-rij .luister { display: none; }
+  .namen.met-stem { width: calc(var(--kol, 1) * 52cqw); }   /* breder: er staat een vakje en een knop bij */
+  .namen.met-stem .naam-rij .uitspraak { display: block; flex: .9; min-width: 0; font-size: 1.6cqw; font-style: italic; color: rgba(243,230,200,.85); }
+  .namen.met-stem .naam-rij .luister { display: block; font-family: "IM Fell English SC", serif; font-size: 1.3cqw; letter-spacing: .12em; background: none; border: 0;
+    color: rgba(243,230,200,.45); cursor: pointer; padding: 0 .2cqw; flex: none; }
+  .namen.met-stem .naam-rij .luister:hover { color: var(--goud); }
+  .klok-invoer { margin-top: 1.6cqw; font-size: 2cqw; font-style: italic; }
+  .klok-invoer input { width: 5cqw; text-align: center; flex: none; margin: 0 .6cqw; }
+
+  .knoppen { display: flex; flex-wrap: wrap; gap: 1.4cqw; justify-content: center; margin-top: 2.4cqw; }
+  .hand-link { display: block; margin: 1.2cqw auto 0; padding: .2cqw 1cqw; background: none; border: 0; cursor: pointer; font: 400 1.6cqw "IM Fell English SC", Georgia, serif; letter-spacing: .12em; color: #e2bf62; text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+  .knop { font-family: "IM Fell English SC", serif; font-size: 1.9cqw; letter-spacing: .16em; color: var(--goud);
+    background: rgba(20,6,4,.72); border: .1cqw solid var(--goud); padding: .9cqw 2.8cqw; cursor: pointer;
+    transition: background .25s, color .25s; }
+  .knop:hover, .knop:focus-visible { background: var(--goud); color: #2a0808; outline: none; }
+  .knop.stil { border-color: rgba(226,191,98,.35); color: rgba(243,230,200,.7); }
+  .knop:disabled { opacity: .35; cursor: default; background: rgba(20,6,4,.72); color: var(--goud); }
+  .melding { font-style: italic; font-size: 1.5cqw; color: rgba(243,230,200,.6); margin-top: 1.2cqw; min-height: 1.5em; }
+
+  /* onderbalk tijdens een beurt */
+  .balk { left: 0; right: 0; bottom: 0; text-align: center; padding: 9cqw 8cqw 3.2cqw;
+    background: linear-gradient(rgba(8,2,1,0), rgba(8,2,1,.86) 42%, rgba(8,2,1,.95)); }
+  .balk .wie { font-family: "IM Fell English SC", serif; font-size: 4.6cqw; color: var(--goud); letter-spacing: .04em;
+    text-shadow: 0 0 2.5cqw rgba(226,191,98,.3); }
+  .balk .actie { font-size: 2.9cqw; line-height: 1.35; max-width: 70cqw; margin: .5cqw auto 0; }
+  .balk .knoppen { margin-top: 1.8cqw; }
+  .som { font-family: "IM Fell English SC", serif; font-size: 1.8cqw; letter-spacing: .2em; color: rgba(243,230,200,.6); }
+  .getal { font-family: "IM Fell English", serif; font-size: 8cqw; line-height: 1; color: var(--goud);
+    text-shadow: 0 0 4cqw rgba(226,191,98,.35); margin-bottom: .4cqw; }
+
+  /* wie er gooit: links uitgelijnd, met het roze vakje recht boven de meest linker kaars (x 27,7% bij het gooien) */
+  .label-boven { top: 4.6cqw; left: calc(27.7% - 1.2cqw); right: auto; text-align: left; font-family: "IM Fell English SC", serif;
+    font-size: 3cqw; color: var(--goud); letter-spacing: .06em; text-shadow: 0 0 2cqw rgba(0,0,0,.9); pointer-events: none; }
+  .label-boek { left: auto; right: 4cqw; top: 7cqw; max-width: 32cqw; text-align: right; font-size: 2.4cqw; z-index: 4; }   /* 'Het Grote Boek, voor ...' boven de Sint terwijl hij het boek openslaat */
+  .label-boven small { display: block; font-family: "IM Fell English", serif; font-style: italic; font-size: 1.5cqw;
+    color: rgba(243,230,200,.75); letter-spacing: 0; margin-top: .4cqw; }
+  .verder-boek { right: 3cqw; bottom: 3cqw; display: flex; gap: 1cqw; z-index: 3; }
+  .verder-boek { align-items: center; }
+  .verder-boek .vraag-label { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 1.7cqw; color: #f3e6c8; margin-right: .4cqw;
+    background: rgba(18,7,4,.88); padding: .5cqw 1cqw; }
+  .verder-boek .antwoord { min-width: 5cqw; padding-left: 0; padding-right: 0; text-align: center; letter-spacing: 0; font-weight: 600;
+    background: rgba(18,7,4,.88); color: var(--licht); border-color: rgba(243,230,200,.45); }
+  .verder-boek .antwoord:hover, .verder-boek .antwoord:focus-visible { background: rgba(18,7,4,.88); color: var(--licht); border-color: var(--licht); box-shadow: 0 0 0 .2cqw var(--licht); }
+  .verder-boek .vraag-uitslag { font-family: "IM Fell English", Georgia, serif; font-size: 1.9cqw; color: #f3e6c8; max-width: 46cqw; margin-right: .6cqw;
+    background: rgba(18,7,4,.88); padding: .7cqw 1.2cqw; box-shadow: 0 0 1.5cqw rgba(0,0,0,.5); }
+  .verder-boek .timer { font-family: "IM Fell English SC", serif; font-size: 3.2cqw; min-width: 7cqw; text-align: center; color: var(--goud); letter-spacing: .04em; }
+  .verder-boek .timer.loopt { color: #fff6dc; }
+  .verder-boek .timer.om { color: #ff8a6a; animation: tijdom .5s ease-in-out 3; }
+  @keyframes tijdom { 50% { transform: scale(1.15); } }
+  .verder-boek .vraag-uitslag b { font-family: "IM Fell English SC", serif; color: var(--goud); letter-spacing: .06em; margin-right: .3em; }
+  .opening { position: fixed; inset: 0; z-index: 150; background: #120504 url(../img/sint.jpg) center 22% / cover no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 9vh; cursor: pointer; transition: opacity 1.2s; }
+  .opening::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,3,2,.15) 30%, rgba(10,3,2,.92) 82%); }
+  .opening > * { position: relative; }
+  .opening h1 { margin: 0; font: 400 clamp(1.8rem, 10vw, 9.5rem)/1.05 "IM Fell English SC", Georgia, serif; letter-spacing: .06em; color: #e9c66a; text-shadow: 0 .1em .5em #000; text-align: center; }
+  .opening p { margin: .6em 0 1.6em; font: italic 400 clamp(1rem, 1.7vw, 1.6rem) "IM Fell English", Georgia, serif; color: #f0e2c0; }
+  .opening button { font: 400 clamp(1rem, 1.5vw, 1.4rem) "IM Fell English SC", Georgia, serif; letter-spacing: .12em; color: #1a0605; background: linear-gradient(180deg, #f3d98f, #c2933a); border: 1px solid #5d3a10; border-radius: 3px; padding: .7em 1.8em; cursor: pointer; box-shadow: 0 .3em 1em rgba(0,0,0,.6); }
+  .opening p.aftelklok { font: 400 clamp(2rem, 4.5vw, 4.2rem) "IM Fell English SC", Georgia, serif; font-variant-numeric: tabular-nums; color: #e9c66a; letter-spacing: .08em; }
+  .opening p.nodig { font-style: normal; font-size: clamp(.9rem, 1.3vw, 1.2rem); max-width: 34em; text-align: center; margin: -.6em 1em 1.8em; color: rgba(240,226,192,.8); }
+  .opening.weg { opacity: 0; pointer-events: none; }
+  .opening-knoppen { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; }
+  .opening button.tweede { color: #f3d98f; background: rgba(26,6,5,.72); border-color: #c9a24a; }
+  /* handleiding: de pagina ../handleiding.html in een venster over het spel */
+  .hand-paneel { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; background: rgba(10,3,2,.86); padding: 2vh 2vw; }
+  .hand-paneel iframe { width: min(46rem, 100%); flex: 1; min-height: 0; border: 1px solid #c9a24a; background: #efe2c4; box-shadow: 0 1.5rem 4rem #000; }
+  .hand-paneel button { font: 400 1.05rem "IM Fell English SC", Georgia, serif; letter-spacing: .12em; color: #1a0605; background: linear-gradient(180deg, #f3d98f, #c2933a); border: 1px solid #5d3a10; border-radius: 3px; padding: .55em 1.6em; cursor: pointer; }
+  /* startscherm: uitleg en keuzes */
+  .zo-werkt-het { position: relative; max-width: 62cqw; margin: 1.2cqw auto 0; text-align: left; font-size: 1.45cqw; line-height: 1.45; color: rgba(243,230,200,.9); }
+  .zo-werkt-het .inhoud { position: absolute; left: 0; right: 0; top: 2.6cqw; z-index: 5; padding: 1.2cqw 1.8cqw 1.4cqw; background: rgba(20,6,5,.97); border: 1px solid rgba(226,191,98,.6); box-shadow: 0 1.5cqw 4cqw #000; }
+  .zo-werkt-het summary { cursor: pointer; text-align: center; font-family: "IM Fell English SC", Georgia, serif; letter-spacing: .12em; color: #e2bf62; font-size: 1.6cqw; }
+  .zo-werkt-het ol { margin: .8cqw 0 .6cqw; padding-left: 2.2cqw; }
+  .zo-werkt-het li { margin: .25cqw 0; }
+  .zo-werkt-het p { margin: 0; font-style: italic; opacity: .85; }
+  /* opzetten als wizard (28 nov): stappenbalk, per stap een eigen blok; geen pill-vormen, gewoon tekst met een streep */
+  .opzet .stappen { display: flex; flex-wrap: wrap; justify-content: center; gap: .4cqw 2cqw; margin: 1cqw auto 1.4cqw; padding-bottom: .8cqw; border-bottom: 1px solid rgba(226,191,98,.18); max-width: 70cqw; }
+  .opzet .stappen button { font: 400 1.65cqw "IM Fell English SC", Georgia, serif; letter-spacing: .1em; color: rgba(243,230,200,.45); background: none; border: 0; border-bottom: 2px solid transparent; padding: .2cqw .1cqw; cursor: pointer; }
+  .opzet .stappen button span { margin-right: .5cqw; color: rgba(226,191,98,.45); }
+  .opzet .stappen button:hover { color: rgba(243,230,200,.85); }
+  .opzet .stappen button.gedaan { color: rgba(243,230,200,.7); }
+  .opzet .stappen button.nu { color: #f3e6c8; border-bottom-color: var(--goud); }
+  .opzet .stappen button.nu span, .opzet .stappen button.gedaan span { color: var(--goud); }
+  .opzet [hidden] { display: none !important; }
+  .opzet .stap-blok { max-width: 56cqw; margin: 1.2cqw auto 0; }
+  .opzet .stap-blok:empty { display: none; }
+  .opzet .stap-tekst { font-size: 2.2cqw; line-height: 1.45; color: #f3e6c8; margin: 0 0 1cqw; }
+  .opzet .stap-tekst b { color: var(--goud); font-weight: 400; }
+  .opzet .uitleg { font-size: 2cqw; max-width: 68cqw; }
+  /* uitspraak subtiel: alleen een zacht 'Luister' achter de naam; het vakje 'spreek je uit als' verschijnt pas na Luister */
+  .opzet .namen.met-stem { width: calc(var(--kol, 1) * 44cqw); }
+  .opzet .namen.met-stem .naam-rij .uitspraak { display: none; }
+  .opzet .namen.met-stem .naam-rij.uitspraak-open .uitspraak { display: block; }
+  .opzet .namen.met-stem .naam-rij .luister { font-size: 1.45cqw; color: rgba(226,191,98,.9); opacity: .45; transition: opacity .2s; }
+  .opzet .namen.met-stem .naam-rij:hover .luister, .opzet .namen.met-stem .naam-rij:focus-within .luister, .opzet .namen.met-stem .naam-rij.uitspraak-open .luister { opacity: 1; }
+  .opzet .stap-tabel { margin: .4cqw auto 0; border-collapse: collapse; font-size: 2.3cqw; }
+  .opzet .stap-tabel th { font-weight: 400; text-align: right; color: rgba(243,230,200,.8); padding: .7cqw 2cqw .7cqw 0; }
+  .opzet .stap-tabel td { text-align: left; color: var(--goud); padding: .7cqw 0; }
+  .opzet .stap-tabel tr + tr > * { border-top: 1px solid rgba(226,191,98,.15); }
+  .opzet .stap-klein { font-style: italic; font-size: 1.8cqw; line-height: 1.45; color: rgba(243,230,200,.7); margin: 1cqw 0 0; }
+  .opzet .stap-keuzes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw; }
+  .opzet .stap-keuze { display: grid; gap: .3cqw; text-align: left; font: inherit; color: #f3e6c8; background: rgba(0,0,0,.35); border: 1px solid rgba(226,191,98,.3); padding: 1.2cqw 1.4cqw; cursor: pointer; }
+  .opzet .stap-keuze b { font-weight: 400; font-size: 1.9cqw; } .opzet .stap-keuze span { font-size: 1.4cqw; color: rgba(243,230,200,.65); }
+  .opzet .stap-keuze:hover { border-color: rgba(226,191,98,.7); }
+  .opzet .stap-keuze.gekozen { border-color: var(--goud); background: rgba(226,191,98,.14); box-shadow: inset .35cqw 0 0 var(--goud); }
+  .opzet .tekst-link { font: inherit; color: var(--goud); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .opzet .stap-overzicht { display: grid; grid-template-columns: auto 1fr; gap: .5cqw 2cqw; text-align: left; font-size: 1.8cqw; margin: 0 auto; max-width: 50cqw; }
+  .opzet .stap-overzicht dt { font-family: "IM Fell English SC", serif; letter-spacing: .1em; color: var(--goud); }
+  .opzet .stap-overzicht dd { margin: 0; color: #f3e6c8; }
+  .opzet .opzet-links { display: flex; justify-content: center; gap: 2.4cqw; margin-top: 1.4cqw; }
+  .opzet .opzet-links .hand-link { margin: 0; font-size: 1.3cqw; color: rgba(226,191,98,.75); }
+  .keuze-vink { display: flex; gap: .8cqw; align-items: center; justify-content: center; margin-top: 1.2cqw; font-size: 1.5cqw; color: rgba(243,230,200,.85); cursor: pointer; }
+  .keuze-vink input { width: 1.5cqw; height: 1.5cqw; accent-color: #a3161b; }
+  .klik-melding { position: fixed; left: 50%; top: 1.2rem; translate: -50% 0; z-index: 200; padding: .5rem 1.1rem; background: rgba(20,8,5,.92); color: #f1cf72;
+    border: 1px solid rgba(226,191,98,.6); font: 1.05rem "IM Fell English", Georgia, serif; letter-spacing: .02em; pointer-events: none; }
+  .eindfilm { position: absolute; inset: 0; z-index: 40; background: #000; opacity: 0; transition: opacity 1.6s ease; }
+  .eindfilm.in { opacity: 1; }
+  .eindfilm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .eindfilm video.lus, .eindfilm video.boem, .eindfilm video.golf { opacity: 0; transition: opacity .25s linear; }
+  .eindfilm video.golf.aan { opacity: 1; }
+  .eindfilm video.boem.aan { opacity: 1; }
+  .eindfilm video.lus.aan { opacity: 1; }
+  .eindfilm .eind-tekst { position: absolute; left: 0; right: 0; top: 22%; text-align: center; font-family: "IM Fell English SC", Georgia, serif;
+    font-size: 5.4cqw; letter-spacing: .05em; color: #f1cf72; white-space: nowrap; text-shadow: 0 0 2cqw rgba(0,0,0,.85), 0 .3cqw .6cqw rgba(0,0,0,.9);
+    opacity: 0; transform: translateY(1cqw); transition: opacity 3s ease, transform 3s ease; }
+  .eindfilm.klaar .eind-tekst { opacity: 1; transform: none; }
+  .eindfilm canvas.schok { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .eindfilm .schok-flits { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .9s ease-out;
+    background: radial-gradient(ellipse at 49% 43%, rgba(255,235,200,.75), rgba(255,180,110,.35) 45%, rgba(255,150,80,0) 80%); }
+  .eindfilm .schok-flits.aan { opacity: 1; transition: opacity .08s linear; }
+  .eindfilm .eind-tekst { z-index: 4; }
+  .eindfilm video, .eindfilm canvas.schok { transition: filter 3.2s cubic-bezier(.3,0,.6,1), opacity 3.2s ease-in; }
+  .eindfilm.weg video { filter: blur(2.2cqw) brightness(0); }
+  .eindfilm.weg canvas.schok { filter: blur(1.2cqw); opacity: 0; }
+  .eindfilm .eind-tekst .jaar { display: block; font-size: .62em; letter-spacing: .3em; margin-top: .2em; }
+  /* karaoke: een oude beeldbuis-tv (img/tv.jpg, ChatGPT) met de YouTube-video in het scherm */
+  .karaoke { position: absolute; inset: 0; z-index: 9; background: #050201 url(img/tv.jpg) center / cover; opacity: 0; transition: opacity 1.2s ease; }
+  .karaoke.in { opacity: 1; }
+  .karaoke .buis { position: absolute; left: 17.3%; top: 11.6%; width: 56.9%; height: 71.6%; overflow: hidden; background: #000;
+    border-radius: 9% / 12%; box-shadow: inset 0 0 3cqw #000; }
+  .karaoke iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  /* glas: lichte bolling, vignet en beeldlijnen over de video heen (klikken gaat er dwars doorheen) */
+  .karaoke .glas { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: repeating-linear-gradient(rgba(0,0,0,.14) 0 .1cqw, transparent .1cqw .3cqw),
+      radial-gradient(ellipse 120% 90% at 30% 12%, rgba(255,255,255,.07), transparent 45%),
+      radial-gradient(ellipse 75% 75% at 50% 50%, transparent 62%, rgba(0,0,0,.6));
+    box-shadow: inset 0 0 2.5cqw rgba(0,0,0,.85); }
+  .karaoke .buis.start { animation: tvaan .7s ease-out; }
+  @keyframes tvaan { 0% { transform: scale(1, .004); filter: brightness(6); } 45% { transform: scale(1, .004); filter: brightness(6); } 100% { transform: none; filter: none; } }
+  .minispel { position: absolute; inset: 0; z-index: 9; background: #0c0402; opacity: 0; transition: opacity .7s ease; }
+  .minispel.in { opacity: 1; }
+  .minispel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* regie voor de spelleider: bovenin, vaag tot je de muis beweegt */
+  .regie { z-index: 45; top: 1.4cqw; right: 1.6cqw; left: 1.6cqw; display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.3cqw; color: rgba(243,230,200,.75); opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .regie.zicht { pointer-events: auto; }
+  .regie.zicht { opacity: 1; }
+  .regie .knop { font-size: 1.1cqw; padding: .4cqw 1.2cqw; }
+  .regie .knop.zeker { background: #a3161b; color: #fff; border-color: #a3161b; }
+  .regie .rechts { display: flex; gap: .8cqw; align-items: center; }
+  .regie .vol { display: flex; align-items: center; gap: .5cqw; font-size: 1cqw; color: #f0e2c0; font-family: "IM Fell English", Georgia, serif; }
+  .regie .vol input { width: 7cqw; accent-color: #e2bf62; cursor: pointer; }
+  /* de klok: een simpele teller linksboven; laatste minuut rood */
+  .klok { position: absolute; top: 4.2cqw; left: 2.6cqw; pointer-events: none; opacity: 0; transition: opacity .8s;
+    font: 400 3cqw/1 "IM Fell English", Georgia, serif; color: var(--goud); font-variant-numeric: tabular-nums; text-shadow: 0 0 .5cqw #000, 0 0 1.2cqw #000; }
+  .klok.aan { opacity: 1; }
+  .klok.bijna, .klok.om { color: #ff6a4a; }
+</style>
+</head>
+<body>
+<div class="opening" id="opening"><h1>Sinterklaasspel</h1>
+  <p id="opening-zin">Het dobbelspel met cadeautjes, geleid door de Sint zelf.</p>
+  <p class="nodig">Nodig: een stapel ingepakte cadeautjes en één scherm dat de hele tafel kan zien.</p>
+  <div class="opening-knoppen"><button id="opening-hand" class="tweede">Handleiding</button><button id="opening-knop">Open het boek</button></div></div>
+<script>
+  // openingsscherm: het muziekje begint bij de eerste klik of toets (eerder mag geluid niet van de browser), de knop gaat door naar de namen
+  (() => {
+    // handleiding: overal op te roepen (openingsscherm, namenscherm, menu); Escape of de knop sluit
+    window.__handleiding = () => {
+      if (document.querySelector('.hand-paneel')) return;
+      const p = document.createElement('div'); p.className = 'hand-paneel';
+      p.innerHTML = '<iframe src="../handleiding.html" title="Handleiding"></iframe><button type="button">Terug naar het spel</button>';
+      const dicht = () => { p.remove(); removeEventListener('keydown', toets, true); };
+      const toets = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); dicht(); } };
+      p.addEventListener('pointerdown', e => e.stopPropagation());
+      p.addEventListener('click', e => { if (e.target === p || e.target.tagName === 'BUTTON') dicht(); });
+      addEventListener('keydown', toets, true);
+      document.body.append(p); p.querySelector('button').focus();
+    };
+    const o = document.getElementById('opening'), knop = document.getElementById('opening-knop');
+    if (location.hash) { o.remove(); return; }   // testlinks (#boek, #eindscene) slaan het over
+    window.__opening = true;
+    const a = new Audio('../audio/grote-boek.mp3'); a.loop = true; a.volume = .8; a.preload = 'auto';
+    const door = () => { if (o.classList.contains('weg')) return; o.classList.add('weg'); window.__opening = false;
+      const t0 = performance.now(), v0 = a.volume; const uit = () => { const k = Math.min(1, (performance.now() - t0) / 1200); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(uit); else { a.pause(); o.remove(); } }; uit(); };
+    o.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === knop) door(); else if (e.target.id === 'opening-hand') window.__handleiding(); else if (a.paused) a.play().catch(() => {}); }, true);
+    addEventListener('keydown', e => { if (!window.__opening || document.querySelector('.hand-paneel')) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Enter' || e.key === ' ') door(); else if (a.paused) a.play().catch(() => {}); }, true);
+  })();
+</script>
+<div class="podium" id="podium">
+  <video class="laag" id="rondkijken" src="video/rust-rondkijken.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="open" src="video/boek-open.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="dicht" src="video/boek-dicht.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="kijk" data-src="video/kijken.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="knik" src="video/gezicht-knik.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="tuit" src="video/gezicht-tuit.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="rol" src="video/gezicht-rol.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="slaap" data-src="video/slapen.mp4" muted playsinline preload="auto"></video>
+  <video class="laag voor" id="loop" src="video/rust-loop.mp4" muted playsinline preload="auto"></video>
+  <div class="laag kaarsen" id="kaarsen" aria-hidden="true"></div>
+  <div class="worplijst" id="worplijst" aria-hidden="true"></div>
+
+  <div class="boek" id="boek">
+    <div class="camera"><div class="duw">
+      <div class="band">
+        <div class="stapel l"></div><div class="stapel r"></div>
+        <div class="blad links"><div class="kader"></div>
+          <div class="inhoud"><div class="kop" id="kop"></div><div class="sier" id="sier"></div><div class="wie" id="wie"></div><img class="foto" id="foto" alt=""></div>
+        </div>
+        <div class="blad rechts"><div class="kader"></div>
+          <div class="inhoud" id="vak"><div class="tekst" id="tekst"></div></div>
+        </div>
+        <div class="lint"></div>
+      </div>
+    </div></div>
+  </div>
+  <img class="kamer" src="img/kamer.jpg" alt="">
+  <iframe class="dobbel" id="dobbel" data-src="dobbelsteen.html?ingebed&doorzichtig" allowtransparency="true" title="Dobbelsteen"></iframe>
+  <div class="spel" id="spel"></div>
+</div>
+
+<script>
+  // ---------------- het Sint-scherm ----------------
+  // rust:    pingpong-loop, om de 2-4 keer rondkijken (beide beginnen en eindigen op hetzelfde beeld)
+  // lezen:   wacht tot de loop rond is -> boek open -> inzoomen naar het codeboek met tekst
+  // terug:   uitzoomen naar het open boek in de video -> boek dicht -> rust
+  // =====================================================================
+  //  INSTELLINGEN — hier pas je het Grote Boek aan (alles is code, geen plaatje)
+  // =====================================================================
+  const BOEK = {
+    // kleuren
+    papier:      '#ecdcb8',   // midden van de bladzijde
+    papierRand:  '#b98f58',   // verkleurde randen
+    inkt:        '#2a160b',   // tekst
+    rood:        '#6a1512',   // kop ("Sint zegt")
+    goud:        '#c9a24a',   // kader, krullen, goud op snee
+    goudDonker:  '#8a6a2a',   // sterretjes
+    leer:        '#5a0f0e',   // omslag
+    lint:        '#a3161b',   // leeslint
+    // letters (Google Fonts, bovenin geladen)
+    letter:      '"IM Fell English", Georgia, serif',
+    kopLetter:   '"IM Fell English SC", Georgia, serif',
+    kopGrootte:  3.4,         // in % van de beeldbreedte
+    wieGrootte:  2.4,
+    tekstMax:    3.2,         // opdrachttekst start op deze grootte...
+    tekstMin:    1.6,         // ...en krimpt tot hier als hij niet past
+    // standaardteksten
+    kop:         'Sint zegt',
+    sier:        '\u2726 \u2726 \u2726',
+    // boekvorm
+    margeX:      4,           // % ruimte links/rechts naast het boek
+    kanteling:   10,          // graden achterover als het boek in beeld staat
+    kantelingStart: 76,       // ...en bij het begin van de zoom (plat op tafel, zoals in de video)
+    // overgang van de video naar het boek
+    zoomX: 17, zoomY: 100,    // waar het boek in de video ligt (% van het beeld)
+    zoomSchaal:  1.7,         // hoe ver de camera de video in duikt
+    zoomDuur:    1400,        // ms
+    // boek sneller open (27 nov, Daniel): in boek-open.mp4 kijkt hij de eerste 1,5 s alleen naar beneden, tilt de kaft op van
+    // 1,5 tot 3,7 s, en schikt daarna alleen nog zijn handen. Dus: aanloop dubbel tempo, openslaan iets sneller, en inzoomen
+    // zodra het boek open ligt. Was 4,5 s tot het inzoomen, nu ongeveer 2,5 s.
+    openVoor:    1.5,         // s in boek-open.mp4: tot hier is het aanloop (naar beneden kijken)
+    openVoorTempo: 1,         // tempo van die aanloop (versnellen afgekeurd door Daniel, 27 nov: blijft 1)
+    openTempo:   1,           // tempo van het openslaan zelf (1 = zoals Kling hem maakte; versnellen afgekeurd)
+    openKlaar:   3.7,         // s in boek-open.mp4: hier begint het inzoomen (het boek ligt net open)
+    dichtKlap:   3.05,        // s in boek-dicht.mp4: hier begint het geluid van het dichtklappen (de kaft raakt het boek op 3,38 s; de klap zit 0,18 s in het geluid)
+    openPauze:   700,         // ms rust na het terugkijken voordat hij het boek pakt
+    naadBegin:   1.0,         // s: eerste stuk van rust-loop dat naadloos op boek-open aansluit
+    naadEind:    0.9,         // s: laatste stuk van rust-loop dat naadloos aansluit
+    // lezen
+    woordTempo:  170,         // ms per woord
+  };
+
+  const $ = id => document.getElementById(id);
+  const loop = $('loop'), rond = $('rondkijken'), open = $('open'), dicht = $('dicht'), kijk = $('kijk');
+  const knik = $('knik'), tuit = $('tuit'), rol = $('rol'), slaap = $('slaap');
+  const alle = [loop, rond, open, dicht, kijk, knik, tuit, rol, slaap];
+  const boek = $('boek'), podium = $('podium');
+
+  // ---- boek opbouwen uit BOEK ----
+  function ruis(freq, oct, kleur, alfa, seed) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${kleur[0]} 0 0 0 0 ${kleur[1]} 0 0 0 0 ${kleur[2]} 0 0 0 ${alfa[0]} ${alfa[1]}'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+  function bouwBoek() {
+    const r = podium.style, z = (k, v) => r.setProperty(k, v);
+    z('--papier', BOEK.papier); z('--papier-rand', BOEK.papierRand); z('--inkt', BOEK.inkt);
+    z('--rood', BOEK.rood); z('--goud', BOEK.goud); z('--goud-donker', BOEK.goudDonker);
+    z('--leer', BOEK.leer); z('--lint', BOEK.lint);
+    z('--letter', BOEK.letter); z('--kop-letter', BOEK.kopLetter);
+    z('--kop-grootte', BOEK.kopGrootte + 'cqw'); z('--wie-grootte', BOEK.wieGrootte + 'cqw');
+    z('--marge-x', BOEK.margeX + '%'); z('--kanteling', BOEK.kanteling + 'deg'); z('--kanteling-start', BOEK.kantelingStart + 'deg');
+    z('--zoom-x', BOEK.zoomX + '%'); z('--zoom-y', BOEK.zoomY + '%');
+    z('--zoom-schaal', BOEK.zoomSchaal); z('--zoom-duur', BOEK.zoomDuur + 'ms');
+    z('--papier-vlek',  ruis(.005, 5, [.45, .28, .1], [-1.6, .78], 7));   // vlekken en verkleuring
+    z('--papier-vezel', ruis(.9, 2,   [.35, .22, .1], [-3.2, 1.55], 2));   // fijne papiervezel
+    z('--hout', `${ruis('.004 .09', 3, [.12, .05, .02], [0, .55], 4)}, linear-gradient(#1c0d07, #2a140a)`);
+    $('sier').textContent = BOEK.sier;
+    const krul = `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M3 37 C3 16 16 3 37 3"/><path d="M9 37 C9 21 21 9 37 9" stroke-width=".6"/>
+      <path d="M13 27 c0-7 5-12 12-12 c4 0 7 3 7 6 c0 3-2 5-5 5 c-2 0-4-2-3-4"/>
+      <path d="M5 30 c3-1 5-4 5-7 M30 5 c-1 3-4 5-7 5" stroke-width=".8"/><circle cx="11" cy="11" r="1.4" fill="currentColor"/></svg>`;
+    document.querySelectorAll('.kader').forEach(k => {
+      k.innerHTML = ['lb','rb','lo','ro'].map(c => `<div class="krul ${c}">${krul}</div>`).join('');
+    });
+  }
+  bouwBoek();
+  // dobbelsteen altijd vers laden (anders toont de browser soms een oude versie uit zijn geheugen)
+  { const d = $('dobbel'); d.src = d.dataset.src + '&v=' + Date.now(); }
+  // kijkclip vers én helemaal in het geheugen laden: de lokale server kan niet 'spoelen' in een video,
+  // waardoor de sprong terug naar het ademstuk bij 0 uitkwam (hij draaide dan steeds opnieuw in)
+  ['kijk', 'slaap'].forEach(id => fetch($(id).dataset.src, { cache: 'no-store' }).then(r => r.blob()).then(b => { $(id).src = URL.createObjectURL(b); }));
+  // podium op hele pixels (16:9, zo groot mogelijk); halve pixels gaven een lichte rand
+  function maatPodium() {
+    const b = Math.floor(Math.min(innerWidth, innerHeight * 16 / 9)), h = Math.floor(b * 9 / 16);
+    Object.assign(podium.style, { width: b + 'px', height: h + 'px', left: Math.floor((innerWidth - b) / 2) + 'px',
+      top: Math.floor((innerHeight - h) / 2) + 'px', transform: 'none' });
+  }
+  maatPodium(); addEventListener('resize', maatPodium);
+
+  let toestand = 'rust';            // rust | openen | lezen | sluiten
+  let wachtrij = null;              // { tekst, wie, kop, klaar }
+  let teller = 0, volgende = kies();
+  // boekStraks(): er komt zo een opdracht. Tot die er is gaat de Sint niet rondkijken of slapen, en houdt hij het instapmoment vast:
+  // de eerste seconde van de ademloop speelt vertraagd (hij zit even stil), elders in de loop ademt hij iets sneller door naar het eind.
+  let boekKomt = 0;
+  function boekStraks(ms = 12000) { boekKomt = performance.now() + ms; actie(); }
+  setInterval(() => {
+    let tempo = 1;
+    if (toestand === 'rust' && (loop.classList.contains('voor') || loop.classList.contains('komt')) && (wachtrij || performance.now() < boekKomt)) {
+      let t = loop.currentTime; const d = loop.duration;
+      // Structurele oplossing tegen het wachten (27 nov): de rustloop is een heen-en-terug-clip (beeld k = beeld N-k, gemeten 0,995+).
+      // Zit hij in de heenweg, dan springt hij naar hetzelfde beeld op de terugweg en ademt meteen terug naar zijn beginhouding.
+      // Zo is het nooit verder dan een halve loop (4,3 s) naar het instapmoment, en op tempo 1,8 hooguit 2,4 s.
+      // rust-loop.mp4 heeft hiervoor om de 6 beelden een sleutelbeeld (anders hapert het springen).
+      if (d && t > BOEK.naadBegin && t < d / 2) { t = d - t; loop.currentTime = t; }
+      tempo = t < BOEK.naadBegin - .1 ? (wachtrij ? 1 : .2) : t > d - BOEK.naadEind ? 1 : 1.8;
+    }
+    if (loop.playbackRate !== tempo) loop.playbackRate = tempo;
+  }, 80);
+  function kies() { return 2 + Math.floor(Math.random() * 3); }
+
+  function voorgrond(v) { alle.forEach(x => x.classList.toggle('voor', x === v)); }
+  function speel(v) { v.currentTime = 0; voorgrond(v); return v.play().catch(() => {}); }
+  const wacht = ms => new Promise(r => setTimeout(r, ms));
+
+  // rust-motor
+  // zachte overgang van de ene clip naar de andere (los van de schuif-transitie)
+  function vloeiNaar(v, ms = 300) {
+    v.currentTime = 0; v.classList.add('komt'); v.style.zIndex = 3; v.play().catch(() => {});
+    v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' });
+    setTimeout(() => { alle.forEach(x => { if (x !== v && x.classList.contains('voor')) x.pause(); }); voorgrond(v); v.style.zIndex = ''; v.classList.remove('komt'); }, ms + 20);
+  }
+  // in rust kijkt hij af en toe rond (de gezichtsclips zijn alleen voor reacties op het spel)
+  const TUSSENDOOR = [rond];
+  let vorigeTussendoor = null;
+  loop.addEventListener('ended', () => {
+    if (toestand !== 'rust') return;              // kijkt, reageert of leest al
+    if (wachtrij) return startOpenen();
+    if (performance.now() < boekKomt) return speel(loop);   // het boek komt eraan: blijven zitten, niet rondkijken of indommelen
+    // alleen vanuit de rustloop (recht vooruit kijkend), en niet als hij opzij geschoven staat bij de stenen
+    if (performance.now() - laatsteActie > SLAAP_NA && slaap.readyState >= 2 && !podium.classList.contains('gooit')) return slapen();
+    teller++;
+    if (teller >= volgende) {
+      teller = 0; volgende = kies();
+      let keuze = TUSSENDOOR.filter(v => v !== vorigeTussendoor);
+      if (!keuze.length) keuze = TUSSENDOOR;      // maar één clip over: die mag ook twee keer achter elkaar (anders bevriest hij)
+      vorigeTussendoor = keuze[Math.floor(Math.random() * keuze.length)];
+      speel(vorigeTussendoor);
+    } else speel(loop);
+  });
+  TUSSENDOOR.forEach(v => v.addEventListener('ended', () => {
+    v.playbackRate = 1;
+    if (toestand === 'reactie' && v === reactieNu) return;      // die handelt de reactie zelf af
+    if (toestand !== 'rust') return;
+    wachtrij ? startOpenen() : speel(loop);
+  }));
+
+  // ---------- kleine reacties op het spel (Kling, 23 nov: klein en rustig, 3 s) ----------
+  const REACTIES = { knik, tuit, rol };   // rol = ogen ten hemel (joker)
+  let reactieNu = null, reactieWacht = null, reactieWachtTot = 0;
+  function reageer(naam) {
+    const v = REACTIES[naam]; if (!v) return;
+    actie();
+    if (toestand === 'rust' && !wachtrij) return speelReactie(v);
+    reactieWacht = v; reactieWachtTot = performance.now() + 12000;   // bv. nog aan het terugkijken van de stenen: zo meteen
+  }
+  function speelReactie(v) {
+    toestand = 'reactie'; reactieNu = v; reactieWacht = null;
+    vloeiNaar(v);
+  }
+  function stopReactie() {      // afbreken (er wordt alweer gegooid of het boek moet open)
+    if (toestand !== 'reactie') return;
+    reactieNu?.pause(); reactieNu = null; toestand = 'rust'; teller = 0;
+    loop.currentTime = 0; voorgrond(loop); loop.play().catch(() => {});
+  }
+  Object.values(REACTIES).forEach(v => v.addEventListener('ended', () => {
+    if (toestand !== 'reactie' || v !== reactieNu) return;
+    reactieNu = null; toestand = 'rust'; teller = 0;
+    wachtrij ? startOpenen() : vloeiNaar(loop);
+  }));
+
+  // ---------- indommelen als er een minuut niets gebeurt (Kling, 23 nov) ----------
+  // video/slapen.mp4 (bron assets/video/gezicht/slapen-v1.mp4): 69 fr indommelen (bronframes 0-15 gewoon, 16-43 2x vertraagd), 31 fr ademen (bronframes 44-50, 6x vertraagd, minterpolate;
+  // later in de bron zit een rukje in de borst), 31 fr terug (reverse), 57 fr wakker worden (13 berekende beelden van bronframe 50 naar 76, geen overvloeier: die gaf een schokje, dan 77-120).
+  const SLAAP = { in: 69 / 24, adem: 100 / 24, lusTot: 131 / 24, eind: 188 / 24 };   // in frames bij 24 fps: samen met het bestand wijzigen
+  const SLAAP_NA = 60000;
+  let laatsteActie = performance.now(), slaapUit = false, slaapTimer = null, naSlaap = null, wakkerKlaar = [];
+  function actie() { laatsteActie = performance.now(); if (toestand === 'slapen') wordWakker(); }
+  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, actie, true));
+  addEventListener('load', () => window.__bediening?.luister?.(() => actie()));   // de pad telt ook
+  function slapen() {
+    toestand = 'slapen'; slaapUit = false;
+    vloeiNaar(slaap, 450);
+    clearInterval(slaapTimer);
+    slaapTimer = setInterval(() => {
+      const t = slaap.currentTime;
+      if (slaapUit && t >= SLAAP.adem - 0.03 && t < SLAAP.lusTot) { slaap.currentTime = SLAAP.lusTot; slaap.playbackRate = 1; return; }   // vooruit door naar wakker worden
+      if (!slaapUit && t >= SLAAP.lusTot - 0.03) { slaap.currentTime = SLAAP.in + 0.02; if (slaap.paused) slaap.play().catch(() => {}); return; }
+      if (t >= SLAAP.in && t < SLAAP.lusTot) {   // ademen: afremmen rond de omkeerpunten
+        const fase = ((t - SLAAP.in) % (SLAAP.adem - SLAAP.in)) / (SLAAP.adem - SLAAP.in);
+        slaap.playbackRate = 0.35 + 0.75 * Math.sin(Math.PI * Math.min(1, Math.max(0, fase)));
+      } else slaap.playbackRate = 1;
+    }, 20);
+  }
+  function wordWakker() {      // geeft een belofte die klaar is zodra hij weer rechtop in rust zit
+    if (toestand !== 'slapen') return Promise.resolve();
+    const klaar = new Promise(r => wakkerKlaar.push(r));
+    if (slaapUit) return klaar;
+    slaapUit = true;
+    const t = slaap.currentTime;
+    if (t < SLAAP.in) slaap.currentTime = SLAAP.lusTot + (1 - t / SLAAP.in) * (SLAAP.eind - SLAAP.lusTot);   // nog aan het indommelen
+    else if (t >= SLAAP.adem && t < SLAAP.lusTot) slaap.currentTime = SLAAP.adem - (t - SLAAP.adem);     // op de terugweg: zelfde beeld, vooruit
+    return klaar;
+  }
+  slaap.addEventListener('ended', () => {
+    if (toestand !== 'slapen') return;
+    clearInterval(slaapTimer); slaap.playbackRate = 1;
+    toestand = 'rust'; teller = 0; laatsteActie = performance.now();
+    wakkerKlaar.splice(0).forEach(r => r());
+    if (wachtrij) return startOpenen();
+    if (naSlaap) { const f = naSlaap; naSlaap = null; return f(); }
+    if (reactieWacht && performance.now() < reactieWachtTot) return speelReactie(reactieWacht);
+    reactieWacht = null;
+    vloeiNaar(loop);
+  });
+
+  // ---------- naar de stenen kijken (links) ----------
+  // video/kijken.mp4 (Kling, 22 nov): 0-2,17 s indraaien en gaan kijken (links omlaag),
+  // daarna inademen en uitademen (stille stuk 2,17-3,17 s uit de clip, 2x vertraagd met berekende tussenbeelden), dan de draai achteruit naar rust.
+  const KIJK = { in: 52 / 24, adem: (52 + 47) / 24, lusTot: (52 + 94) / 24, eind: 198 / 24 };   // in frames bij 24 fps
+  let kijkUit = false, kijkTimer = null;
+  function kijkLinks() {
+    laatsteActie = performance.now();
+    if (toestand === 'slapen') { naSlaap = kijkLinks; return wordWakker(); }   // eerst wakker worden, dan kijken
+    if (toestand === 'kijken') { kijkUit = false; return; }          // kijkt al: blijven kijken
+    stopReactie(); reactieWacht = null;
+    if (toestand !== 'rust') return;                                    // niet tijdens het boek
+    toestand = 'kijken'; kijkUit = false;
+    kijk.currentTime = 0; kijk.play().catch(() => {});
+    // overvloeien met een losse animatie: de schuif-transitie van de video blijft ongemoeid (anders springt hij opzij)
+    kijk.classList.add('komt'); kijk.style.zIndex = 3; kijk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+    setTimeout(() => { voorgrond(kijk); loop.pause(); rond.pause(); kijk.style.zIndex = ''; kijk.classList.remove('komt'); }, 320);
+    clearInterval(kijkTimer);
+    kijkTimer = setInterval(() => {
+      const t = kijk.currentTime;
+      if (!kijkUit && t >= KIJK.lusTot - 0.03) {   // blijven ademen: terug naar het begin van het ademstuk
+        kijk.currentTime = KIJK.in + 0.02; if (kijk.paused) kijk.play().catch(() => {});
+        return;
+      }
+      // ademen: rond de omkeerpunten afremmen en daarna weer optrekken, zodat in- en uitademen soepel omdraaien
+      if (kijkUit) { kijk.playbackRate = 1; return; }   // terugkijken op gewone snelheid (niet versnellen)
+      if (t >= KIJK.in && t < KIJK.lusTot) {
+        const fase = ((t - KIJK.in) % (KIJK.adem - KIJK.in)) / (KIJK.adem - KIJK.in);   // 0..1 binnen in- of uitademen
+        kijk.playbackRate = 0.35 + 0.75 * Math.sin(Math.PI * Math.min(1, Math.max(0, fase)));
+      } else kijk.playbackRate = 1;
+    }, 20);
+  }
+  function kijkTerug() {
+    naSlaap = null;
+    if (toestand !== 'kijken' || kijkUit) return;
+    kijkUit = true;
+    const t = kijk.currentTime;
+    if (t < KIJK.in) kijk.currentTime = KIJK.lusTot + (KIJK.in - t);               // nog aan het indraaien
+    else if (t < KIJK.adem) kijk.currentTime = KIJK.lusTot - (t - KIJK.in);         // aan het inademen: meteen uitademen
+    // aan het uitademen: loopt vanzelf door in het terugdraaien
+  }
+  kijk.addEventListener('ended', () => {
+    if (toestand !== 'kijken') return;
+    clearInterval(kijkTimer); kijk.playbackRate = 1; toestand = 'rust'; teller = 0;
+    if (wachtrij) return startOpenen();
+    if (reactieWacht && performance.now() < reactieWachtTot) return speelReactie(reactieWacht);
+    reactieWacht = null;
+    vloeiNaar(loop);
+  });
+
+  // ---------------- lezen ----------------
+  function zetTekst(tekst, wie, kop, vraag, plaatje) {
+    $('kop').textContent = kop || BOEK.kop;
+    $('wie').textContent = wie || '';
+    const foto = $('foto'); foto.classList.toggle('heeft', !!plaatje); if (plaatje) foto.src = plaatje; else foto.removeAttribute('src');
+    const t = $('tekst'); t.innerHTML = '';
+    tekst.split(/\s+/).forEach(w => {
+      const s = document.createElement('span'); s.className = 'woord'; s.textContent = w;
+      t.append(s, ' ');
+    });
+    if (vraag) {   // meerkeuze: antwoorden onder de vraag (schalen mee met de tekst)
+      const o = document.createElement('div'); o.className = 'opties'; o.id = 'opties';
+      vraag.opties.forEach((a, i) => { if (!a.trim()) return;
+        const d = document.createElement('div'); d.className = 'optie'; d.dataset.i = i;
+        const b = document.createElement('b'); b.className = 'pad-' + 'abcd'[i]; b.textContent = 'ABCD'[i];
+        d.append(b, document.createTextNode(a)); o.append(d); });
+      t.append(o);
+    }
+    pasIn();
+    if (plaatje && !foto.complete) foto.onload = pasIn;
+  }
+  function onthul(goed, gekozen) {   // goede antwoord laten oplichten; een fout gekozen antwoord doorgestreept
+    const o = $('opties'); if (!o) return;
+    o.querySelectorAll('.optie').forEach(d => { d.classList.toggle('goed', +d.dataset.i === goed); d.classList.toggle('fout', gekozen != null && +d.dataset.i === gekozen && gekozen !== goed); });
+    o.classList.add('onthuld');
+  }
+  function pasIn() { // tekst zo groot mogelijk, maar altijd binnen het kader
+    const t = $('tekst'), vak = $('vak');
+    for (let g = BOEK.tekstMax; g >= BOEK.tekstMin; g -= .1) {
+      t.style.fontSize = g.toFixed(1) + 'cqw';
+      if (t.scrollHeight <= vak.clientHeight && t.scrollWidth <= vak.clientWidth) break;
+    }
+  }
+  async function schrijfTekst() {
+    for (const w of document.querySelectorAll('#tekst .woord')) { w.classList.add('in'); await wacht(BOEK.woordTempo); }
+    for (const o of document.querySelectorAll('#tekst .optie')) { await wacht(BOEK.woordTempo * 3); o.classList.add('in'); }
+  }
+
+  async function startOpenen(overvloeien = false) {
+    toestand = 'openen'; boekKomt = 0; loop.playbackRate = 1;
+    const opdracht = wachtrij;
+    zetTekst(opdracht.tekst, opdracht.wie, opdracht.kop, opdracht.vraag, opdracht.plaatje);
+    open.playbackRate = BOEK.openVoorTempo;
+    if (overvloeien) {
+      // midden in de ademloop: het open-boek-begin vloeit er in 0,45 s overheen (het verschil is alleen wat ademen)
+      // eerst onzichtbaar maken, dan pas naar voren: anders staat hij een paar beeldjes vol in beeld (schokje)
+      open.currentTime = 0;
+      open.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
+      open.style.zIndex = 3; await open.play().catch(() => {});
+      setTimeout(() => { alle.forEach(x => { if (x !== open) x.pause(); }); voorgrond(open); open.style.zIndex = ''; }, 470);
+    } else await speel(open);
+    // niet wachten op het einde: zodra het boek open ligt (de rest is handen schikken) duikt de camera erin
+    await new Promise(r => { const t = setInterval(() => { open.playbackRate = open.currentTime < BOEK.openVoor ? BOEK.openVoorTempo : BOEK.openTempo;
+      if (open.ended || open.currentTime >= BOEK.openKlaar) { clearInterval(t); r(); } }, 30); });
+    // camera duikt de video in, het boek komt eruit naar voren (video blijft op het laatste beeld)
+    podium.classList.add('ingezoomd');
+    boek.classList.add('zichtbaar');
+    await wacht(BOEK.zoomDuur + 200);
+    toestand = 'lezen';
+    const leesStart = performance.now();
+    opdracht.stem?.then(async a => {   // te laat (na 8 s) of boek al dicht: niet meer beginnen
+      if (!a) return;
+      // praat de Sint nog (bv. 'Eens kijken wat hier staat voor...'), dan eerst die zin afmaken: nooit twee stemmen tegelijk
+      for (let n = 0; zegNu && !zegNu.paused && !zegNu.ended && n < 80; n++) await new Promise(r => setTimeout(r, 100));
+      if (toestand !== 'lezen' || wachtrij !== opdracht || performance.now() - leesStart > 8000) return;
+      stopStem(); stemNu = a; a.volume = STEM_VOLUME; alleen(a); a.play().catch(() => {});
+    });
+    await schrijfTekst();
+    opdracht.klaar?.();
+  }
+
+  async function sluiten() {
+    if (toestand !== 'lezen') return;
+    toestand = 'sluiten';
+    wachtrij = null;
+    stopStem();
+    boek.classList.remove('zichtbaar');
+    podium.classList.remove('ingezoomd');
+    await wacht(BOEK.zoomDuur + 100);
+    open.playbackRate = 1;
+    await speel(dicht);
+    { const t = setInterval(() => { if (dicht.ended || toestand !== 'sluiten') return clearInterval(t);          // de klap op het beeld van de dichtvallende kaft
+        if (dicht.currentTime >= BOEK.dichtKlap) { clearInterval(t); window.__geluid?.speel('dicht'); } }, 20); }
+    await new Promise(r => dicht.addEventListener('ended', r, { once: true }));
+    toestand = 'rust'; teller = 0;
+    if (reactieWacht && performance.now() < reactieWachtTot) return speelReactie(reactieWacht);
+    reactieWacht = null;
+    speel(loop);
+  }
+
+  // ---------- stem: de Sint spreekt de opdracht uit (ElevenLabs via tools/server.py /spreek, bewaard per zin) ----------
+  // ÉÉN STEM TEGELIJK (Daniel, 28 nov: bij snel doordrukken hoorde hij de Sint twee dingen door elkaar zeggen; dat mag nooit kunnen).
+  // Elk stemgeluid gaat vlak voor het afspelen door alleen(): alles wat de Sint op dat moment nog zegt, stopt per direct.
+  // De code eromheen laat de Sint waar het kan eerst uitpraten; dit is het slot op de deur voor alle gevallen waarin dat
+  // misloopt (trage verbinding, snel klikken, een uitfadende zin). Nieuwe stemgeluiden: altijd via alleen() laten lopen.
+  // namen krijgen hun klankspelling vlak voordat de zin naar de stem gaat (spel.js, __uitspraak); op het scherm verandert niets
+  const gezegd = t => window.__uitspraak ? window.__uitspraak(t) : t;
+  const stemmen = new Set();
+  function alleen(a) {
+    for (const x of stemmen) if (x !== a) { try { x.pause(); x.currentTime = 0; } catch {} }
+    stemmen.clear(); stemmen.add(a);
+    a.addEventListener('ended', () => stemmen.delete(a), { once: true });
+  }
+  let stemNu = null;
+  let STEM_VOLUME = 0.7;   // Daniel: 70% van vol; regelaar op het scherm (bewaard)
+  try { const v = localStorage.getItem('cadeauspel-sint-stemvolume'); if (v !== null) STEM_VOLUME = Math.max(0, Math.min(1, +v)); } catch {}
+  function haalStem(tekst, vraag) {
+    if (window.SPEL?.stem === false || !navigator.onLine || !tekst?.trim()) return null;
+    const L = 'ABCD', zin = tekst.trim() + (vraag?.opties ? ' ' + vraag.opties.map((o, i) => o?.trim() ? `${L[i]}: ${o.trim()}.` : '').filter(Boolean).join(' ') : '');
+    return fetch('/spreek?t=' + encodeURIComponent(gezegd(zin))).then(r => r.ok ? r.blob() : null)
+      .then(b => { if (!b) return null; const a = new Audio(URL.createObjectURL(b)); a.volume = STEM_VOLUME; return a; }).catch(() => null);
+  }
+  function stopStem() {
+    const a = stemNu; stemNu = null; if (!a) return;
+    const v0 = a.volume, t0 = performance.now();
+    const stap = () => { const f = Math.min(1, (performance.now() - t0) / 400); a.volume = v0 * (1 - f); if (f < 1 && !a.paused) requestAnimationFrame(stap); else { a.pause(); stemmen.delete(a); URL.revokeObjectURL(a.src); } };
+    stap();
+  }
+
+  // losse opmerking van de Sint (alleen als je zijn mond niet ziet: boek open, minispel). Belofte = klaar met praten.
+  let zegNu = null, zegVolg = 0;
+  function zeg(tekst, { alsVrij = false } = {}) {
+    const mijn = ++zegVolg;
+    if (window.SPEL?.stem === false || !navigator.onLine || !tekst?.trim()) return Promise.resolve();
+    if (alsVrij && zegNu && !zegNu.paused && !zegNu.ended) return Promise.resolve();   // praat al: deze overslaan
+    return fetch('/spreek?t=' + encodeURIComponent(gezegd(tekst.trim()))).then(r => r.ok ? r.blob() : null).then(b => {
+      if (!b) return;
+      if (alsVrij && zegNu && !zegNu.paused && !zegNu.ended) return;
+      // de Sint kapt zichzelf niet af: leest hij nog een opdracht voor, dan wacht deze zin tot hij klaar is (max 40 s);
+      // komt er intussen een nieuwere zin, dan vervalt deze
+      const wachtOpLezen = async () => { for (let n = 0; stemNu && !stemNu.paused && !stemNu.ended && n < 400; n++) await new Promise(r => setTimeout(r, 100)); };
+      return wachtOpLezen().then(() => {
+        if (mijn !== zegVolg) return;
+        if (zegNu && !zegNu.paused) zegNu.pause();
+        const a = new Audio(URL.createObjectURL(b)); a.volume = STEM_VOLUME; zegNu = a;
+        alleen(a);
+        return new Promise(r => { a.onended = a.onerror = a.onpause = r; a.play().catch(r); });
+      });
+    }).catch(() => {});
+  }
+
+  // publieke bediening (straks vanuit het spel / de afstandsbediening)
+  function lees(tekst, { wie = '', kop = BOEK.kop, vraag = null, plaatje = null } = {}) {
+    if ((toestand !== 'rust' && toestand !== 'slapen') || wachtrij) return Promise.resolve(false);
+    return new Promise(klaar => {
+      wachtrij = { tekst, wie, kop, vraag, plaatje, klaar, stem: haalStem(tekst, vraag) };   // stem nu al ophalen: klaar als het boek open ligt
+      if (toestand === 'slapen') return wordWakker();             // na het wakker worden gaat het boek open
+      if (rond.classList.contains('voor')) return;   // rondkijken eerst afmaken (niet versnellen); daarna opent het boek vanzelf
+      // geen overvloeier (Daniel: niet mooi). Alleen naadloos instappen: in het begin of eind van de ademloop lijkt hij op
+      // het eerste beeld van boek-open (gemeten); anders wacht hij tot de loop rond is (loop 'ended' start dan het openen).
+      setTimeout(() => {
+        if (toestand !== 'rust' || !wachtrij) return;
+        const t = loop.currentTime, vooraan = loop.classList.contains('voor');
+        if (vooraan && (t < BOEK.naadBegin || t > loop.duration - BOEK.naadEind)) startOpenen();
+      }, performance.now() < boekKomt ? 0 : BOEK.openPauze);   // aangekondigd boek: hij zat al klaar, geen extra pauze
+    });
+  }
+
+  // ---------------- start + toetsen ----------------
+  voorgrond(loop);
+  loop.addEventListener('canplay', () => loop.play().catch(() => {}), { once: true });
+
+  const VOORBEELDEN = [
+    'Praat met een Limburgs accent totdat je weer aan de beurt bent.',
+    'Zet een cadeau op je hoofd en hou het daar vijf minuten. Valt het, dan begin je opnieuw.',
+    'Geef een dramatische speech omdat je de Nobelprijs voor de Vrede hebt gewonnen.',
+    'Doe alsof je een cadeau bent en laat de anderen raden wat je bent.',
+  ];
+  const vol = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
+  addEventListener('click', e => { if (!e.target.closest('.inst')) vol(); });
+  addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input, textarea, select') && !window.__instellingen?.isOpen) vol(); });
+
+  // index.html#boek = meteen het opengeslagen boek tonen (handig tijdens het aanpassen)
+  if (location.hash === '#boek') {
+    zetTekst(VOORBEELDEN[1], 'voor Daniel');
+    podium.classList.add('ingezoomd'); boek.classList.add('zichtbaar');
+    document.querySelectorAll('#tekst .woord').forEach(w => w.classList.add('in'));
+    toestand = 'lezen';
+  }
+
+  // geluid mag in Chrome pas na één echte klik of toets op de pagina (een pad telt niet): laat dat zien tot het gebeurd is
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+    const m = document.createElement('div'); m.className = 'klik-melding'; m.textContent = 'Klik één keer met de muis: dan mag het geluid aan';
+    document.body.append(m);
+    const weg = () => { if (!navigator.userActivation.hasBeenActive) return; m.remove(); removeEventListener('pointerdown', weg, true); removeEventListener('keydown', weg, true); };
+    addEventListener('pointerdown', () => setTimeout(weg, 0), true); addEventListener('keydown', () => setTimeout(weg, 0), true);
+  }
+  window.__sint = { BOEK, bouwBoek, reageer, onthul, zeg,
+    get stemVolume() { return STEM_VOLUME; },
+    set stemVolume(v) { STEM_VOLUME = Math.max(0, Math.min(1, v)); try { localStorage.setItem('cadeauspel-sint-stemvolume', STEM_VOLUME); } catch {}
+      [stemNu, zegNu].forEach(a => { if (a) a.volume = STEM_VOLUME; }); }, get praat() { return [zegNu, stemNu].some(a => a && !a.paused && !a.ended); }, get stemmenTegelijk() { return [...stemmen].filter(a => !a.paused && !a.ended).length; }, kijkLinks, kijkTerug, lees, boekStraks, sluiten, slapen, wordWakker, get toestand() { return toestand; }, loop, rond, open, dicht, kijk };
+</script>
+<script src="thema/sint.js"></script>
+<script src="plaatjes.js"></script>
+<script src="kaarsen.js"></script>
+<!-- lieveheersbeestje staat uit in deze versie (Daniel, 27 nov); terugzetten = deze regel weer aanzetten: <script src="beestje.js"></script> -->
+<script src="muziek.js"></script>
+<script src="geluid.js"></script>
+<script src="bediening.js"></script>
+<script src="lib/qr.js"></script>
+<script src="luik.js"></script>
+<script src="brievenbus.js"></script>
+<script src="afstand.js"></script>
+<script src="instellingen.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>

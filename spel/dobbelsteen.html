@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dobbelsteen</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    color-scheme: dark;
+    --goud: #e2bf62;
+    --goud-donker: #9c7a2c;
+    --creme: #f3e6c8;
+    --bordeaux: #2a0808;
+  }
+  html, body { margin: 0; height: 100%; background: #0d0303; overflow: hidden; }
+  body { font-family: Georgia, "Times New Roman", serif; color: var(--creme); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+  .uitslag {
+    position: fixed; left: 0; right: 0; top: max(28px, env(safe-area-inset-top));
+    text-align: center; pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .uitslag.verborgen { opacity: 0; transform: translateY(-10px); }
+  .uitslag .getal {
+    font-size: clamp(3.5rem, 15vw, 6.5rem); line-height: 1; color: var(--goud);
+    text-shadow: 0 2px 24px rgba(0,0,0,.7), 0 0 40px rgba(226,191,98,.22);
+  }
+  .uitslag .detail { font-size: 1rem; letter-spacing: .14em; opacity: .75; margin-top: .35em; }
+
+  .bediening {
+    position: fixed; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom));
+    display: flex; justify-content: center; align-items: stretch; gap: 14px; padding: 0 16px;
+  }
+  .keuze { display: flex; border: 1px solid var(--goud-donker); }
+  .keuze button, .gooi {
+    font: inherit; color: var(--creme); background: rgba(16,3,3,.7);
+    border: 0; padding: 14px 18px; cursor: pointer; letter-spacing: .06em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .keuze button + button { border-left: 1px solid var(--goud-donker); }
+  .keuze button[aria-pressed="true"] { background: var(--goud); color: var(--bordeaux); }
+  .gooi {
+    border: 1px solid var(--goud); color: var(--goud); font-size: 1.15rem; padding: 14px 34px;
+    text-transform: uppercase; letter-spacing: .2em;
+  }
+  .gooi:disabled { opacity: .4; cursor: default; }
+  .gooi.actief { background: var(--goud); color: var(--bordeaux); }
+  .gooi, canvas { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .stijl { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; }
+  .stijl select {
+    font: inherit; font-size: .85rem; color: var(--creme); background: rgba(16,3,3,.7);
+    border: 1px solid var(--goud-donker); padding: 6px 8px;
+  }
+  .ingebed .keuze, .ingebed .stijl, .ingebed .uitslag { display: none; }
+  .ingebed .bediening { bottom: 6vh; }
+  html.doorzichtig, html.doorzichtig body { background: transparent; color-scheme: normal; }
+  html.doorzichtig .bediening { display: none; }
+</style>
+</head>
+<body>
+<script>if (location.search.includes('ingebed')) document.body.classList.add('ingebed'); if (location.search.includes('doorzichtig')) document.documentElement.classList.add('doorzichtig');</script>
+<canvas id="c"></canvas>
+
+<div class="uitslag verborgen" id="uitslag" aria-live="polite">
+  <div class="getal" id="getal"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<div class="stijl">
+  <select id="stijl" aria-label="Uiterlijk dobbelsteen">
+    <option value="ivoor">Ivoor</option>
+    <option value="sint">Sint-rood</option>
+    <option value="speculaas">Speculaas</option>
+  </select>
+</div>
+
+<div class="bediening">
+  <div class="keuze" role="group" aria-label="Aantal dobbelstenen">
+    <button data-n="1" aria-pressed="true">1</button>
+    <button data-n="2" aria-pressed="false">2</button>
+  </div>
+  <button class="gooi" id="gooi">Schud</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three/build/three.module.js",
+  "three/addons/": "./lib/three/jsm/",
+  "cannon-es": "./lib/cannon-es/cannon-es.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const mobiel = matchMedia('(pointer: coarse)').matches;
+// doorzichtig: in het spel rollen de stenen over het bureau van de Sint (video eronder)
+const DOORZICHTIG = location.search.includes('doorzichtig');
+// waar het bureau in beeld ligt; de spelpagina kan dit aanpassen via __dobbel.cam
+const CAM = { hoogte: 8, afstand: 17, kijkHoogte: 4.3, fov: 30 };
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: DOORZICHTIG, alpha: DOORZICHTIG, powerPreference: 'high-performance' });
+if (DOORZICHTIG) renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobiel ? 1.5 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+if (!DOORZICHTIG) {
+  scene.background = new THREE.Color(0x0d0303);
+  scene.fog = new THREE.Fog(0x0d0303, 14, 26);
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new RoomEnvironment();
+scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+
+// warm kaarslicht als key, koel randlicht, zachte fill
+const key = new THREE.SpotLight(0xffcf94, 380, 40, Math.PI / 5, 0.65, 2);
+key.position.set(-6, 12, 5);
+key.target.position.set(0, 0, 0);
+key.castShadow = true;
+key.shadow.mapSize.set(mobiel ? 1024 : 2048, mobiel ? 1024 : 2048);
+key.shadow.radius = 6;
+key.shadow.bias = -0.0002;
+key.shadow.normalBias = 0.02;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xa8b8ff, 0.9);
+rim.position.set(7, 4, -8);
+scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffe4c4, 0x1a0404, 0.25));
+
+// ---------- tafel: bordeaux fluweel met vezelstructuur ----------
+function canvasTex(s, teken) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = s;
+  teken(cv.getContext('2d'), s);
+  return cv;
+}
+const ruisCv = canvasTex(512, (g, s) => {
+  const img = g.createImageData(s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = 110 + Math.random() * 60; d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255; }
+  g.putImageData(img, 0, 0);
+});
+const kleurCv = canvasTex(1024, (g, s) => {
+  const grad = g.createRadialGradient(s/2, s/2, s*0.04, s/2, s/2, s*0.7);
+  grad.addColorStop(0, '#5c1010'); grad.addColorStop(0.55, '#360909'); grad.addColorStop(1, '#100202');
+  g.fillStyle = grad; g.fillRect(0, 0, s, s);
+  // lichte vlekkerigheid zoals echt fluweel
+  for (let i = 0; i < 260; i++) {
+    const x = Math.random() * s, y = Math.random() * s, r = 20 + Math.random() * 90;
+    const v = g.createRadialGradient(x, y, 0, x, y, r);
+    const a = Math.random() * 0.05;
+    v.addColorStop(0, Math.random() < 0.5 ? `rgba(255,120,110,${a})` : `rgba(0,0,0,${a * 1.4})`);
+    v.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = v; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+});
+const kleurTex = new THREE.CanvasTexture(kleurCv); kleurTex.colorSpace = THREE.SRGBColorSpace;
+const ruisTex = new THREE.CanvasTexture(ruisCv);
+ruisTex.wrapS = ruisTex.wrapT = THREE.RepeatWrapping; ruisTex.repeat.set(14, 14);
+[kleurTex, ruisTex].forEach(t => t.anisotropy = renderer.capabilities.getMaxAnisotropy());
+const tafel = new THREE.Mesh(
+  new THREE.PlaneGeometry(26, 26),
+  new THREE.MeshPhysicalMaterial({
+    map: kleurTex, roughness: 0.92, roughnessMap: ruisTex,
+    bumpMap: ruisTex, bumpScale: 0.6, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xa83a32),
+  })
+);
+if (DOORZICHTIG) tafel.material = new THREE.ShadowMaterial({ opacity: 0.5 });   // alleen de schaduw, geen tafel
+tafel.rotation.x = -Math.PI / 2;
+tafel.receiveShadow = true;
+scene.add(tafel);
+
+// zachte contactschaduw (ambient occlusion) onder elke steen
+const aoTex = new THREE.CanvasTexture(canvasTex(128, (g, s) => {
+  const v = g.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+  v.addColorStop(0, 'rgba(0,0,0,0.85)'); v.addColorStop(0.45, 'rgba(0,0,0,0.45)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = v; g.fillRect(0, 0, s, s);
+}));
+const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false });
+
+// ---------- physics ----------
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -32, 0) });
+world.allowSleep = false; // slapen liet stenen op een ribbel 'bevriezen'
+const matTafel = new CANNON.Material('tafel'), matSteen = new CANNON.Material('steen');
+world.addContactMaterial(new CANNON.ContactMaterial(matTafel, matSteen, { friction: 0.38, restitution: 0.3 }));
+world.addContactMaterial(new CANNON.ContactMaterial(matSteen, matSteen, { friction: 0.2, restitution: 0.45 }));
+const vloer = new CANNON.Body({ mass: 0, material: matTafel, shape: new CANNON.Plane() });
+vloer.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+world.addBody(vloer);
+const wanden = [];
+function zetWanden(hx, hz) {
+  wanden.forEach(w => world.removeBody(w)); wanden.length = 0;
+  const maak = (x, z, ry) => {
+    const b = new CANNON.Body({ mass: 0, material: matTafel, shape: new CANNON.Plane() });
+    b.position.set(x, 0, z); b.quaternion.setFromEuler(0, ry, 0);
+    world.addBody(b); wanden.push(b);
+  };
+  maak(-hx, 0, Math.PI / 2); maak(hx, 0, -Math.PI / 2); maak(0, -hz, 0); maak(0, hz, Math.PI);
+}
+
+// ---------- dobbelsteen-geometrie met echte, ingefreesde ogen ----------
+const HALF = 0.5, AFRONDING = 0.1;
+const VLAKKEN = [
+  { n: [0, 1, 0], ogen: 1 }, { n: [0, -1, 0], ogen: 6 },
+  { n: [1, 0, 0], ogen: 3 }, { n: [-1, 0, 0], ogen: 4 },
+  { n: [0, 0, 1], ogen: 2 }, { n: [0, 0, -1], ogen: 5 },
+];
+const PATRONEN = {
+  1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [-1, 1], [1, -1], [1, 1]], 5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]],
+  6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]],
+};
+const STAP = 0.255;
+
+const STIJLEN = {
+  ivoor:     { lijf: 0xefe7d6, oog: 0x0b0706, een: 0x8e0d14, ruw: 0.3, coat: 0.85, sheen: 0.25 },
+  sint:      { lijf: 0x7e0a10, oog: 0xd9ab4a, een: 0xd9ab4a, ruw: 0.2, coat: 1.0, sheen: 0.0, oogMetaal: true },
+  speculaas: { lijf: 0xa8632c, oog: 0xf2e6cf, een: 0xf2e6cf, ruw: 0.62, coat: 0.12, sheen: 0.4 },
+};
+let stijl = 'ivoor';
+
+function steenGeometrie(st) {
+  const N = mobiel ? 96 : 128;
+  const binnen = HALF - AFRONDING;
+  const lijfC = new THREE.Color(st.lijf), oogC = new THREE.Color(st.oog), eenC = new THREE.Color(st.een);
+  const pos = [], nor = [], col = [], idx = [];
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), nrm = new THREE.Vector3(), c = new THREE.Color();
+  let basis = 0;
+  for (const v of VLAKKEN) {
+    const n = new THREE.Vector3(...v.n);
+    const t1 = Math.abs(n.y) > 0.5 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const t2 = new THREE.Vector3().crossVectors(n, t1);
+    const oogR = v.ogen === 1 ? 0.13 : 0.095;   // straal van het oog op het vlak
+    const diepte = v.ogen === 1 ? 0.04 : 0.034;  // freesdiepte
+    const bolR = (oogR * oogR + diepte * diepte) / (2 * diepte);
+    const centra = PATRONEN[v.ogen].map(([u, w]) => [u * STAP, w * STAP]);
+    const kleurOog = v.ogen === 1 ? eenC : oogC;
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+      const s = -HALF + (2 * HALF * i) / N, t = -HALF + (2 * HALF * j) / N;
+      p.copy(n).multiplyScalar(HALF).addScaledVector(t1, s).addScaledVector(t2, t);
+      q.set(THREE.MathUtils.clamp(p.x, -binnen, binnen), THREE.MathUtils.clamp(p.y, -binnen, binnen), THREE.MathUtils.clamp(p.z, -binnen, binnen));
+      nrm.subVectors(p, q).normalize();
+      p.copy(q).addScaledVector(nrm, AFRONDING);
+      c.copy(lijfC);
+      // ingefreesd oog: bolkap in het platte deel
+      if (Math.abs(s) < binnen && Math.abs(t) < binnen) {
+        for (const [cs, ct] of centra) {
+          const dd = Math.hypot(s - cs, t - ct);
+          if (dd < oogR + 0.004) {
+            if (dd < oogR) {
+              const z = Math.sqrt(bolR * bolR - dd * dd) - (bolR - diepte);
+              p.addScaledVector(n, -z);
+              // normaal van de bolkap
+              const mid = new THREE.Vector3().copy(n).multiplyScalar(HALF + bolR - diepte).addScaledVector(t1, cs).addScaledVector(t2, ct);
+              nrm.subVectors(mid, p).normalize();
+            }
+            const k = THREE.MathUtils.smoothstep(dd, oogR - 0.006, oogR + 0.002);
+            c.copy(kleurOog).lerp(lijfC, k);
+            break;
+          }
+        }
+      }
+      // minieme kleurvariatie: geen perfecte CG-egaliteit
+      const ruis = 1 + (Math.random() - 0.5) * 0.025;
+      pos.push(p.x, p.y, p.z); nor.push(nrm.x, nrm.y, nrm.z); col.push(c.r * ruis, c.g * ruis, c.b * ruis);
+    }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const a = basis + j * (N + 1) + i, b = a + 1, d = a + (N + 1), e = d + 1;
+      idx.push(a, b, d, b, e, d);
+    }
+    basis += (N + 1) * (N + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  // driehoeken naar buiten laten wijzen
+  const pa = g.attributes.position, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  A.fromBufferAttribute(pa, idx[0]); B.fromBufferAttribute(pa, idx[1]); C.fromBufferAttribute(pa, idx[2]);
+  const fn = new THREE.Vector3().crossVectors(B.sub(A), C.sub(A));
+  if (fn.dot(new THREE.Vector3().fromBufferAttribute(g.attributes.normal, idx[0])) < 0) { for (let k = 0; k < idx.length; k += 3) [idx[k + 1], idx[k + 2]] = [idx[k + 2], idx[k + 1]]; g.setIndex(idx); }
+  return g;
+}
+
+const geoCache = {};
+function steenMesh() {
+  const st = STIJLEN[stijl];
+  geoCache[stijl] ??= steenGeometrie(st);
+  const mat = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: st.ruw, clearcoat: st.coat, clearcoatRoughness: 0.1,
+    sheen: st.sheen, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xfff2dc),
+    metalness: 0, specularIntensity: 0.6,
+  });
+  const m = new THREE.Mesh(geoCache[stijl], mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+const stenen = [];
+function maakStenen(aantal) {
+  stenen.forEach(s => { scene.remove(s.mesh, s.ao); world.removeBody(s.body); });
+  stenen.length = 0;
+  for (let i = 0; i < aantal; i++) {
+    const body = new CANNON.Body({
+      mass: 1, material: matSteen,
+      shape: new CANNON.Box(new CANNON.Vec3(HALF * 0.985, HALF * 0.985, HALF * 0.985)),
+      linearDamping: 0.06, angularDamping: 0.07, sleepSpeedLimit: 0.1, sleepTimeLimit: 0.4,
+    });
+    body.position.set((i - (aantal - 1) / 2) * 1.7, HALF, 0.2);
+    body.quaternion.setFromEuler(0, 0.4 + i * 0.9, 0);
+    body.addEventListener('collide', botsing);
+    world.addBody(body);
+    const mesh = steenMesh();
+    const ao = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), aoMat.clone());
+    ao.rotation.x = -Math.PI / 2; ao.renderOrder = 1;
+    scene.add(mesh, ao);
+    stenen.push({ mesh, body, ao });
+  }
+  sync();
+}
+function sync() {
+  for (const { mesh, body, ao } of stenen) {
+    mesh.position.copy(body.position); mesh.quaternion.copy(body.quaternion);
+    const h = Math.max(0, body.position.y - HALF);
+    ao.position.set(body.position.x, 0.003, body.position.z);
+    ao.scale.setScalar(1.75 + h * 0.8);
+    ao.material.opacity = THREE.MathUtils.clamp(1 - h / 1.6, 0, 1) ** 1.5;
+  }
+}
+function bovenvlak(body) {
+  const qq = new THREE.Quaternion(body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w);
+  let beste = 0, d0 = -2;
+  for (const v of VLAKKEN) { const d = new THREE.Vector3(...v.n).applyQuaternion(qq).y; if (d > d0) { d0 = d; beste = v.ogen; } }
+  return { ogen: beste, scheef: d0 < 0.94 };
+}
+
+// ---------- post: scherptediepte, glans, filmkorrel, vignet ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0007, maxblur: 0.006 });
+composer.addPass(bokeh);
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 0.82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const film = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, tijd: { value: 0 }, korrel: { value: 0.045 }, vignet: { value: 1.05 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float tijd, korrel, vignet; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec2 m = vUv - .5;
+      float ca = .0018 * dot(m, m) * 4.;            // lichte chromatische aberratie aan de randen
+      vec3 col = vec3(texture2D(tDiffuse, vUv + m*ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - m*ca).b);
+      col *= 1. - vignet * dot(m, m) * .9;
+      float g = hash(vUv * 1000. + fract(tijd) * 97.) - .5;
+      col += g * korrel;
+      col = pow(col, vec3(.98, 1., 1.03));          // warme filmgrading
+      gl_FragColor = vec4(col, 1.);
+    }`,
+});
+composer.addPass(film);
+
+// ---------- worp + camera-regie ----------
+let bezig = false, stilFrames = 0, fase = 'rust';
+const uitslagEl = document.getElementById('uitslag'), gooiKnop = document.getElementById('gooi');
+const arena = { hx: 4, hz: 3 };
+const camDoel = { pos: new THREE.Vector3(), kijk: new THREE.Vector3() };
+const camKijk = new THREE.Vector3();
+
+const r = (a, b) => a + Math.random() * (b - a);
+
+// ---------- schudden: vasthouden = rammelen in een onzichtbare hand, loslaten = gooien ----------
+let schud = null; // { start, kant, hand, midden }
+function maakHand(midden) {
+  // gesloten doosje (kinematic) waarin de stenen rammelen
+  const b = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, material: matSteen });
+  const H = 1.65, D = 0.06;
+  b.addShape(new CANNON.Box(new CANNON.Vec3(H, D, H)), new CANNON.Vec3(0, -H, 0));
+  b.addShape(new CANNON.Box(new CANNON.Vec3(H, D, H)), new CANNON.Vec3(0, H, 0));
+  b.addShape(new CANNON.Box(new CANNON.Vec3(D, H, H)), new CANNON.Vec3(-H, 0, 0));
+  b.addShape(new CANNON.Box(new CANNON.Vec3(D, H, H)), new CANNON.Vec3(H, 0, 0));
+  b.addShape(new CANNON.Box(new CANNON.Vec3(H, H, D)), new CANNON.Vec3(0, 0, -H));
+  b.addShape(new CANNON.Box(new CANNON.Vec3(H, H, D)), new CANNON.Vec3(0, 0, H));
+  b.position.copy(midden);
+  world.addBody(b);
+  return b;
+}
+let opSlot = false;   // het spel zet de steen op slot na een geldige worp, tot de volgende beurt
+function startSchud() {
+  if (bezig || opSlot) return;
+  bezig = true; stilFrames = 0; fase = 'schud';
+  uitslagEl.classList.add('verborgen');
+  gooiKnop.textContent = 'Laat los';
+  gooiKnop.classList.add('actief');
+  const kant = Math.random() < 0.5 ? -1 : 1;
+  const midden = new CANNON.Vec3(kant * Math.max(0, arena.hx - 1.9) * 0.45, 3.0, 0.4);
+  schud = { start: performance.now(), kant, midden, hand: maakHand(midden), fase0: Math.asin(0.45) };
+  stenen.forEach((s, i) => {
+    const b = s.body; b.wakeUp();
+    b.position.set(midden.x + (stenen.length > 1 ? (i ? 0.7 : -0.7) : 0), midden.y + (i ? 0.4 : -0.4), midden.z + r(-0.4, 0.4));
+    b.quaternion.setFromEuler(r(0, 6.3), r(0, 6.3), r(0, 6.3));
+    b.velocity.set(0, 0, 0); b.angularVelocity.set(r(-5, 5), r(-5, 5), r(-5, 5));
+  });
+}
+function schudStap() {
+  if (fase !== 'schud' || !schud) return;
+  const t = (performance.now() - schud.start) / 1000;
+  // grote zwaai over de hele tafel (lissajous) + snel gerammel erbovenop
+  const ax = Math.max(0, arena.hx - 1.9), az = Math.max(0, arena.hz - 1.9);
+  const fx = schud.kant * Math.sin(t * 3.1 + schud.fase0), fz = Math.sin(t * 4.3 + 1.2 + schud.fase0);
+  const doel = new CANNON.Vec3(
+    ax * fx + 0.22 * Math.sin(t * 23),
+    3.0 + 0.5 * Math.sin(t * 6.2) + 0.35 * Math.sin(t * 17 + 1),
+    0.3 + az * fz + 0.18 * Math.sin(t * 21 + 2));
+  // kinematic volgt het doel via snelheid, zodat de botsingen met de stenen echt zijn
+  schud.hand.velocity.set((doel.x - schud.hand.position.x) * 22, (doel.y - schud.hand.position.y) * 22, (doel.z - schud.hand.position.z) * 22);
+  schud.hand.angularVelocity.set(Math.sin(t * 9) * 4, Math.cos(t * 7) * 4, Math.sin(t * 11) * 4);
+  for (const s of stenen) {
+    // elke steen tuimelt los: eigen stoten en draaiing, zodat ze uit elkaar springen en tegen elkaar klakken
+    if (Math.random() < 0.18) s.body.applyImpulse(new CANNON.Vec3(r(-3, 3), r(1.5, 4.5), r(-3, 3)));
+    if (Math.random() < 0.12) s.body.angularVelocity.vadd(new CANNON.Vec3(r(-14, 14), r(-14, 14), r(-14, 14)), s.body.angularVelocity);
+    // vangnet: steen nooit uit de hand laten ontsnappen
+    if (s.body.position.distanceTo(schud.hand.position) > 2.5) { s.body.position.copy(schud.hand.position); s.body.velocity.set(0, 0, 0); }
+  }
+}
+const MIN_SCHUD = 0.5; // seconden: eerder loslaten = doorschudden tot 0,5 s, dan pas gooien (Daniel)
+function loslaten() {
+  if (fase !== 'schud' || !schud) return;
+  if (schud.losOp == null) schud.losOp = performance.now();          // moment van echt loslaten (bepaalt de kracht)
+  const geschud = (performance.now() - schud.start) / 1000;
+  if (geschud < MIN_SCHUD) { clearTimeout(schud.later); schud.later = setTimeout(loslaten, (MIN_SCHUD - geschud) * 1000 + 10); return; }
+  const vast = (schud.losOp - schud.start) / 1000;
+  const kracht = THREE.MathUtils.clamp(vast / 1.2, 0.35, 1); // langer schudden = hardere worp
+  const hand = schud.hand;
+  world.removeBody(hand);
+  // richting: van de hand naar het midden van de tafel, plus de vaart van de zwaai
+  const naarMidden = new CANNON.Vec3(-hand.position.x, 0, 0.3 - hand.position.z);
+  if (naarMidden.length() < 0.5) naarMidden.set(-schud.kant, 0, 0);
+  naarMidden.normalize();
+  const vaart = hand.velocity.clone(); vaart.y = 0;
+  if (vaart.length() > 9) vaart.scale(9 / vaart.length(), vaart);
+  stenen.forEach((s, i) => {
+    const b = s.body; b.wakeUp();
+    const v = naarMidden.scale(4 + 6 * kracht).vadd(vaart.scale(0.45));
+    if (stenen.length > 1) { const kant = i ? 1 : -1; v.x += kant * 3.2; }   // uit elkaar waaieren
+    b.velocity.set(v.x + r(-0.8, 0.8), r(0.5, 2.5), v.z + r(-0.8, 0.8));
+    b.angularVelocity.set(r(-12, 12) * (0.6 + kracht), r(-12, 12) * (0.6 + kracht), r(-12, 12) * (0.6 + kracht));
+  });
+  schud = null; fase = 'rol'; stilFrames = 0; stenen.forEach(s => s.body.geland = false);
+  gooiKnop.textContent = 'Schud';
+  gooiKnop.classList.remove('actief');
+  gooiKnop.disabled = true;
+}
+function gooi() { startSchud(); setTimeout(loslaten, 450); } // snelle worp (spatie-tik / test)
+
+// een echte steen heeft afgeronde ribbels en valt altijd om. Is een steen bijna stil en scheef
+// (op een ribbel, hoekpunt, tegen de rand of tegen de andere steen), dan krijgt hij EEN kantelzet.
+// in het spel kijkt de camera van voren: twee stenen achter elkaar lijken op elkaar te staan.
+// Zolang ze nog in de lucht zijn duwen we ze zijwaarts uit elkaar (op de grond niet meer: dat zag er raar uit).
+function uitElkaar() {
+  if (!DOORZICHTIG || fase !== 'rol' || stenen.length < 2) return;
+  const [a, b] = stenen.map(s => s.body);
+  const inLucht = Math.min(a.position.y, b.position.y) > HALF + 0.25;
+  if (!inLucht) return;
+  const dx = b.position.x - a.position.x;
+  if (Math.abs(dx) > 2.3) return;   // in de lucht flink uit elkaar (Daniel: juist goed)
+  const kant = dx >= 0 ? 1 : -1, duw = 0.2;   // per frame, alleen zolang ze dicht bij elkaar zijn
+  a.velocity.x -= kant * duw; b.velocity.x += kant * duw;
+}
+function omvalHulp() {
+  if (fase !== 'rol') return;
+  const omhoog = new THREE.Vector3(0, 1, 0), nu = performance.now();
+  for (const s of stenen) {
+    const b = s.body;
+    if (b.position.y > HALF + 0.45) continue;                       // nog in de lucht
+    if (b.velocity.length() > 0.5 || b.angularVelocity.length() > 0.8) continue; // rolt nog
+    if (nu - (s.laatsteZet || 0) < 350) continue;                    // eerst de vorige zet laten werken
+    const q = new THREE.Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
+    let beste = null, d0 = -2;
+    for (const v of VLAKKEN) { const n = new THREE.Vector3(...v.n).applyQuaternion(q); if (n.y > d0) { d0 = n.y; beste = n; } }
+    if (d0 > 0.985) continue;                                         // ligt plat genoeg
+    s.laatsteZet = nu;
+    // weg van de andere steen en van de rand, richting het midden
+    const weg = new THREE.Vector3(-b.position.x * 0.15, 0, (0.3 - b.position.z) * 0.15);
+    for (const o of stenen) if (o !== s) {
+      const dx = b.position.x - o.body.position.x, dz = b.position.z - o.body.position.z, d = Math.hypot(dx, dz);
+      if (d < 1.5) weg.add(new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1)).multiplyScalar(1.4));
+    }
+    if (Math.abs(b.position.x) > arena.hx - 0.8) weg.x -= Math.sign(b.position.x);
+    if (Math.abs(b.position.z) > arena.hz - 0.8) weg.z -= Math.sign(b.position.z);
+    // kantel het dichtstbijzijnde vlak naar boven, krachtig genoeg om in een keer om te vallen
+    const as = new THREE.Vector3().crossVectors(beste, omhoog).normalize();
+    const hoek = Math.acos(THREE.MathUtils.clamp(d0, -1, 1));
+    const w = 2.5 + hoek * 4;
+    b.angularVelocity.set(as.x * w, as.y * w, as.z * w);
+    b.velocity.set(weg.x, 1.2 + (b.position.y > HALF + 0.12 ? 1.2 : 0), weg.z);
+  }
+}
+
+function controleerStil() {
+  if (!bezig || fase !== 'rol') return;
+  const stil = stenen.every(s => s.body.velocity.length() < 0.08 && s.body.angularVelocity.length() < 0.1);
+  stilFrames = stil ? stilFrames + 1 : 0;
+  if (stilFrames < 10) return;
+  // steen blijft op (of tegen) de andere liggen: de worp telt niet, dezelfde speler gooit opnieuw (afspraak met Daniel)
+  const opElkaar = stenen.findIndex(s => s.body.position.y > HALF + 0.12);
+  // alleen 'op elkaar' als ze ook echt bij elkaar liggen; een steen die scheef tegen de rand hangt valt hieronder gewoon om
+  const bijElkaar = stenen.length > 1 && Math.hypot(stenen[0].body.position.x - stenen[1].body.position.x, stenen[0].body.position.z - stenen[1].body.position.z) < 1.45;
+  if (opElkaar >= 0 && bijElkaar) {
+    bezig = false; fase = 'opnieuw'; gooiKnop.disabled = false;
+    document.getElementById('getal').textContent = 'Op elkaar';
+    document.getElementById('detail').textContent = 'GOOI OPNIEUW';
+    uitslagEl.classList.remove('verborgen');
+    dispatchEvent(new CustomEvent('opnieuw'));
+    return;
+  }
+  const res = stenen.map(s => bovenvlak(s.body));
+  const scheef = res.findIndex(x => x.scheef);
+  if (scheef >= 0) {
+    const b = stenen[scheef].body; b.wakeUp();
+    // omvallen richting het midden, weg van de rand: laag en rustig, geen sprongetje
+    const naarX = -Math.sign(b.position.x || 1), naarZ = -Math.sign(b.position.z - 0.3 || 1);
+    b.velocity.set(naarX * 1.6, 0.9, naarZ * 0.5);
+    b.angularVelocity.set(naarZ * 2.5, 0, -naarX * 5);
+    stilFrames = 0; return;
+  }
+  bezig = false; fase = 'uitslag';
+  gooiKnop.disabled = false;
+  const ogen = res.map(x => x.ogen), totaal = ogen.reduce((a, b) => a + b, 0);
+  setTimeout(() => {
+    document.getElementById('getal').textContent = totaal;
+    document.getElementById('detail').textContent = ogen.length > 1 ? ogen.join(' + ') : '';
+    uitslagEl.classList.remove('verborgen');
+  }, 650);
+  window.laatsteWorp = ogen;
+  dispatchEvent(new CustomEvent('worp', { detail: { ogen, totaal } }));
+}
+
+function middelpunt() {
+  const m = new THREE.Vector3();
+  stenen.forEach(s => m.add(s.mesh.position)); return m.multiplyScalar(1 / stenen.length);
+}
+function regie(dt) {
+  if (DOORZICHTIG) {
+    // vaste 'tv-camera' op het bureau; volgt de stenen een klein beetje opzij
+    const m = middelpunt();
+    camDoel.pos.set(m.x * 0.15, CAM.hoogte, CAM.afstand);
+    camDoel.kijk.set(m.x * 0.25, CAM.kijkHoogte, 0);
+    if (camera.fov !== CAM.fov) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); }
+    const k = 1 - Math.exp(-dt * 2);
+    camera.position.lerp(camDoel.pos, k); camKijk.lerp(camDoel.kijk, k);
+    camera.lookAt(camKijk);
+    return;
+  }
+  const m = middelpunt(); m.y = 0;
+  const staand = innerWidth < innerHeight;
+  if (fase === 'uitslag') {
+    // langzame dolly naar boven: de ogen goed leesbaar, als een close-up
+    // passend kader: alle stenen ruim in beeld, bijna van boven zodat de ogen leesbaar zijn
+    let straal = 0.9;
+    stenen.forEach(s => { straal = Math.max(straal, Math.hypot(s.mesh.position.x - m.x, s.mesh.position.z - m.z) + 0.9); });
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+    const afst = (straal * 1.35) / Math.tan(Math.min(vfov, hfov) / 2);
+    const hoek = THREE.MathUtils.degToRad(68);
+    camDoel.pos.set(m.x, Math.sin(hoek) * afst, m.z + Math.cos(hoek) * afst);
+    camDoel.kijk.copy(m);
+  } else {
+    const afst = staand ? 15 : 11.5;
+    camDoel.pos.set(m.x * 0.25, afst * 0.78, afst * 0.72);
+    camDoel.kijk.set(m.x * 0.5, 0, m.z * 0.5);
+  }
+  const k = 1 - Math.exp(-dt * (fase === 'uitslag' ? 1.4 : 2.2));
+  camera.position.lerp(camDoel.pos, k);
+  camKijk.lerp(camDoel.kijk, k);
+  // heel lichte handheld-adem
+  const t = performance.now() / 1000;
+  camera.lookAt(camKijk.x + Math.sin(t * 0.7) * 0.03, camKijk.y + Math.sin(t * 0.9) * 0.02, camKijk.z);
+  bokeh.uniforms.focus.value = camera.position.distanceTo(middelpunt());
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight, staand = w < h;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = staand ? 40 : 30; camera.updateProjectionMatrix();
+  arena.hx = staand ? 2.6 : 4.4; arena.hz = staand ? 3.4 : 2.5;
+  if (DOORZICHTIG) { arena.hx = 3.4; arena.hz = 0.95; }   // smalle strook links in het spel: breed genoeg dat ze niet op elkaar vallen
+  zetWanden(arena.hx, arena.hz);
+}
+addEventListener('resize', resize);
+
+// ---------- geluid: elke botsing klinkt, harder bij een hardere klap ----------
+// Gesynthetiseerde klakken (Daniel: goed zo, maar heel zacht). geluid.samples kan later opnames bevatten.
+const geluid = { ctx: null, bus: null, samples: { tafel: [], steen: [], hand: [] }, laatst: new Map() };
+function startGeluid() {
+  if (geluid.ctx) { geluid.ctx.resume(); return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  geluid.ctx = ctx;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  // korte, droge kamergalm: een tafel in een huiskamer
+  const galm = ctx.createConvolver();
+  const len = Math.floor(ctx.sampleRate * 0.35), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * 0.5; }
+  galm.buffer = ir;
+  const nat = ctx.createGain(); nat.gain.value = 0.16;
+  geluid.bus = ctx.createGain(); geluid.bus.gain.value = 0.22; // Daniel: heel zacht
+  geluid.bus.connect(comp); geluid.bus.connect(galm); galm.connect(nat); nat.connect(comp); comp.connect(ctx.destination);
+  laadTikken(ctx);
+}
+// echte opnames (Freesound: xxkronosxx 'dicethrow', john_dark_souls 'dice roll'), uitgeknipt tot losse tikken:
+// geluid/tikken.wav = 13x tafel, 11x steen, 11x hand, elk in een vak van 0,2 s
+const TIKKEN = { vak: 0.2, lengte: 0.16, versie: 2, aantallen: { tafel: 0, steen: 0, hand: 0 } };   // aantallen uit geluid/tikken.json
+// geluidsinstellingen: standaard hieronder, aan te passen in geluid-lab.html (bewaard in localStorage)
+const GELUID_STANDAARD = {
+  volume:  { tafel: 1, steen: 0.7, hand: 0.35 },
+  min:     { tafel: 0.22, steen: 0.3, hand: 0.45 },   // zachtere botsingen klinken niet
+  pauze:   { tafel: 0.07, steen: 0.09, hand: 0.16 },  // seconden tussen twee tikken van dezelfde soort
+  stemmen: 3,                                          // max tegelijk
+  uit:     { tafel: [4, 5, 6, 7, 9, 12, 13, 14, 15, 17], steen: [13, 19], hand: [10] },   // Daniels keuze in het geluidslab (22 nov, tweede ronde)
+  versie:  2,
+  totaal:  1,
+  bron:    { tafel: 'opname', steen: 'opname', hand: 'opname' },   // of 'klik' (zelfgemaakt geluid)
+};
+let GI = GELUID_STANDAARD;
+function leesGeluid() {
+  try { const o = JSON.parse(localStorage.getItem('cadeauspel-sint-geluid')); GI = o ? { ...GELUID_STANDAARD, ...o } : GELUID_STANDAARD;
+    if (o && o.versie !== TIKKEN.versie) GI = { ...GI, uit: GELUID_STANDAARD.uit };   // oude keuze hoort bij oude tikken
+  } catch { GI = GELUID_STANDAARD; }
+  for (const soort of Object.keys(TIKKEN.aantallen))
+    geluid.samples[soort] = (geluid.alle?.[soort] || []).filter((_, i) => !(GI.uit[soort] || []).includes(i));
+  if (geluid.bus) geluid.bus.gain.value = 0.22 * (GI.totaal ?? 1);
+}
+addEventListener('storage', e => { if (e.key === 'cadeauspel-sint-geluid') leesGeluid(); });
+async function laadTikken(ctx) {
+  try {
+    const info = await (await fetch('geluid/tikken.json', { cache: 'no-store' })).json();
+    TIKKEN.aantallen = info.aantallen; TIKKEN.versie = info.versie;
+    const buf = await ctx.decodeAudioData(await (await fetch('geluid/tikken.wav', { cache: 'no-store' })).arrayBuffer());
+    const sr = buf.sampleRate, n = Math.floor(TIKKEN.lengte * sr), d = buf.getChannelData(0);
+    let vak = 0;
+    for (const [soort, aantal] of Object.entries(TIKKEN.aantallen)) {
+      geluid.alle = geluid.alle || {}; geluid.alle[soort] = [];
+      for (let i = 0; i < aantal; i++, vak++) {
+        const b = ctx.createBuffer(1, n, sr);
+        b.copyToChannel(d.subarray(Math.round(vak * TIKKEN.vak * sr), Math.round(vak * TIKKEN.vak * sr) + n), 0);
+        geluid.alle[soort].push(b);
+      }
+    }
+    leesGeluid();
+  } catch (e) { /* geen opnames: dan blijven de gesynthetiseerde klakken */ }
+}
+function ruisBuffer(ctx, sec) {
+  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * sec), ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function klak(soort, kracht) {
+  const ctx = geluid.ctx; if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime, g = Math.min(1, kracht);
+  const bufs = geluid.samples[soort];
+  const opname = (GI.bron?.[soort] || 'opname') === 'opname';
+  if (opname && geluid.alle && !bufs.length) return;           // alles van deze soort uitgezet
+  if (opname && bufs.length) {
+    // rust in de chaos: zachte tikjes overslaan, per soort een minimale pauze, nooit meer dan 3 tegelijk
+    if (g < GI.min[soort]) return;
+    geluid.vorige = geluid.vorige || {}; geluid.stemmen = geluid.stemmen || 0;
+    if (t - (geluid.vorige[soort] || 0) < GI.pauze[soort] || geluid.stemmen >= GI.stemmen) return;
+    geluid.vorige[soort] = t; geluid.stemmen++;
+    const src = ctx.createBufferSource(); src.buffer = bufs[Math.floor(Math.random() * bufs.length)];
+    setTimeout(() => { geluid.stemmen = Math.max(0, geluid.stemmen - 1); }, 170);   // vrijgeven, ook als 'ended' uitblijft
+    src.playbackRate.value = 0.92 + Math.random() * 0.16;
+    const v = ctx.createGain(); v.gain.value = Math.pow(g, 1.4) * (GI.volume[soort] ?? 1);
+    src.connect(v); v.connect(geluid.bus); src.start(t); return;
+  }
+  const uit = ctx.createGain(); uit.connect(geluid.bus);
+  if (soort === 'tafel') {
+    // gedempte tik op fluweel over hout: laag, kort, wat ruis
+    const n = ctx.createBufferSource(); n.buffer = ruisBuffer(ctx, 0.08);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900 + g * 2400; lp.Q.value = 0.7;
+    n.connect(lp); lp.connect(uit);
+    const o = ctx.createOscillator(); o.frequency.value = 330 + Math.random() * 110;
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.35 * g, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    o.connect(og); og.connect(uit); o.start(t); o.stop(t + 0.08);
+    uit.gain.setValueAtTime(0.9 * g, t); uit.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    n.start(t); n.stop(t + 0.09);
+  } else {
+    // hard kunststof op kunststof: heldere klik met een paar resonanties
+    const n = ctx.createBufferSource(); n.buffer = ruisBuffer(ctx, 0.03);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200 + Math.random() * 1800; bp.Q.value = 1.4;
+    n.connect(bp); bp.connect(uit);
+    for (const f of [2900, 4700, 7300]) {
+      const o = ctx.createOscillator(); o.frequency.value = f * (0.94 + Math.random() * 0.12);
+      const og = ctx.createGain(); og.gain.setValueAtTime(0.08 * g, t); og.gain.exponentialRampToValueAtTime(0.0005, t + 0.035 + Math.random() * 0.02);
+      o.connect(og); og.connect(uit); o.start(t); o.stop(t + 0.07);
+    }
+    const hoog = soort === 'hand' ? 0.55 : 1;
+    uit.gain.setValueAtTime(0.7 * g * hoog, t); uit.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    n.start(t); n.stop(t + 0.04);
+  }
+}
+function botsing(e) {
+  const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
+  if (v < 0.35) return;
+  const nu = performance.now(), id = e.target.id;
+  if (nu - (geluid.laatst.get(id) || 0) < 28) return; // niet elke micro-contactpuls
+  geluid.laatst.set(id, nu);
+  const ander = e.body;
+  // tijdens het schudden is alles 'hand' (ook steen-tegen-steen in de hand): geen rolgeluiden in je vuist
+  const soort = schud ? 'hand' : stenen.some(s => s.body === ander) ? 'steen' : 'tafel';
+  // steen tegen steen pas als (een van) de stenen de tafel al geraakt heeft; in de lucht stil
+  if (soort === 'tafel') e.target.geland = true;
+  if (soort === 'steen' && !(e.target.geland || ander.geland)) return;
+  geluid.teller = (geluid.teller || {}); geluid.teller[soort] = (geluid.teller[soort] || 0) + 1;
+  klak(soort, v / (soort === 'tafel' ? 7 : 5));
+}
+
+// ---------- UI ----------
+document.querySelectorAll('.keuze button').forEach(btn => btn.addEventListener('click', () => {
+  if (bezig) return;
+  document.querySelectorAll('.keuze button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  maakStenen(+btn.dataset.n); fase = 'rust';
+  uitslagEl.classList.add('verborgen');
+}));
+document.getElementById('stijl').addEventListener('change', e => {
+  stijl = e.target.value;
+  stenen.forEach(s => { scene.remove(s.mesh); s.mesh = steenMesh(); scene.add(s.mesh); });
+  sync();
+});
+for (const el of [gooiKnop, canvas]) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {} startGeluid(); startSchud(); });
+  el.addEventListener('pointerup', loslaten);
+  el.addEventListener('pointercancel', loslaten);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { startGeluid(); startSchud(); } } });
+addEventListener('keyup', e => { if (e.code === 'Space') loslaten(); });
+addEventListener('blur', loslaten);
+
+// ---------- loop ----------
+resize();
+maakStenen(1);
+camera.position.set(0, 9, 8); camKijk.set(0, 0, 0);
+const klok = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(klok.getDelta(), 1 / 30);
+  schudStap();
+  omvalHulp();
+  uitElkaar();
+  world.step(1 / 120, dt, 8);
+  sync();
+  controleerStil();
+  regie(dt);
+  film.uniforms.tijd.value = performance.now() / 1000;
+  if (DOORZICHTIG) renderer.render(scene, camera); else composer.render();
+});
+window.__dobbel = { get slot() { return opSlot; }, set slot(v) { opSlot = v; }, CAM, leesGeluid, get GI() { return GI; }, geluid, gooi, startSchud, loslaten, startGeluid, maakStenen, stenen, bovenvlak, camera, get fase() { return fase; }, set fase(f) { fase = f; } };
+</script>
+</body>
+</html>

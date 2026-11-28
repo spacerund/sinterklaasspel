@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a160b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Afstandsbediening</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="preload" as="image" href="img/plaat.webp"><link rel="preload" as="image" href="img/gooiknop-uit.webp"><link rel="preload" as="image" href="img/gooiknop-aan.webp">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* geen plaatjesmenu bij lang indrukken (iPhone) */
+  /* De pagina mag nooit schuiven of in- en uitzoomen. Tijdens het draaien steken de platen in 3D buiten het scherm; zonder deze
+     regels rekt de iPhone de pagina dan op en springt het beeld tussen groot en klein (Daniel, 28 nov). */
+  html { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+  body { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; overflow: hidden; }
+  /* de knoppen zitten op een koperen plaat (img/plaat.webp, ChatGPT), niet los in het donker (Daniel, 27 nov) */
+  body { background: #070201; color: #f6ead0; text-shadow: 0 1px 2px rgba(0,0,0,.85); font: 18px/1.4 Georgia, serif; display: flex; flex-direction: column; overscroll-behavior: none;
+    padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+  header { height: 12px; line-height: 0; }   /* alleen het verbindingsblokje; de naam van het spel hoeft hier niet te staan (Daniel, 27 nov) */
+  header .stip { display: inline-block; width: 10px; height: 10px; background: #7a1020; margin-right: .5em; }
+  header .stip.aan { visibility: hidden; }   /* verbonden = niets in beeld (Daniel, 27 nov); alleen zonder verbinding staat er een rood blokje */
+  /* Het apparaat is een trommel met koperen platen (Daniel, 27 nov: iets wat echt ronddraait). Elke stand is een eigen plaat
+     (.laag, met de foto img/plaat.webp erop); verandert het soort scherm, dan draait de trommel een kwartslag om zijn as:
+     de oude plaat draait naar links weg, de nieuwe komt van rechts voor. De as ligt een halve schermbreedte achter het glas. */
+  main { flex: 1; position: relative; min-height: 0; overflow: hidden; perspective: 1150px; perspective-origin: 50% 44%; }
+  .laag { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px;
+    padding: max(36px, env(safe-area-inset-top)) 28px max(34px, env(safe-area-inset-bottom));
+    background: linear-gradient(rgb(5 1 0 / var(--dim)), rgb(5 1 0 / var(--dim))), #2a160b url(img/plaat.webp) center / 100% 100% no-repeat;
+    box-shadow: inset 0 0 0 2px rgba(10,4,2,.75), inset 10px 0 18px -8px rgba(0,0,0,.6), inset -10px 0 18px -8px rgba(0,0,0,.6);   /* dikte van de plaat: donkere randen */
+    transform-origin: 50% 50% -50vw; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+  /* Het draaien zelf, als een zware trommel: eerst een klein tegenrukje, dan op gang komen, en dan lang en gelijkmatig afremmen tot hij stilstaat (geen doorschieten of terugveren: Daniel, 27 nov).
+     De twee platen houden precies een kwartslag verschil (zelfde tijdstippen, hoek + 90), zodat ze als één blok draaien.
+     Onderweg wijkt de trommel iets naar achteren (hij heeft ruimte nodig voor zijn hoek) en valt het licht anders op elke plaat. */
+  .laag.komt { animation: trommel-in calc(1.6s * var(--traag, 1)) both, dim-in calc(1.6s * var(--traag, 1)) both; }
+  .laag.gaat { animation: trommel-uit calc(1.6s * var(--traag, 1)) both, dim-uit calc(1.6s * var(--traag, 1)) both; pointer-events: none; }
+  @keyframes trommel-uit {
+    0%   { transform: translateZ(0) rotateY(0deg);      animation-timing-function: ease-out; }
+    7%   { transform: translateZ(0) rotateY(2deg);      animation-timing-function: cubic-bezier(.55,0,.8,.65); }
+    40%  { transform: translateZ(-9vw) rotateY(-45deg); animation-timing-function: cubic-bezier(.2,.55,.3,1); }
+    100% { transform: translateZ(0) rotateY(-90deg); }
+  }
+  @keyframes trommel-in {
+    0%   { transform: translateZ(0) rotateY(90deg);     animation-timing-function: ease-out; }
+    7%   { transform: translateZ(0) rotateY(92deg);     animation-timing-function: cubic-bezier(.55,0,.8,.65); }
+    40%  { transform: translateZ(-9vw) rotateY(45deg);  animation-timing-function: cubic-bezier(.2,.55,.3,1); }
+    100% { transform: translateZ(0) rotateY(0deg); }
+  }
+  /* De plaat die wegdraait wordt donker, de plaat die voorkomt licht op. Dat zit in het materiaal zelf (--dim, 0 = volle licht,
+     1 = zwart): de foto van de plaat, elk plakje van een knop en de tekst worden elk voor zich donkerder. Eerder hing er een
+     donkere sluier vóór de knoppen; die schoof bij het draaien opzij en liet een lichte strook plaat vrij (Daniel zag een lichtbalk). */
+  @keyframes dim-uit { 0% { --dim: 0; } 40% { --dim: .38; } 100% { --dim: .8; } }
+  @keyframes dim-in { 0%, 7% { --dim: .8; } 40% { --dim: .3; } 100% { --dim: 0; } }
+  @media (prefers-reduced-motion: reduce) { .laag.komt, .laag.gaat { animation: none; } .laag.gaat { display: none; } }
+  .regel { text-align: center; font: italic clamp(1.5rem, 7vw, 2rem)/1.2 "IM Fell English", Georgia, serif; min-height: 1.3em; }
+  .knoppen { flex: 1; display: grid; gap: 12px; min-height: 0; }
+  button { font: 400 1.7rem "IM Fell English SC", Georgia, serif; letter-spacing: .1em; color: #1a0605; background: linear-gradient(180deg, #f3d98f, #c2933a);
+    border: 1px solid #5d3a10; border-radius: 4px; box-shadow: 0 5px 0 #5d3a10; touch-action: none; }
+  button.in, button:active { transform: translateY(4px); box-shadow: 0 1px 0 #5d3a10; filter: brightness(.9); }
+  button.rood { background: linear-gradient(180deg, #c42a2a, #7a1020); color: #f3e6c8; border-color: #3a0608; box-shadow: 0 5px 0 #3a0608; }
+  /* gooien: één ronde knop, rood glas in een bronzen sierrand (foto's: img/gooiknop-uit.webp en -aan.webp, ChatGPT, zelfde knop
+     met het licht uit en aan). Indrukken = het licht gaat aan en flakkert als een kaars (de knop zelf beweegt niet); loslaten = flits en doven. */
+  .knoppen.rond { place-items: center; align-content: center; gap: 26px; }
+  button.gooi { position: relative; width: min(82vw, 54dvh); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; font-size: 0; color: transparent;
+    background: url(img/gooiknop-uit.webp) center / 100% 100% no-repeat; box-shadow: none;
+    filter: drop-shadow(0 14px 16px rgba(0,0,0,.7)); transition: transform .07s, filter .07s; }
+  button.gooi::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: url(img/gooiknop-aan.webp) center / 100% 100% no-repeat;
+    opacity: 0; transition: opacity .55s ease-out; }
+  button.gooi::after { content: ""; position: absolute; inset: -14%; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,70,20,.55), rgba(255,40,10,.18) 45%, rgba(255,40,10,0) 68%); opacity: 0; transition: opacity .55s ease-out; }
+  button.gooi.in, button.gooi.in:active, button.gooi:active { transform: none; filter: drop-shadow(0 14px 16px rgba(0,0,0,.7)); box-shadow: none; }   /* de knop beweegt niet: alleen het licht gaat aan (Daniel, 27 nov) */
+  button.gooi.in::before { transition: opacity .08s; animation: vlam 1.37s linear infinite; }
+  button.gooi.in::after { transition: opacity .08s; animation: gloed 1.37s linear infinite; }
+  button.gooi.flits::before { opacity: 1; transition: none; } button.gooi.flits::after { opacity: 1; transition: none; }
+  /* onregelmatig flakkeren: geen vaste golf, maar kleine dipjes op ongelijke afstanden */
+  @keyframes vlam { 0% { opacity: .82; } 7% { opacity: .95; } 13% { opacity: .70; } 19% { opacity: .92; } 28% { opacity: .85; } 34% { opacity: 1; } 41% { opacity: .62; }
+    47% { opacity: .9; } 58% { opacity: .78; } 63% { opacity: .97; } 72% { opacity: .68; } 79% { opacity: .93; } 88% { opacity: .8; } 94% { opacity: .98; } 100% { opacity: .82; } }
+  @keyframes gloed { 0% { opacity: .5; } 13% { opacity: .3; } 34% { opacity: .7; } 41% { opacity: .22; } 63% { opacity: .65; } 72% { opacity: .3; } 94% { opacity: .68; } 100% { opacity: .5; } }
+  .bij { text-align: center; font: italic clamp(1.25rem, 5.6vw, 1.6rem)/1.3 "IM Fell English", Georgia, serif; opacity: .85; }
+  button.stil { background: none; color: #e2bf62; border-color: rgba(226,191,98,.5); box-shadow: none; font-size: 1.35rem; }
+  button.gekozen { outline: 3px solid #f3e6c8; outline-offset: -6px; }
+  .vier { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  /* meerkeuze: vier kleine juweelknoppen onder elkaar, familie van de dobbelknop (zelfde foto, glas omgekleurd: img/juweel-a..d).
+     Kleuren als op het grote scherm: A rood, B goudgeel, C blauw, D groen. Aantikken = het juweel licht op en blijft aan. */
+  .antw { grid-auto-rows: 1fr; gap: 4px; }
+  button.keuze { display: grid; grid-template-columns: min(29vw, 17dvh) 1fr; gap: 18px; align-items: center; padding: 0 4px; text-align: left;
+    background: none; border: 0; border-top: 1px solid rgba(226,191,98,.16); border-radius: 0; box-shadow: none; color: #f3e6c8; letter-spacing: 0; }
+  button.keuze:first-child { border-top: 0; }
+  button.keuze b { position: relative; display: grid; place-items: center; aspect-ratio: 1; width: 100%; border-radius: 50%;
+    background: var(--uit) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 7px rgba(0,0,0,.7));
+    font: 400 clamp(1.5rem, 8vw, 2.2rem) "IM Fell English SC", Georgia, serif; color: #fff6dc; text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.7); }
+  button.keuze b::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--aan) center / 100% 100% no-repeat; opacity: 0; transition: opacity .5s ease-out; z-index: -1; }
+  button.keuze b::after { content: ""; position: absolute; inset: -22%; border-radius: 50%; z-index: -2; background: radial-gradient(circle, var(--gloed), transparent 66%); opacity: 0; transition: opacity .5s ease-out; }
+  button.keuze b i { font-style: normal; position: relative; }
+  button.keuze span { font: 400 clamp(1.3rem, 6vw, 1.85rem)/1.2 "IM Fell English", Georgia, serif; }
+  button.keuze.in, button.keuze:active { transform: none; filter: none; box-shadow: none; }
+  button.keuze.in b::before, button.keuze:active b::before, button.keuze.gekozen b::before { opacity: 1; transition: opacity .06s; }
+  button.keuze.in b::after, button.keuze:active b::after, button.keuze.gekozen b::after { opacity: .75; transition: opacity .06s; }
+  button.keuze.gekozen { outline: none; } button.keuze.gekozen b::before { animation: vlam 1.37s linear infinite; }
+  .antw.gekozen button.keuze:not(.gekozen) { opacity: .4; transition: opacity .3s; }
+  .j-a { --uit: url(img/juweel-a-uit.webp); --aan: url(img/juweel-a-aan.webp); --gloed: rgba(255,70,20,.6); }
+  .j-b { --uit: url(img/juweel-b-uit.webp); --aan: url(img/juweel-b-aan.webp); --gloed: rgba(255,190,40,.6); }
+  .j-c { --uit: url(img/juweel-c-uit.webp); --aan: url(img/juweel-c-aan.webp); --gloed: rgba(70,110,255,.6); }
+  .j-d { --uit: url(img/juweel-d-uit.webp); --aan: url(img/juweel-d-aan.webp); --gloed: rgba(40,220,110,.55); }
+  /* juweelknop voor alles behalve gooien: Verder (groot, goudgeel), pijltjes (blauw), pong (rood of blauw per kant).
+     Zelfde foto's als de antwoorden; aanraken = het licht gaat aan. */
+  button.juweel { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
+    background: var(--uit) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 9px rgba(0,0,0,.7));
+    font: 400 clamp(1.6rem, 9vw, 2.6rem) Georgia, serif; letter-spacing: 0; color: #fff6dc; text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.7); }
+  button.juweel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--aan) center / 100% 100% no-repeat; opacity: 0; transition: opacity .5s ease-out; z-index: -1; }
+  button.juweel::after { content: ""; position: absolute; inset: -20%; border-radius: 50%; z-index: -2; pointer-events: none; background: radial-gradient(circle, var(--gloed), transparent 66%); opacity: 0; transition: opacity .5s ease-out; }
+  button.juweel.in, button.juweel:active { transform: none; filter: drop-shadow(0 8px 9px rgba(0,0,0,.7)); box-shadow: none; }
+  button.juweel.in::before { opacity: 1; transition: opacity .06s; animation: vlam 1.37s linear infinite; }
+  button.juweel.in::after { opacity: .75; transition: opacity .06s; }
+  button.juweel.groot { width: min(62vw, 40dvh); }
+  .j-b.groot { --uit: url(img/juweel-b-uit-groot.webp); --aan: url(img/juweel-b-aan-groot.webp); }
+  .bij.groot { font: 400 clamp(1.7rem, 8.4vw, 2.4rem) "IM Fell English SC", Georgia, serif; font-style: normal; letter-spacing: .1em; opacity: 1; color: #e2bf62; }
+  .kruis { aspect-ratio: 1; width: min(100%, 62dvh); flex: none; margin: auto; gap: 6px; }
+  .kruis button.juweel { width: 100%; }
+  .pongknoppen { place-items: center; align-content: center; gap: 22px; }
+  .pongknoppen button.juweel { width: min(50vw, 27dvh); }
+  /* ---------- de knoppen in drie dimensies (Daniel, 27 nov) ----------
+     Elke knop is een stapel plakjes van dezelfde foto, elk een stukje verder naar voren: eerst de bronzen rand (dikte), dan het
+     glas in steeds kleinere cirkels (de bolling). Draait de trommel, dan zie je de zijkant en verschuift het glas ten opzichte
+     van de rand. Het licht (--licht, 0 tot 1) zit op elk plakje; schaduw en gloed zijn eigen laagjes onder de knop.
+     Geen filter, doorzichtigheid of overflow op de knop of zijn ouders: dat slaat de stapel weer plat. */
+  .laag *, .laag *::before, .laag *::after, .laag::before, .laag::after { backface-visibility: hidden; -webkit-backface-visibility: hidden; }   /* niets van een plaat is van achteren te zien */
+  @property --licht { syntax: "<number>"; inherits: true; initial-value: 0; }
+  @property --dim { syntax: "<number>"; inherits: true; initial-value: 0; }
+  .knoppen, button.gooi, button.juweel, button.keuze, button.keuze b { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+  button.gooi, button.juweel, button.keuze b { background: none !important; filter: none !important; --licht: 0; transition: --licht .5s ease-out; }
+  button.gooi::before, button.gooi::after, button.juweel::before, button.juweel::after, button.keuze b::before, button.keuze b::after { display: none !important; }
+  .j-g { --uit: url(img/gooiknop-uit.webp); --aan: url(img/gooiknop-aan.webp); --gloed: rgba(255,70,20,.6); }
+  .bol { position: absolute; inset: 0; container-type: inline-size; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; pointer-events: none; }
+  .bol > * { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .bol .sch { inset: -5%; border-radius: 50%; background: radial-gradient(circle, rgba(0,0,0,.78) 50%, rgba(0,0,0,0) 69%); transform: translate(2.5%, 5%) translateZ(.2cqw); }
+  .bol .gl { inset: -20%; border-radius: 50%; background: radial-gradient(circle, var(--gloed), transparent 66%); opacity: calc(var(--licht) * .75); transform: translateZ(.4cqw); }
+  .bol .s { inset: 0; border-radius: 50%; background: var(--uit) center / 100% 100% no-repeat;
+    transform: translateZ(calc(var(--z) * 1cqw)); clip-path: circle(calc(var(--r) * 1%) at 50.4% 50%); }
+  .bol .s::before { content: ""; position: absolute; inset: 0; background: var(--aan) center / 100% 100% no-repeat; opacity: var(--licht); }
+  .bol .s::after { content: ""; position: absolute; inset: 0; background: #050100; opacity: var(--dim); }                  /* meedonkeren met de plaat */
+  .laag .regel, .laag .bij, .laag .wacht, .laag button.keuze span, .bol em, .laag .klokbalk, .laag .zijde { filter: brightness(calc(1 - var(--dim))); }
+  .bol em { inset: 0; display: grid; place-items: center; font-style: normal; transform: translateZ(13cqw); }
+  button.gooi.in, button.juweel.in, button.keuze.in b, button.keuze.gekozen b { --licht: 1; transition: --licht .06s; animation: vlam3 1.37s linear infinite; }
+  button.gooi.flits { --licht: 1; transition: none; }
+  @keyframes vlam3 { 0% { --licht: .82; } 7% { --licht: .95; } 13% { --licht: .70; } 19% { --licht: .92; } 28% { --licht: .85; } 34% { --licht: 1; } 41% { --licht: .62; }
+    47% { --licht: .9; } 58% { --licht: .78; } 63% { --licht: .97; } 72% { --licht: .68; } 79% { --licht: .93; } 88% { --licht: .8; } 94% { --licht: .98; } 100% { --licht: .82; } }
+  .antw.gekozen button.keuze:not(.gekozen) { opacity: 1; } .antw.gekozen button.keuze:not(.gekozen) span { opacity: .4; transition: opacity .3s; }
+  .klokbalk { height: 6px; background: rgba(226,191,98,.18); overflow: hidden; }
+  .klokbalk i { display: block; height: 100%; background: #e2bf62; transform-origin: left center; }
+  .klokbalk.loopt i { animation: leeg var(--duur) linear forwards, haast .4s var(--rood) linear forwards; }
+  @keyframes leeg { to { transform: scaleX(0); } }
+  @keyframes haast { to { background: #d8432f; } }
+  .kruis { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+  .kruis .op { grid-area: 1 / 2; } .kruis .links { grid-area: 2 / 1; } .kruis .rechts { grid-area: 2 / 3; } .kruis .neer { grid-area: 3 / 2; }
+  .zijde { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .zijde button { padding: .7em .2em; }
+  .wacht.bezet { flex-direction: column; gap: 1.6em; } .wacht.bezet button { padding: .7em 1.2em; font-style: normal; opacity: 1; }
+  .wacht { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font: italic clamp(1.6rem, 7vw, 2.1rem)/1.3 "IM Fell English", Georgia, serif; opacity: .9; padding: 0 .6em; }
+</style>
+</head>
+<body>
+<main id="main"><div class="laag"><header><span class="stip"></span></header><div class="wacht">Verbinden&hellip;</div></div></main>
+<script src="luik.js"></script>
+<script>
+(() => {
+  const code = (new URLSearchParams(location.search).get('k') || '').toUpperCase();
+  const plaat = document.getElementById('main');
+  // Om de draai te bestuderen: ?traag=6 speelt hem zes keer zo langzaam af, ?demo=1 wisselt vanzelf tussen de schermen (zonder spel).
+  const vraagstuk = new URLSearchParams(location.search);
+  const TRAAG = Math.min(30, Math.max(1, +vraagstuk.get('traag') || 1));
+  document.documentElement.style.setProperty('--traag', TRAAG);
+  let lijnAan = false;   // de kop met het verbindingsblokje staat op elke plaat van de trommel
+  const kop = () => `<header><span class="stip${lijnAan ? ' aan' : ''}"></span></header>`;
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  if (!/^[A-Z]{4}$/.test(code)) { plaat.innerHTML = '<div class="laag">' + kop() + '<div class="wacht">Deze link klopt niet. Scan de code op het grote scherm opnieuw.</div></div>'; return; }
+
+  // kanaal naar het spel (nu: het doorgeefluik van tools/server.py op het eigen netwerk; later ook een online kanaal)
+  // kenmerk van deze telefoon: het spel laat maar één telefoon tegelijk de dobbelsteen zijn (zie afstand.js)
+  let id = null; try { id = localStorage.getItem('cadeauspel-tel-id'); } catch {}
+  if (!/^[a-z0-9]{10}$/.test(id || '')) { id = [...Array(10)].map(() => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join(''); try { localStorage.setItem('cadeauspel-tel-id', id); } catch {} }
+  // Twee wegen, de link zegt welke: l=1 = het online doorgeefluik (luik.js, werkt op elk netwerk); anders het servertje thuis.
+  let stuur;
+  const verbonden = aan => { lijnAan = aan; plaat.querySelectorAll('.stip').forEach(x => x.classList.toggle('aan', aan)); if (aan) stuur('hallo', true); if (aan && !staat) teken({ modus: 'wacht', tekst: 'Verbonden. Kijk naar het grote scherm.' }); };
+  if (new URLSearchParams(location.search).get('l') === '1' && window.__luik?.adres) {
+    const lijn = window.__luik.verbind(code, 'telefoon', m => { if (m.t === 'staat') teken(m); }, verbonden);
+    stuur = (rol, ingedrukt) => lijn.stuur({ t: 'knop', rol, in: ingedrukt, id });
+  } else {
+    stuur = (rol, ingedrukt) => fetch(`/kamer/${code}/stuur?naar=spel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: 'knop', rol, in: ingedrukt, id }) }).catch(() => {});
+    const es = new EventSource(`/kamer/${code}/luister?rol=telefoon`);
+    es.onopen = () => verbonden(true);
+    es.onerror = () => verbonden(false);
+    es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'staat') teken(m); } catch {} };
+  }
+
+  let staat = null, zijde = null;   // zijde: links of rechts bij Pepernotenpong (elke speler zijn eigen telefoon)
+  const tril = () => {};   // geen voelbare feedback (Daniel, 28 nov: overal weglaten; op de iPhone kan het niet en dan liever voor iedereen gelijk)
+  // vasthouden: indrukken en loslaten gaan allebei naar het spel (schudden, pongbatje)
+  function houd(knop, rol) {
+    let in_ = false;
+    let ritme = null;
+    const neer = e => { e.preventDefault(); if (in_) return; in_ = true; knop.classList.add('in'); try { knop.setPointerCapture(e.pointerId); } catch {} tril(); stuur(rol, true);
+    };
+    const op = () => { if (!in_) return; in_ = false; knop.classList.remove('in'); clearInterval(ritme); stuur(rol, false);
+      if (rol === 'gooi') { tril(30); knop.classList.add('flits'); requestAnimationFrame(() => setTimeout(() => knop.classList.remove('flits'), 90)); } };   // flits, dan dooft het licht
+    knop.addEventListener('pointerdown', neer); knop.addEventListener('pointerup', op); knop.addEventListener('pointercancel', op); knop.addEventListener('lostpointercapture', op);
+  }
+  const tik = (knop, rol) => knop.addEventListener('pointerdown', e => { e.preventDefault(); tril(); stuur(rol, true); setTimeout(() => stuur(rol, false), 80);
+    knop.classList.add('in'); setTimeout(() => knop.classList.remove('in'), 320); });   // het licht gaat even aan
+
+  // een knop in lagen: schaduw, gloed, zes plakjes rand (dikte) en zes plakjes glas (bolling); inhoud = letter of pijl bovenop
+  const bol = (inhoud = '', fijn = false) => {   // fijn = meer plakjes, voor de grote knoppen (anders zie je van opzij de treden)
+    const R = fijn ? 9 : 6, G = fijn ? 14 : 6;
+    let h = '<span class="bol"><i class="sch"></i><i class="gl"></i>';
+    for (let k = 0; k < R; k++) h += `<i class="s" style="--z:${(4 * k / (R - 1)).toFixed(2)};--r:50"></i>`;                                             // rand: 4% dik
+    for (let j = 1; j <= G; j++) h += `<i class="s" style="--z:${(4 + 8.5 * j / G).toFixed(2)};--r:${(31.2 * Math.sqrt(1 - (j / (G * 1.1)) ** 2)).toFixed(2)}"></i>`;   // glas: 8,5% bol
+    return h + (inhoud ? `<em>${inhoud}</em>` : '') + '</span>';
+  };
+  function teken(st) {
+    const zelfde = staat && JSON.stringify(staat) === JSON.stringify(st); if (zelfde) return;
+    staat = st;
+    // elke stand wordt een nieuwe laag op de plaat; verandert het soort scherm, dan schuift de oude weg en de nieuwe erin
+    const bezet = st.actief && st.actief !== id && st.modus !== 'pong';
+    const soort = bezet ? 'bezet' : (st.modus || 'wacht'), oud = plaat.querySelector('.laag:not(.gaat)');
+    const main = document.createElement('div'); main.className = 'laag'; main.dataset.soort = soort;
+    if (oud && oud.dataset.soort === soort) oud.remove();                      // zelfde scherm, andere inhoud: gewoon vervangen
+    else { main.classList.add('komt');
+      if (oud) { oud.classList.add('gaat'); setTimeout(() => oud.remove(), 1640 * TRAAG); }
+      setTimeout(() => tril(14), 1450 * TRAAG);                                         // de pal: een tikje als de plaat vastklikt
+      setTimeout(() => main.classList.remove('komt'), 1660 * TRAAG); }                // daarna is het weer een gewone, stilstaande plaat
+    plaat.append(main);
+    if (bezet) {   // een andere telefoon is de dobbelsteen
+      main.innerHTML = `<div class="wacht bezet"><div>Er is al een telefoon verbonden met dit spel.<br>Eén telefoon is genoeg: geef hem door, net als een dobbelsteen.</div>
+        <button class="stil" id="neem">Deze telefoon gebruiken</button></div>`;
+      main.querySelector('#neem').addEventListener('pointerdown', e => { e.preventDefault(); tril(); stuur('neem', true); });
+    } else if (st.modus === 'gooi') {
+      main.innerHTML = `<div class="regel">${esc(st.wie)} gooit</div><div class="knoppen rond"><button class="gooi j-g" id="k" aria-label="Gooi">${bol('', true)}</button>${st.uitleg === false ? '' : '<div class="bij">Houd vast om te schudden,<br>laat los om te gooien</div>'}</div>`;
+      houd(main.querySelector('#k'), 'gooi');
+    } else if (st.modus === 'knop') {
+      main.innerHTML = `<div class="regel"></div><div class="knoppen rond"><button class="juweel groot j-b" id="k" aria-label="${esc(st.tekst || 'Verder')}">${bol('', true)}</button><div class="bij groot">${esc(st.tekst || 'Verder')}</div></div>`;
+      tik(main.querySelector('#k'), 'volgende');
+    } else if (st.modus === 'vraag') {
+      // de vraag staat op het grote scherm (de Sint leest hem voor); hier de antwoorden met hun tekst, en de klok als balk
+      const klok = st.duur ? `<div class="klokbalk${st.loopt ? ' loopt' : ''}" style="--duur:${+st.duur}s; --rood:${Math.max(0, +st.duur - 5)}s"><i></i></div>` : '';
+      main.innerHTML = `<div class="regel">${st.wie ? esc(st.wie) + ', kies je antwoord' : 'Kies je antwoord'}</div>${klok}
+        <div class="knoppen antw">${(st.antwoorden || []).map((i, n) => `<button class="keuze j-${'abcd'[+i] || 'a'}" data-i="${+i}"><b>${bol('ABCD'[+i] || '')}</b><span>${esc((st.teksten || [])[n] || '')}</span></button>`).join('')}</div>`;
+      main.querySelectorAll('[data-i]').forEach(b => { tik(b, 'antwoord-' + b.dataset.i);
+        b.addEventListener('pointerdown', () => { if (!main.querySelector('.keuze.gekozen')) { b.classList.add('gekozen'); b.parentNode.classList.add('gekozen'); } }); });
+    } else if (st.modus === 'jacht') {
+      main.innerHTML = `<div class="regel">Pepernotenjacht</div><div class="knoppen kruis">
+        <button class="juweel j-c op" data-d="op">${bol('&#9650;')}</button><button class="juweel j-c links" data-d="links">${bol('&#9664;')}</button><button class="juweel j-c rechts" data-d="rechts">${bol('&#9654;')}</button><button class="juweel j-c neer" data-d="neer">${bol('&#9660;')}</button></div>`;
+      main.querySelectorAll('[data-d]').forEach(b => tik(b, 'spel-' + b.dataset.d));
+    } else if (st.modus === 'pong') {
+      main.innerHTML = `<div class="regel">Pepernotenpong: wie ben jij?</div>
+        <div class="zijde"><button class="stil" data-z="links">${esc(st.links || 'Links')}</button><button class="stil" data-z="rechts">${esc(st.rechts || 'Rechts')}</button></div>
+        <div class="knoppen pongknoppen" id="pong"></div>`;
+      const kies = z => { zijde = z; main.querySelectorAll('[data-z]').forEach(b => b.classList.toggle('gekozen', b.dataset.z === z));
+        const vak = main.querySelector('#pong'); const kl = z === 'links' ? 'j-a' : 'j-c'; vak.innerHTML = `<button class="juweel ${kl}" data-p="op">${bol('&#9650;')}</button><button class="juweel ${kl}" data-p="neer">${bol('&#9660;')}</button>`;
+        vak.querySelectorAll('[data-p]').forEach(b => houd(b, `pong-${z}-${b.dataset.p}`)); };
+      main.querySelectorAll('[data-z]').forEach(b => b.addEventListener('pointerdown', () => kies(b.dataset.z)));
+      if (zijde) kies(zijde);
+    } else {
+      main.innerHTML = `<div class="wacht">${esc(st.tekst || 'Kijk naar het grote scherm.')}</div>`;
+    }
+    main.insertAdjacentHTML('afterbegin', kop());
+    if (st.modus !== 'pong') zijde = null;
+  }
+  if (vraagstuk.get('demo') === '1') {
+    const rij = [{ modus: 'gooi', wie: 'Anna' }, { modus: 'knop', tekst: 'Verder' },
+      { modus: 'vraag', antwoorden: [0, 1, 2, 3], teksten: ['Uit Spanje', 'Uit Turkije', 'Uit Italië', 'Van de Noordpool'], wie: 'Anna', duur: 15 }, { modus: 'jacht' }];
+    let n = 0; const stap = () => { teken(rij[n++ % rij.length]); setTimeout(stap, 1600 * TRAAG + 1800); };
+    setTimeout(stap, 600);
+  }
+  // volledig scherm bij de eerste aanraking, waar de browser dat toestaat (Android, iPad; op de iPhone kan een webpagina dit niet)
+  addEventListener('pointerdown', () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }, { once: true });
+  // lang indrukken is hier 'schudden': het menu van de telefoon (plaatje bewaren, kopiëren) mag dan niet verschijnen
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('touchstart', e => { if (e.target.closest('button')) e.preventDefault(); }, { passive: false });
+  addEventListener('dragstart', e => e.preventDefault());
+  // scherm aan houden zolang de afstandsbediening open is (waar de browser dat kan)
+  const wakker = () => navigator.wakeLock?.request('screen').catch(() => {});
+  wakker(); document.addEventListener('visibilitychange', () => { if (!document.hidden) wakker(); });
+})();
+</script>
+</body>
+</html>

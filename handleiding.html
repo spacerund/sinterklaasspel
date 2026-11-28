@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><!-- tot de lancering: zoekmachines overslaan (Daniel, 28 nov) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handleiding: Sinterklaasspel</title>
+<meta name="description" content="Het dobbelspel met cadeautjes waarin de Sint zelf het spel leidt. Zet hem op het grote scherm en speel thuis mee.">
+<meta property="og:title" content="Sinterklaasspel">
+<meta property="og:description" content="Het dobbelspel met cadeautjes waarin de Sint zelf het spel leidt. Zet hem op het grote scherm en speel thuis mee.">
+<meta property="og:image" content="https://sinterklaasspel.app/img/sint.jpg">
+<meta name="theme-color" content="#1a0606">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nacht: #1a0606;
+    --leer: #6e0f12;
+    --leer-donker: #3a0608;
+    --goud: #d9b45a;
+    --goud-licht: #f1d68a;
+    --perkament: #efe2c4;
+    --perkament-rand: #c9ad78;
+    --inkt: #2b1a10;
+    --inkt-zacht: #5a4330;
+    --zegel: #8f1218;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--inkt);
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 18%, rgba(255,170,80,.16), transparent 70%),
+      radial-gradient(ellipse at 50% 120%, #2a0909, var(--nacht) 70%);
+    background-color: var(--nacht);
+    font-family: "EB Garamond", Georgia, serif; font-size: 18px; line-height: 1.55;
+    padding: 28px 16px 48px; overflow-x: hidden;
+  }
+
+  /* ---------- het boek ---------- */
+  .boek { position: relative; max-width: 620px; margin: 0 auto; perspective: 2200px; }
+  .blad {
+    position: relative; padding: 34px 30px 40px;
+    background-color: var(--perkament);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120,80,30,.28) 100%),
+      linear-gradient(90deg, rgba(90,60,20,.22), transparent 7%);
+    box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 1px var(--perkament-rand), inset 0 0 50px rgba(110,70,20,.22);
+    border-radius: 2px 6px 6px 2px;
+  }
+  @media (min-width: 560px) { .blad { padding: 48px 56px 52px; } }
+
+  .portret {
+    display: block; width: min(210px, 58%); height: auto; aspect-ratio: 4 / 5; margin: 0 auto 14px;
+    object-fit: cover; object-position: 50% 42%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--perkament), 0 0 0 5px var(--goud), 0 0 0 7px var(--perkament), 0 0 0 8px rgba(140,100,40,.6), 0 10px 24px rgba(70,40,10,.35);
+    filter: sepia(.12) contrast(1.03);
+  }
+  .kop { text-align: center; }
+  .kop .boven { font-family: "IM Fell English SC", serif; letter-spacing: .22em; font-size: .82rem; color: var(--inkt-zacht); }
+  h1 {
+    font-family: "IM Fell English", serif; font-weight: 400; color: var(--leer);
+    font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: .25em 0 .35em;
+  }
+  .sier { display: block; width: 160px; height: 14px; margin: 0 auto 18px; color: var(--goud); }
+  .intro { margin: 0 0 1.6em; }
+  .intro::first-letter {
+    font-family: "IM Fell English", serif; float: left; font-size: 3.6em; line-height: .82;
+    padding: 6px 8px 0 0; color: var(--leer);
+  }
+
+  .nodig { list-style: none; padding: 0; margin: 0 0 1.8em; }
+  .nodig li { padding: .45em 0 .45em 1.6em; border-bottom: 1px solid rgba(60,35,15,.2); position: relative; }
+  .nodig li::before { content: "\2726"; position: absolute; left: .1em; color: var(--goud); }
+  .start { text-align: center; margin: 0 0 1.4em; }
+  .knop { display: inline-block; font-family: "IM Fell English SC", serif; letter-spacing: .14em; font-size: 1.15rem; text-decoration: none;
+    color: var(--perkament); background: var(--leer); border: 1px solid var(--leer-donker); padding: 13px 30px;
+    box-shadow: 0 3px 0 var(--leer-donker), 0 8px 18px rgba(60,10,10,.3); transition: transform .15s ease, box-shadow .15s ease; }
+  .knop:hover { transform: translateY(-1px); }
+  .knop:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--leer-donker), 0 4px 10px rgba(60,10,10,.3); }
+  .slot { text-align: center; font-style: italic; color: var(--inkt-zacht); margin: 0; }
+
+  /* ---------- handleiding ---------- */
+  .boek { max-width: 720px; }
+  h2 { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .12em; font-size: 1.15rem; color: var(--leer);
+    margin: 2em 0 .5em; padding-bottom: .3em; border-bottom: 1px solid rgba(60,35,15,.3); }
+  h2 .nr { display: inline-block; min-width: 1.5em; color: var(--goud); -webkit-text-stroke: .4px var(--inkt-zacht); }
+  p { margin: 0 0 .8em; }
+  ol, ul.gewoon { margin: 0 0 1em; padding-left: 1.3em; }
+  ol li, ul.gewoon li { margin-bottom: .35em; }
+  .kort { display: grid; gap: 0; margin: 0 0 1.4em; counter-reset: stap; padding: 0; list-style: none; border-top: 1px solid rgba(60,35,15,.3); }
+  .kort li { counter-increment: stap; padding: .55em 0 .55em 2.2em; border-bottom: 1px solid rgba(60,35,15,.2); position: relative; margin: 0; }
+  .kort li::before { content: counter(stap); position: absolute; left: .2em; top: .3em; font-family: "IM Fell English", serif; font-size: 1.5em; color: var(--leer); }
+  table { border-collapse: collapse; width: 100%; margin: .4em 0 1em; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .35em .6em .35em 0; border-bottom: 1px solid rgba(60,35,15,.2); }
+  th { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .1em; font-size: .85rem; color: var(--inkt-zacht); }
+  kbd { font: inherit; font-family: "IM Fell English SC", serif; letter-spacing: .06em; padding: 0 .4em; border: 1px solid var(--inkt-zacht); background: rgba(255,255,255,.35); white-space: nowrap; }
+  .ronde { margin: 0 0 1em; padding-left: 1em; border-left: 3px solid var(--goud); }
+  .ronde b { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .08em; color: var(--leer); }
+  .ingebed .start, .ingebed .portret { display: none; }
+  .ingebed body, body.ingebed { padding: 0; background: var(--perkament); }
+  body.ingebed .boek { max-width: none; } body.ingebed .blad { box-shadow: none; border-radius: 0; min-height: 100vh; }
+</style>
+</head>
+<body>
+<script>if (window.parent !== window) document.body.classList.add('ingebed');</script>
+<div class="boek"><div class="blad">
+  <div class="kop">
+    <div class="boven">Sinterklaasspel</div>
+    <h1>Handleiding</h1>
+  </div>
+  <svg class="sier" viewBox="0 0 160 14" aria-hidden="true"><path d="M0 7h62M98 7h62" stroke="currentColor" stroke-width="1"/><path d="M80 1l6 6-6 6-6-6z" fill="currentColor"/><circle cx="68" cy="7" r="1.6" fill="currentColor"/><circle cx="92" cy="7" r="1.6" fill="currentColor"/></svg>
+
+  <p class="intro">Een dobbelspel met cadeautjes waarbij de Sint op het scherm het spel leidt. Hij zegt wie er gooit, wie een cadeau krijgt en wie er een moet afstaan. Af en toe slaat hij zijn boek open voor een opdracht, een quizvraag of een spelletje.</p>
+
+  <h2>In het kort</h2>
+  <ol class="kort">
+    <li>Leg alle ingepakte cadeautjes op één stapel in het midden.</li>
+    <li>Zet het spel op een scherm dat de hele tafel kan zien, met het geluid aan.</li>
+    <li>Vul de namen in, in de volgorde waarin jullie zitten.</li>
+    <li>Gooi om de beurt en doe wat de Sint zegt.</li>
+  </ol>
+
+  <h2>Wat heb je nodig</h2>
+  <ul class="gewoon">
+    <li><b>Een scherm.</b> Een laptop aan de tv werkt het best. Gebruik Chrome en zet het geluid aan.</li>
+    <li><b>Ingepakte cadeautjes.</b> Iedereen neemt er een paar mee. Hoeveel, staat hieronder.</li>
+    <li><b>Een spelleider.</b> Eén iemand zit bij de laptop en drukt op de knoppen. Die speelt gewoon mee.</li>
+    <li><b>Ruim een uur de tijd.</b></li>
+  </ul>
+
+  <h2>Hoeveel cadeautjes</h2>
+  <p>Het gaat om de hele stapel, niet om het aantal per persoon. Een stapel van ongeveer dertig cadeaus speelt prettig. Ligt er veel meer, dan duurt het uitpakken te lang. Met een kleine groep neemt iedereen er dus juist meer mee.</p>
+  <table>
+    <tr><th>Spelers</th><th>Per persoon</th><th>Stapel</th></tr>
+    <tr><td>4</td><td>6 of 7</td><td>ongeveer 26</td></tr>
+    <tr><td>6</td><td>5</td><td>30</td></tr>
+    <tr><td>8</td><td>4</td><td>32</td></tr>
+    <tr><td>10</td><td>3</td><td>30</td></tr>
+    <tr><td>12 of meer</td><td>2 of 3</td><td>30 tot 36</td></tr>
+  </table>
+
+  <h2>Zo verloopt het spel</h2>
+  <div class="ronde"><p><b>Ronde 1: cadeautjes verdelen.</b> Om de beurt gooien met twee stenen. De Sint zegt wat er gebeurt: een cadeau pakken, er een weggeven, of iedereen tegelijk. Wat je van de stapel pakt, maak je meteen open. Bij dubbel gooi je nog een keer. Deze ronde heeft geen klok en duurt tot de stapel op is.</p></div>
+  <div class="ronde"><p><b>Ronde 2: ruilen en stelen.</b> Alles is uitgepakt en de klok loopt. Cadeaus wisselen van eigenaar tot de tijd om is.</p></div>
+  <div class="ronde"><p><b>Ronde 3: de laatste ronde.</b> Iedereen gooit nog één keer, met één steen. Daarna sluit de Sint het boek en mag je houden wat je hebt.</p></div>
+  <p><b>Het boek.</b> Bij sommige worpen slaat de Sint zijn boek open. Dan komt er een opdracht, een quizvraag of een spelletje op het scherm. Wie de opdracht doet, krijgt een beloning.</p>
+
+  <h2>Bedienen</h2>
+  <ul class="gewoon">
+    <li><b>Gooien:</b> houd <kbd>spatie</kbd> ingedrukt om te schudden en laat los. De knop op het scherm doet hetzelfde.</li>
+    <li><b>Verder:</b> <kbd>Enter</kbd>.</li>
+    <li><b>Volledig scherm:</b> <kbd>F</kbd>.</li>
+    <li><b>Menu:</b> beweeg de muis naar de bovenrand van het scherm, of druk op <kbd>M</kbd>. Daar staan de muziek, de instellingen en de knop naar de volgende ronde.</li>
+    <li><b>Telefoon als dobbelsteen:</b> kies bij de namen "Telefoon koppelen" en scan de code. Eén telefoon is genoeg: geef hem door, net als een dobbelsteen. Een tweede telefoon doet pas mee als hij het bewust overneemt.</li>
+    <li><b>Naar ronde 2:</b> is de stapel op, kies dan in het menu "Cadeaus op: naar ronde 2".</li>
+  </ul>
+
+  <h2>Zelf aanpassen</h2>
+  <ul class="gewoon">
+    <li><b>Eigen opdrachten.</b> Onder Instellingen zet je opdrachten aan of uit en voeg je er zelf aan toe.</li>
+    <li><b>Zonder kinderen.</b> Vink bij de namen het volwassenenpakket aan voor extra opdrachten.</li>
+    <li><b>Speeltijd.</b> Bij de start van ronde 2 kies je hoeveel minuten de klok loopt.</li>
+  </ul>
+
+  <p class="start"><a class="knop" href="spel/">Open het spel</a></p>
+</div></div>
+</body>
+</html>
