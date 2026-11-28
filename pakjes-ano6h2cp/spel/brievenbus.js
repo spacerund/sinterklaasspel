@@ -7,6 +7,8 @@
   const lokaal = /^(localhost|127\.0\.0\.1|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   const ONLINE = 'https://cadeauspel-luik.cadeauspel-luik.workers.dev';
   const adres = lokaal ? location.origin : ONLINE;
+  // De site kan in een submap staan (live: een geheime map tot de lancering). Dit script staat in spel/, dus de site begint één map hoger.
+  const basis = new URL('../', document.currentScript?.src || location.href).pathname;
 
   async function vraag(pad, lijf) {
     let r;
@@ -41,12 +43,12 @@
     stuur: (code, inzending) => vraag('/bus/' + code, inzending),   // -> { ok }
     lees: (code, sleutel) => vraag('/bus/' + code + '/lees', { sleutel }),
     weg: (code, sleutel, ids) => vraag('/bus/' + code + '/weg', { sleutel, ids }),
-    link: code => location.origin + '/opdracht/#' + code,           // de gastenpagina staat op dezelfde site als het spel
+    link: code => location.origin + basis + 'opdracht/#' + code,           // de gastenpagina staat op dezelfde site als het spel
     // Thuis op 'localhost' kan een telefoon die link niet openen: dan het adres van deze laptop op het wifi (tools/server.py /adres).
     linkVoorGasten: async code => {
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return location.origin + '/opdracht/#' + code;
-      try { const a = (await (await fetch('/adres')).json()).adres; if (a) return a + '/opdracht/#' + code; } catch {}
-      return location.origin + '/opdracht/#' + code;
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return location.origin + basis + 'opdracht/#' + code;
+      try { const a = (await (await fetch('/adres')).json()).adres; if (a) return a + basis + 'opdracht/#' + code; } catch {}
+      return location.origin + basis + 'opdracht/#' + code;
     },
   };
 })();
