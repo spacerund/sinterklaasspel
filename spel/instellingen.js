@@ -522,6 +522,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   // window.__bus.mijn() = { code, sleutel, titel } (eigen opslag 'cadeauspel-bus', gedeeld met de uitnodigingskaart). De code zit in de link voor de gasten; met de sleutel haalt alleen dit spel de post op.
   // Wat binnenkomt wordt eerst gelezen: pas met 'Erbij' komt het in het spel. Opgehaald of weggegooid = online gewist.
   let busPost = null, busFout = '', busBezig = false;
+  const busKlaar = new Set();   // al erbij gezet of weggegooid: niet terug laten komen als het wissen online nog bezig is
   if (S.bus) { if (window.__bus && !window.__bus.mijn()) window.__bus.bewaarMijn(S.bus); delete S.bus; }   // eerste proefversie bewaarde hem in de instellingen
   function busHtml() {
     if (!window.__bus) return '';
@@ -545,7 +546,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
   async function laadBus() {
     const bus = window.__bus?.mijn(); if (!bus) return;
-    try { busPost = (await window.__bus.lees(bus.code, bus.sleutel)).post || []; busFout = ''; }
+    try { busPost = ((await window.__bus.lees(bus.code, bus.sleutel)).post || []).filter(p => !busKlaar.has(p.id)); busFout = ''; }
     catch (e) {
       if (/bestaat niet/.test(e.message)) {   // verlopen of verdwenen: meteen een nieuwe, met een nieuwe link
         window.__bus.bewaarMijn(null); busPost = []; busFout = '';
@@ -573,7 +574,8 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (erbij) { S.lootjes = S.lootjes.filter(x => x.tekst.trim()); welke.forEach(p => S.lootjes.push(briefNaarLootje(p))); }
     busPost = busPost.filter(p => !ids.includes(p.id));
     bewaar();
-    const bus = window.__bus.mijn(); if (bus) window.__bus.weg(bus.code, bus.sleutel, ids).catch(() => {});   // lukt dat nu niet, dan haalt de bus het later nog eens op
+    ids.forEach(id => busKlaar.add(id));
+    const bus = window.__bus.mijn(); if (bus) window.__bus.weg(bus.code, bus.sleutel, ids).catch(() => {});   // lukt dat nu niet, dan staat het hier toch niet meer in de lijst
     toonTab('lootjes');
     if (erbij) melding(welke.length === 1 ? 'Staat erbij, onderaan de lijst.' : `${welke.length} kaarten erbij, onderaan de lijst.`, 3000);
   }
