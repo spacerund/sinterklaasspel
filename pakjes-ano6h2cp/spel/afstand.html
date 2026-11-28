@@ -269,8 +269,8 @@
     if (st.modus !== 'pong') zijde = null;
   }
   if (vraagstuk.get('demo') === '1') {
-    const rij = [{ modus: 'gooi', wie: 'Anna' }, { modus: 'knop', tekst: 'Verder' },
-      { modus: 'vraag', antwoorden: [0, 1, 2, 3], teksten: ['Uit Spanje', 'Uit Turkije', 'Uit Italië', 'Van de Noordpool'], wie: 'Anna', duur: 15 }, { modus: 'jacht' }];
+    const rij = [{ modus: 'gooi', wie: 'Pietje' }, { modus: 'knop', tekst: 'Verder' },
+      { modus: 'vraag', antwoorden: [0, 1, 2, 3], teksten: ['Uit Spanje', 'Uit Turkije', 'Uit Italië', 'Van de Noordpool'], wie: 'Pietje', duur: 15 }, { modus: 'jacht' }];
     let n = 0; const stap = () => { teken(rij[n++ % rij.length]); setTimeout(stap, 1600 * TRAAG + 1800); };
     setTimeout(stap, 600);
   }

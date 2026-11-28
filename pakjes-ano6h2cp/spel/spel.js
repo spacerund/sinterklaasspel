@@ -830,7 +830,7 @@
     const l = S.lootjes[i]; if (!l) return;
     ruimOp(); weg();
     const proefStand = !stand;
-    if (proefStand) stand = { spelers: ['Anna', 'Bram', 'Noor'], ronde: null, beurt: 0, stapel: null, klokEind: null };
+    if (proefStand) stand = { spelers: ['Pietje', 'Bram', 'Noor'], ronde: null, beurt: 0, stapel: null, klokEind: null };
     kiesIemand();
     const tekst = vul(l.tekst), naam = speler();
     // meteen laten zien dat er iets gebeurt; verdwijnt zodra de Sint het boek opent

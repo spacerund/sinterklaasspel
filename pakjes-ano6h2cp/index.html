@@ -106,12 +106,61 @@
     font: 400 .85rem "IM Fell English SC", serif; letter-spacing: .18em; color: var(--tekst-zacht); }
   footer a { text-decoration: none; } footer a:hover { color: var(--goud-licht); }
 
+  /* ---------- uitklappen onder 'Laten we beginnen' (29 nov) ---------- */
+  .begin-sectie { padding: 0 clamp(1.4rem, 6vw, 5rem); }
+  .begin { max-width: 34rem; padding: .4rem 0 3rem; border-top: 1px solid var(--goud-zacht); animation: open .35s ease-out; }
+  .begin[hidden] { display: none; }
+  @keyframes open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .begin-vraag { font: 400 .92rem "IM Fell English SC", serif; letter-spacing: .24em; text-transform: lowercase; color: var(--goud); margin: 1.4rem 0 .4rem; }
+  .keuze { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid rgba(217,180,90,.2); color: var(--tekst);
+    padding: 1rem 2rem 1rem 0; position: relative; cursor: pointer; font: inherit; }
+  .keuze::after { content: "\203A"; position: absolute; right: .3rem; top: 50%; transform: translateY(-55%); font: 400 1.8rem "IM Fell English", serif; color: var(--goud); }
+  .keuze b { display: block; font: 400 1.45rem/1.2 "IM Fell English", serif; color: var(--goud-licht); }
+  .keuze span { display: block; font-size: .98rem; color: var(--tekst-zacht); margin-top: .15rem; }
+  .keuze:hover b, .keuze[aria-pressed="true"] b { color: #fff3cf; }
+  .keuze[aria-pressed="true"]::after { content: "\2713"; font-size: 1.2rem; }
+  .begin-uitkomst { margin-top: 1.4rem; animation: open .3s ease-out; }
+  .begin-uitkomst[hidden] { display: none; }
+  .begin-uitkomst p { margin: 0 0 1.2rem; color: var(--tekst-zacht); }
+  .begin-uitkomst .velden { margin: 0 0 1.8rem; }
+  .begin-uitkomst .ansicht { max-width: 22rem; transform: none; }
+  .kaart-uitleg { margin: 1.2rem 0 0 !important; font-size: .95rem; }
+  .na-kaart { margin-top: 2rem; }
+  .na-kaart[hidden], #na-telefoon[hidden], #na-laptop[hidden] { display: none; }
+  /* ---------- werfpagina (29 nov): haak + uitleg + knop, feitenstrook ---------- */
+  .slot { text-align: center; padding-top: 0; }
+  .feiten { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 0;
+    font: 400 1rem "IM Fell English SC", serif; letter-spacing: .16em; color: var(--goud-licht); }
+  .feiten li + li::before { content: "\00b7"; margin: 0 1rem; color: var(--goud); }
+  .held .held-telefoon { margin: 1.2rem 0 0; }
+  .held-feiten { margin: 0 0 2.2rem; max-width: 32rem; font: 400 .95rem/1.6 "IM Fell English SC", serif; letter-spacing: .12em; color: var(--goud-licht); }
+  /* ---------- nieuwe blokken (teksten 29 nov) ---------- */
+  .held-zin { margin: -1.2rem 0 1rem; max-width: 30rem; color: var(--tekst-zacht); }
+  h3 { font: 400 1.35rem/1.25 "IM Fell English", serif; color: var(--goud-licht); margin: 0 0 .5rem; }
+  .rondes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.6rem, 4vw, 3.2rem); margin-top: clamp(3rem, 7vh, 4.5rem);
+    padding-top: 2.4rem; border-top: 1px solid rgba(217,180,90,.18); }
+  .rondes p, .vier p { margin: 0; color: var(--tekst-zacht); font-size: .98rem; }
+  .ronde-nr { font: 400 .85rem "IM Fell English SC", serif; letter-spacing: .24em; color: var(--goud); text-transform: lowercase; margin-bottom: .3rem; }
+  .alle-regels { grid-column: 1 / -1; margin: .4rem 0 0; }
+  .vier { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem clamp(2rem, 5vw, 4rem); max-width: 60rem; }
+  .geluk .sint-zegt { margin-top: 2.4rem; }
+  .twee-kol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .twee-kol p { color: var(--tekst-zacht); margin: 0 0 1rem; }
+  .nodig-lijst { margin: 0; padding: 0 0 0 1.1rem; color: var(--tekst-zacht); }
+  .nodig-lijst li { margin-bottom: .6rem; }
+  .nodig-lijst li::marker { color: var(--goud); }
+  .slot-sint { font: italic 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.3 "IM Fell English", serif; color: var(--tekst) !important; margin: 0 0 1.2rem !important; }
+  .slot-knop { margin: 2rem 0 0 !important; }
+  .binnenkort { margin-top: 2.4rem !important; font-size: .92rem; }
+
   /* ---------- telefoon ---------- */
   @media (max-width: 820px) {
     body { font-size: 18px; }
-    .held { align-items: flex-end; padding-bottom: 3.5rem; background-position: 78% 30%; }
+    .held { align-items: flex-end; padding-bottom: 3rem; background-position: 74% 0; background-size: auto 62svh; }
     .held::before { background: linear-gradient(0deg, rgba(18,4,4,.97) 0%, rgba(18,4,4,.85) 38%, rgba(18,4,4,0) 72%); }
-    .werkt, .nodig, .boek-beelden { grid-template-columns: 1fr; }
+    .werkt, .nodig, .boek-beelden, .rondes, .vier, .twee-kol { grid-template-columns: 1fr; }
+    .feiten { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1rem; max-width: 22rem; }
+    .feiten li + li::before { content: none; }
     .kaart { transform: none; }
     section { padding-top: 4rem; padding-bottom: 4rem; }
     footer { flex-direction: column; align-items: center; text-align: center; }
@@ -127,115 +176,84 @@
   <div class="held-tekst">
     <div class="klein-kop">Voor pakjesavond</div>
     <h1>Sinterklaasspel</h1>
-    <p class="onder">Het pakjesavondspel waarbij de Sint zelf de&nbsp;baas&nbsp;is.</p>
-    <p class="held-telefoon" id="held-telefoon" hidden>Het spel speel je op een laptop of computer, aan een scherm waar de hele tafel op kijkt.</p>
+    <p class="onder">Jullie wagen een gokje. De Sint bepaalt de&nbsp;buit.</p>
+    <p class="held-zin">Een berg cadeautjes, twee dobbelstenen en een Sint die de lakens uitdeelt. Het dobbelspel voor een pakjesavond waarop niets zeker&nbsp;is.</p>
+    <p class="held-feiten">Een gratis avondvullend opdrachtenspel op het grote scherm. Vanaf 4 spelers.</p>
     <div class="held-acties">
-      <a class="knop" href="spel/" data-speel>Speel meteen</a>
-      <a class="tekst-link" href="#hoe">Zo werkt het</a>
+      <a class="knop" href="spel/" id="begin-knop" aria-expanded="false" aria-controls="begin">Laten we beginnen</a>
     </div>
   </div>
 </header>
-
-<section id="hoe">
-  <div class="smal werkt">
-    <figure class="beeld">
-      <img src="img/landing/beurt.webp" width="1600" height="833" alt="Het spel op een groot scherm: de Sint in zijn stoel, met de tekst Anna is aan de beurt" loading="lazy">
-    </figure>
-    <div>
-      <div class="klein-kop">Zo werkt het</div>
-      <h2>Eén scherm, een stapel cadeautjes</h2>
-      <span class="lijn"></span>
-      <ol class="stappen">
-        <li>Iedereen neemt ingepakte cadeautjes mee<span>Ze gaan samen op één stapel. Hoeveel per persoon? Dat zet de Sint op <a href="#uitnodigen">je uitnodiging</a>.</span></li>
-        <li>Zet de Sint op een groot scherm<span>Een laptop of tv waar de hele tafel op kan kijken.</span></li>
-        <li>Gooi om de beurt<span>De Sint zegt wie een cadeau krijgt en wie er een moet afgeven.</span></li>
-      </ol>
-      <p class="sint-zegt">En af en toe sla ik mijn boek open.</p>
+<section class="begin-sectie">
+  <!-- Klapt open onder de knop (Daniel, 29 nov: op een telefoon logischer dan een nieuwe pagina). Eerste stap van de wizard. -->
+  <div class="begin" id="begin" hidden>
+    <div class="begin-vraag">Wanneer spelen jullie?</div>
+    <button type="button" class="keuze" data-keuze="nu"><b>Nu meteen</b><span>De cadeautjes liggen al op tafel.</span></button>
+    <button type="button" class="keuze" data-keuze="later"><b>Op een andere dag</b><span>Nodig eerst je gasten uit.</span></button>
+    <div class="begin-uitkomst" id="uitkomst-nu" hidden>
+      <p>Pak de laptop erbij en zet hem aan de tv. Daar speel je het spel. Deze telefoon wordt straks je dobbelsteen.</p>
+      <button type="button" class="knop" data-stuur="spel/">Stuur de link naar mijn laptop</button>
     </div>
-  </div>
-</section>
-
-<section>
-  <div class="smal">
-    <div class="boek-kop">
-      <div class="klein-kop">Uit het Grote Boek</div>
-      <h2>Opdrachten, quizvragen en spelletjes</h2>
-      <span class="lijn"></span>
-    </div>
-    <div class="boek-beelden" id="boek-beelden"></div>
-    <p class="boek-rest">Er staat al een boek vol klaar. Wie wil, schrijft er zelf opdrachten bij.</p>
-  </div>
-</section>
-
-<section class="uitnodigen" id="uitnodigen">
-  <div class="smal nodig">
-    <div>
-      <div class="klein-kop">Nodig je gasten uit</div>
-      <h2>Een kaart van de Sint</h2>
-      <span class="lijn"></span>
-      <p style="margin:0;color:var(--tekst-zacht)">Vul je avond in en stuur de kaart naar je gasten. De Sint rekent uit hoeveel cadeautjes iedereen meeneemt.</p>
-      <p class="zelfde-computer"><b>Maak de uitnodiging op de computer waarop je het spel gaat spelen.</b> Je gasten kunnen via de kaart opdrachten voor de Sint insturen, en die komen binnen op de computer waarop de kaart is gemaakt.</p>
-      <div class="op-telefoon" id="op-telefoon" hidden>
-        <p>Het spel speel je op een laptop of computer, en daar maak je ook de uitnodiging. Open deze pagina straks op die computer.</p>
-        <button type="button" class="knop stil" id="stuur-mezelf">Stuur mezelf de link</button>
-      </div>
+    <div class="begin-uitkomst" id="uitkomst-later" hidden>
+      <div class="begin-vraag">Vul jullie avond in</div>
       <div class="velden">
         <div class="twee">
           <label>Datum <input type="date" id="datum"></label>
           <label>Hoe laat <input type="text" id="tijd" placeholder="19.00 uur" maxlength="20"></label>
         </div>
         <div class="twee">
-          <label style="flex:1">Waar <input type="text" id="waar" placeholder="Bij Anna thuis" maxlength="40"></label>
+          <label style="flex:1">Waar <input type="text" id="waar" placeholder="Bij Pietje thuis" maxlength="40"></label>
           <label>Met hoeveel <input type="number" id="aantal" min="2" max="30" value="6"></label>
         </div>
         <label>Nog iets erbij <input type="text" id="extra" placeholder="Pepernoten zijn er genoeg" maxlength="60"></label>
       </div>
-    </div>
-    <div>
-      <canvas class="ansicht" id="ansicht" width="1086" height="1648" aria-label="De kaart Groeten van de Sint met jullie gegevens"></canvas>
-      <div class="kaart-acties">
-        <button type="button" class="knop" id="bewaar">Bewaar de kaart</button>
-      </div>
+      <canvas class="ansicht" id="ansicht" width="1086" height="1648" aria-label="De uitnodiging met jullie gegevens"></canvas>
+      <p class="kaart-uitleg">De Sint rekent uit hoeveel cadeautjes iedereen meeneemt. Met de QR-code op de kaart sturen je gasten alvast een opdracht in.</p>
+      <div class="kaart-acties"><button type="button" class="knop" id="bewaar">Stuur de kaart naar je gasten</button></div>
       <div class="gast-link" id="gast-link" hidden>
-        <span class="gast-uitleg">Op de kaart staat een QR-code waarmee je gasten een opdracht voor de Sint verzinnen. Of stuur de link los:</span>
+        <span class="gast-uitleg">Of stuur de link voor opdrachten los:</span>
         <div class="gast-rij"><input type="text" id="gast-url" readonly aria-label="Link voor opdrachten van je gasten"><button type="button" class="knop stil" id="gast-kopieer">Kopieer</button></div>
-        <span class="gast-uitleg">Wat ze insturen, lees je in het spel bij Instellingen, Sint zegt.</span>
+      </div>
+      <div class="na-kaart" id="na-kaart" hidden>
+        <div class="begin-vraag">Op de avond zelf</div>
+        <p id="na-laptop">Open deze pagina weer op deze laptop en kies Nu meteen. De opdrachten van je gasten staan dan klaar in het spel.</p>
+        <div id="na-telefoon" hidden>
+          <p>Je speelt op een laptop. Stuur jezelf de link: dan komen de opdrachten van je gasten daar binnen.</p>
+          <button type="button" class="knop" id="stuur-met-bus">Stuur de link naar mijn laptop</button>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="stem">
-  <div class="smal">
-    <div class="klein-kop">Binnenkort</div>
-    <h2>De stem van de Sint</h2>
-    <span class="lijn"></span>
-    <p>Dan leest de Sint alles hardop voor, met jullie namen erin.</p>
-  </div>
-</section>
 
 <footer>
-  <a href="spel/" data-speel>Speel meteen</a>
   <a href="handleiding.html">Handleiding</a>
-  <span>Het mooist op een laptop in Chrome</span>
 </footer>
 
 <script src="spel/lib/qr.js"></script>
 <script src="spel/brievenbus.js"></script>
 <script>
-  // De beelden uit het Grote Boek: alleen tonen wat er echt is (schermbeelden uit het spel)
-  const BOEK = [['img/landing/boek.webp', 'Een opdracht uit het Grote Boek'], ['img/landing/quiz.webp', 'Een quizvraag met een klok']];
-  const plek = document.getElementById('boek-beelden');
-  BOEK.forEach(([src, tekst]) => {
-    const f = document.createElement('figure'); f.className = 'beeld';
-    const img = new Image(); img.src = src; img.alt = tekst; img.loading = 'lazy';
-    img.onerror = () => f.remove();
-    const c = document.createElement('figcaption'); c.textContent = tekst;
-    f.append(img, c); plek.append(f);
-  });
-
-  // Groeten van de Sint: een ansichtkaart in grote letters, gevuld met beelden uit het spel. Onderaan een strook met de eigen tekst.
+  // Werfpagina (29 nov): alleen de haak, een beeld en de knop. De uitnodigingskaart staat tijdelijk op uitnodiging.html (niet gelinkt)
+  // en komt straks in de wizard achter 'Laten we beginnen'.
   const $ = id => document.getElementById(id);
+  const opTelefoon = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  // 'Laten we beginnen' klapt de eerste vraag open onder de knop
+  const begin = $('begin'), beginKnop = $('begin-knop');
+  beginKnop.addEventListener('click', e => {
+    e.preventDefault();
+    const open = begin.hidden; begin.hidden = !open; beginKnop.setAttribute('aria-expanded', String(open));
+    if (open) setTimeout(() => begin.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+  });
+  document.querySelectorAll('.keuze').forEach(k => k.addEventListener('click', () => {
+    const keuze = k.dataset.keuze;
+    if (!opTelefoon && keuze === 'nu') { location.href = 'spel/'; return; }   // op de laptop meteen naar het spel (met de eigen wizard)
+    document.querySelectorAll('.keuze').forEach(x => x.setAttribute('aria-pressed', String(x === k)));
+    $('uitkomst-nu').hidden = keuze !== 'nu'; $('uitkomst-later').hidden = keuze !== 'later';
+    if (keuze === 'later') maakBus();
+    setTimeout(() => $('uitkomst-' + keuze).scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  }));
+  // ---------- Op een andere dag: de uitnodigingskaart (overgenomen van de vorige landingspagina) ----------
   const nu = new Date(), jaar = nu.getMonth() === 11 && nu.getDate() > 5 ? nu.getFullYear() + 1 : nu.getFullYear();
   $('datum').value = `${jaar}-12-05`;
   const DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
@@ -314,21 +332,35 @@
   // Bestaat hij al in deze browser, dan meteen tonen.
   let busKlaar = null;
   const maakBus = () => busKlaar || (busKlaar = (window.__bus ? window.__bus.zorgVoor().then(gastlinkErbij) : Promise.resolve()).catch(() => { busKlaar = null; }));
-  // Op een telefoon maak je geen uitnodiging (het spel speel je op een computer): de kaart is daar alleen een voorbeeld.
-  const opTelefoon = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  $('gast-kopieer').addEventListener('click', () => {
+    $('gast-url').select();
+    (navigator.clipboard?.writeText(gastLink) || Promise.reject()).catch(() => document.execCommand('copy'));
+    $('gast-kopieer').textContent = 'Gekopieerd'; setTimeout(() => { $('gast-kopieer').textContent = 'Kopieer'; }, 2000);
+  });
+  // Bewaren: op de telefoon meteen delen (WhatsApp e.d.), anders downloaden
+  $('bewaar').addEventListener('click', async () => { await maakBus(); $('ansicht').toBlob(async blob => {
+    const bestand = new File([blob], 'uitnodiging-sinterklaasspel.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [bestand] }) && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share(gastLink ? { files: [bestand], text: 'Verzin ook een opdracht voor de Sint: ' + gastLink } : { files: [bestand] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bestand.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, 'image/png'); });
+  // na het versturen: wat je op de avond doet. Op de telefoon gaat de brievenbus mee in de link naar de laptop (#bus=code.sleutel,
+  // zie brievenbus.js), zodat de opdrachten van gasten in het spel op de laptop binnenkomen.
+  $('bewaar').addEventListener('click', () => { $('na-kaart').hidden = false; $('na-laptop').hidden = opTelefoon; $('na-telefoon').hidden = !opTelefoon; });
   if (opTelefoon) {
-    $('uitnodigen').classList.add('telefoon'); $('op-telefoon').hidden = false;
     const stuurMezelf = async (knop, url, tekst) => {
       try { await navigator.share({ title: 'Sinterklaasspel', text: tekst, url }); }
       catch (e) { if (e.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); knop.textContent = 'Link gekopieerd'; } catch {} } }
     };
-    $('stuur-mezelf').addEventListener('click', e => stuurMezelf(e.currentTarget, location.href.split('#')[0] + '#uitnodigen', 'Uitnodiging maken voor het Sinterklaasspel'));
-    // 'Speel meteen' opent op een telefoon niet het spel: stuur jezelf de link voor de laptop
-    document.querySelectorAll('[data-speel]').forEach(a => {
-      a.textContent = 'Stuur mezelf de link';
-      a.addEventListener('click', e => { e.preventDefault(); stuurMezelf(a, location.href.split('#')[0], 'Het Sinterklaasspel, om op de laptop te openen'); });
+    // op de telefoon stuur je jezelf de link naar de laptop (spel of uitnodiging)
+    document.querySelectorAll('[data-stuur]').forEach(k => k.addEventListener('click', () =>
+      stuurMezelf(k, new URL(k.dataset.stuur, location.href).href, 'Het Sinterklaasspel, om op de laptop te openen')));
+    $('stuur-met-bus').addEventListener('click', async e => {
+      const bus = await maakBus().then(() => window.__bus?.mijn()).catch(() => null);
+      const url = new URL('spel/', location.href).href + (bus ? `#bus=${bus.code}.${bus.sleutel}` : '');
+      stuurMezelf(e.currentTarget, url, 'Het Sinterklaasspel voor op de laptop, met de opdrachten van je gasten');
     });
-    $('held-telefoon').hidden = false;
     // muziek: start zo snel als de telefoon het toestaat (meestal bij de eerste tik), knop om te dempen
     const knopM = $('muziek'), bron = $('muziekbron');
     let gedempt = false; try { gedempt = localStorage.getItem('gb-muziek') === 'uit'; } catch {}
@@ -345,23 +377,7 @@
       toonM();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) bron.pause(); else speel(); });
-  } else {
-    if (window.__bus?.mijn()) maakBus();
-    ['datum', 'tijd', 'waar', 'aantal', 'extra'].forEach(id => $(id).addEventListener('input', maakBus, { once: true }));
   }
-  $('gast-kopieer').addEventListener('click', () => {
-    $('gast-url').select();
-    (navigator.clipboard?.writeText(gastLink) || Promise.reject()).catch(() => document.execCommand('copy'));
-    $('gast-kopieer').textContent = 'Gekopieerd'; setTimeout(() => { $('gast-kopieer').textContent = 'Kopieer'; }, 2000);
-  });
-  // Bewaren: op de telefoon meteen delen (WhatsApp e.d.), anders downloaden
-  $('bewaar').addEventListener('click', async () => { await maakBus(); $('ansicht').toBlob(async blob => {
-    const bestand = new File([blob], 'uitnodiging-sinterklaasspel.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [bestand] }) && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share(gastLink ? { files: [bestand], text: 'Verzin ook een opdracht voor de Sint: ' + gastLink } : { files: [bestand] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bestand.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }, 'image/png'); });
 </script>
 </body>
 </html>

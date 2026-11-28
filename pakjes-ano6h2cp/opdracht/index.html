@@ -138,7 +138,7 @@
 
     <div class="klein-kop" style="margin-top:1.4rem">Zo komt hij in het boek</div>
     <div class="boek" aria-hidden="true">
-      <div class="blad links"><span class="wie" id="b-wie">Sint zegt</span><span>&#10022; &#10022; &#10022;</span><span class="voor">voor Anna</span></div>
+      <div class="blad links"><span class="wie" id="b-wie">Sint zegt</span><span>&#10022; &#10022; &#10022;</span><span class="voor">voor Pietje</span></div>
       <div class="blad rechts" id="b-tekst"></div>
     </div>
     <p class="na-afloop" id="na-afloop"></p>
@@ -180,7 +180,7 @@
   $('antwoorden').innerHTML = [0, 1, 2, 3].map(i => `<div class="antwoord"><input type="radio" name="goed" value="${i}" ${i ? '' : 'checked'} aria-label="Antwoord ${'ABCD'[i]} is goed">
     <input type="text" data-antwoord="${i}" maxlength="60" placeholder="Antwoord ${'ABCD'[i]}"></div>`).join('');
 
-  // 'Zing een lied' wordt 'Anna, zing een lied' (afkortingen als 'TV' blijven staan)
+  // 'Zing een lied' wordt 'Pietje, zing een lied' (afkortingen als 'TV' blijven staan)
   const klein = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const antwoorden = () => [...document.querySelectorAll('[data-antwoord]')].map(i => i.value.trim());
@@ -194,7 +194,7 @@
     $('b-wie').textContent = soort === 'vraag' ? 'Sint vraagt' : 'Sint zegt';
     if (soort === 'opdracht') {
       const t = $('opdracht').value.trim();
-      b.innerHTML = t ? 'Anna, ' + esc(klein(t)) : '<span class="leeg">Anna, ...</span>';
+      b.innerHTML = t ? 'Pietje, ' + esc(klein(t)) : '<span class="leeg">Pietje, ...</span>';
     } else {
       const v = $('vraag').value.trim(), a = antwoorden();
       b.innerHTML = (v ? esc(v) : '<span class="leeg">Je vraag</span>') +

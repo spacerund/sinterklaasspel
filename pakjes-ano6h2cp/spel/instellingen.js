@@ -461,7 +461,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   // voorbeeld met echte namen: de namen van het namenscherm als die er zijn, anders vier voorbeeldnamen
   function voorbeeld(t) {
     let n = []; try { n = (JSON.parse(localStorage.getItem('cadeauspel-sint-namen'))?.namen || []).filter(Boolean); } catch {}
-    const wie = [n[0] || 'Anna', n[1] || 'Bram', n[2] || 'Carlijn', n[n.length > 3 ? n.length - 1 : 3] || 'Daan'];
+    const wie = [n[0] || 'Pietje', n[1] || 'Bram', n[2] || 'Carlijn', n[n.length > 3 ? n.length - 1 : 3] || 'Daan'];
     return naarOpslag(t).replace(/\{naam\}/g, wie[0]).replace(/\{links\}/g, wie[1]).replace(/\{iemand\}/g, wie[2]).replace(/\{rechts\}/g, wie[3]);
   }
   function tekenLaag(ta) {
@@ -528,7 +528,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (!window.__bus) return '';
     const bus = window.__bus.mijn();
     if (!bus) return `<section class="bus"><div class="bus-kop"><b>Opdrachten van je gasten</b><span>Stuur je gasten een link. Ze schrijven een opdracht of quizvraag voor het Grote Boek, en jij kiest hier wat erbij komt.</span></div>
-      <div class="bus-rij"><input type="text" id="bus-titel" maxlength="60" placeholder="Voor wie? Bijvoorbeeld: de pakjesavond bij Anna"><button class="inst-knop" data-doe="bus-nieuw">Maak een link</button></div></section>`;
+      <div class="bus-rij"><input type="text" id="bus-titel" maxlength="60" placeholder="Voor wie? Bijvoorbeeld: de pakjesavond bij Pietje"><button class="inst-knop" data-doe="bus-nieuw">Maak een link</button></div></section>`;
     return `<section class="bus"><div class="bus-kop"><b>Opdrachten van je gasten</b><span>Stuur deze link naar je gasten. Wat ze insturen, komt hier binnen.</span></div>
       <div class="bus-rij"><input type="text" id="bus-link" readonly value="${esc(window.__bus.link(bus.code))}"><button class="inst-knop" data-doe="bus-kopieer">Kopieer de link</button></div>
       <div id="bus-post">${busPostHtml()}</div></section>`;

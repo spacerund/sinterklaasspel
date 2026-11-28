@@ -24,6 +24,13 @@
   const OPSLAG = 'cadeauspel-bus';
   const mijn = () => { try { const b = JSON.parse(localStorage.getItem(OPSLAG)); return b?.code && b?.sleutel ? b : null; } catch { return null; } };
   const bewaarMijn = b => { try { b ? localStorage.setItem(OPSLAG, JSON.stringify(b)) : localStorage.removeItem(OPSLAG); } catch {} };
+  // Uitnodiging op de telefoon gemaakt, spel op de laptop: de telefoon stuurt de link met #bus=code.sleutel mee. Die brievenbus
+  // wordt dan de brievenbus van deze browser, zodat de opdrachten van gasten hier binnenkomen. Daarna gaat het stukje uit het adres.
+  const mee = /(?:^#|&)bus=([A-Za-z0-9]+)\.([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (mee) {
+    bewaarMijn({ code: mee[1], sleutel: mee[2], titel: '' });
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
   let bezig = null;
   window.__bus = {
     adres, mijn, bewaarMijn,
