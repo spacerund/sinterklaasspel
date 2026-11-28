@@ -126,7 +126,8 @@
   .begin-uitkomst .ansicht { max-width: 22rem; transform: none; }
   .kaart-uitleg { margin: 1.2rem 0 0 !important; font-size: .95rem; }
   .na-kaart { margin-top: 2rem; }
-  .na-kaart[hidden], #na-telefoon[hidden], #na-laptop[hidden] { display: none; }
+  .na-kaart .klein { margin: 1rem 0 0; font-size: .92rem; }
+  .na-kaart[hidden] { display: none; }
   /* ---------- werfpagina (29 nov): haak + uitleg + knop, feitenstrook ---------- */
   .slot { text-align: center; padding-top: 0; }
   .feiten { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 0;
@@ -189,10 +190,9 @@
   <div class="begin" id="begin" hidden>
     <div class="begin-vraag">Wanneer spelen jullie?</div>
     <button type="button" class="keuze" data-keuze="nu"><b>Nu meteen</b><span>De cadeautjes liggen al op tafel.</span></button>
-    <button type="button" class="keuze" data-keuze="later"><b>Op een andere dag</b><span>Nodig eerst je gasten uit.</span></button>
+    <button type="button" class="keuze" data-keuze="later"><b>Op een andere dag</b><span>Nodig eerst de anderen uit.</span></button>
     <div class="begin-uitkomst" id="uitkomst-nu" hidden>
-      <p>Pak de laptop erbij en zet hem aan de tv. Daar speel je het spel. Deze telefoon wordt straks je dobbelsteen.</p>
-      <button type="button" class="knop" data-stuur="spel/">Stuur de link naar mijn laptop</button>
+      <p>Het spel speel je niet op je telefoon. Open sinterklaasspel.app op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
     </div>
     <div class="begin-uitkomst" id="uitkomst-later" hidden>
       <div class="begin-vraag">Vul jullie avond in</div>
@@ -208,19 +208,11 @@
         <label>Nog iets erbij <input type="text" id="extra" placeholder="Pepernoten zijn er genoeg" maxlength="60"></label>
       </div>
       <canvas class="ansicht" id="ansicht" width="1086" height="1648" aria-label="De uitnodiging met jullie gegevens"></canvas>
-      <p class="kaart-uitleg">De Sint rekent uit hoeveel cadeautjes iedereen meeneemt. Met de QR-code op de kaart sturen je gasten alvast een opdracht in.</p>
-      <div class="kaart-acties"><button type="button" class="knop" id="bewaar">Stuur de kaart naar je gasten</button></div>
-      <div class="gast-link" id="gast-link" hidden>
-        <span class="gast-uitleg">Of stuur de link voor opdrachten los:</span>
-        <div class="gast-rij"><input type="text" id="gast-url" readonly aria-label="Link voor opdrachten van je gasten"><button type="button" class="knop stil" id="gast-kopieer">Kopieer</button></div>
-      </div>
+      <p class="kaart-uitleg">De Sint rekent uit hoeveel cadeautjes iedereen meeneemt.</p>
+      <div class="kaart-acties"><button type="button" class="knop" id="bewaar">Deel de kaart</button></div>
       <div class="na-kaart" id="na-kaart" hidden>
         <div class="begin-vraag">Op de avond zelf</div>
-        <p id="na-laptop">Open deze pagina weer op deze laptop en kies Nu meteen. De opdrachten van je gasten staan dan klaar in het spel.</p>
-        <div id="na-telefoon" hidden>
-          <p>Je speelt op een laptop. Stuur jezelf de link: dan komen de opdrachten van je gasten daar binnen.</p>
-          <button type="button" class="knop" id="stuur-met-bus">Stuur de link naar mijn laptop</button>
-        </div>
+        <p>Open sinterklaasspel.app op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
       </div>
     </div>
   </div>
@@ -231,8 +223,6 @@
   <a href="handleiding.html">Handleiding</a>
 </footer>
 
-<script src="spel/lib/qr.js"></script>
-<script src="spel/brievenbus.js"></script>
 <script>
   // Werfpagina (29 nov): alleen de haak, een beeld en de knop. De uitnodigingskaart staat tijdelijk op uitnodiging.html (niet gelinkt)
   // en komt straks in de wizard achter 'Laten we beginnen'.
@@ -250,7 +240,6 @@
     if (!opTelefoon && keuze === 'nu') { location.href = 'spel/'; return; }   // op de laptop meteen naar het spel (met de eigen wizard)
     document.querySelectorAll('.keuze').forEach(x => x.setAttribute('aria-pressed', String(x === k)));
     $('uitkomst-nu').hidden = keuze !== 'nu'; $('uitkomst-later').hidden = keuze !== 'later';
-    if (keuze === 'later') maakBus();
     setTimeout(() => $('uitkomst-' + keuze).scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }));
   // ---------- Op een andere dag: de uitnodigingskaart (overgenomen van de vorige landingspagina) ----------
@@ -276,7 +265,7 @@
   // De poster is 1086x1448. Voor meer tekstruimte rekken we het lege rode vlak (rij 1300-1400) uit tot 300 px; rand en onderkant blijven heel.
   // Met een gastenlink komt er nog een strook bij (QR_REK) met de QR-code: lang indrukken op de telefoon opent hem ook.
   const REK = 200, QR_REK = 290;
-  let gastLink = '', qrBeeld = null;
+  const qrBeeld = null;   // opdrachten van anderen via de kaart: voorlopig uit (Daniel, 29 nov: te ingewikkeld)
   function teken() {
     const cv = $('ansicht'), rek = REK + (qrBeeld ? QR_REK : 0);
     if (cv.height !== 1448 + rek) cv.height = 1448 + rek;
@@ -319,35 +308,15 @@
   ['datum', 'tijd', 'waar', 'aantal', 'extra'].forEach(id => $(id).addEventListener('input', teken));
   Promise.all([document.fonts.load('italic 44px "IM Fell English"'), document.fonts.load('74px "IM Fell English"'), document.fonts.load('118px "IM Fell English SC"')])
     .catch(() => {}).then(async () => { teken(); beeld = await laad('img/landing/groeten.webp'); teken(); });
-  // De link voor opdrachten van gasten (brievenbus, zie spel/brievenbus.js). Dezelfde als in het spel (Instellingen > Sint zegt).
-  // Hij wordt gemaakt zodra iemand bij de kaart komt; bestaat hij al in deze browser, dan die.
-  async function gastlinkErbij(bus) {
-    gastLink = await window.__bus.linkVoorGasten(bus.code);
-    $('gast-url').value = gastLink; $('gast-link').hidden = false;
-    const svg = window.qrSvg(gastLink, { rand: 0, donker: '#2b1a10', licht: '#f3e6c8' });
-    qrBeeld = await laad('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-    teken();
-  }
-  // De brievenbus pas maken als iemand de kaart echt maakt (iets invult of bewaart), niet bij alleen kijken.
-  // Bestaat hij al in deze browser, dan meteen tonen.
-  let busKlaar = null;
-  const maakBus = () => busKlaar || (busKlaar = (window.__bus ? window.__bus.zorgVoor().then(gastlinkErbij) : Promise.resolve()).catch(() => { busKlaar = null; }));
-  $('gast-kopieer').addEventListener('click', () => {
-    $('gast-url').select();
-    (navigator.clipboard?.writeText(gastLink) || Promise.reject()).catch(() => document.execCommand('copy'));
-    $('gast-kopieer').textContent = 'Gekopieerd'; setTimeout(() => { $('gast-kopieer').textContent = 'Kopieer'; }, 2000);
-  });
-  // Bewaren: op de telefoon meteen delen (WhatsApp e.d.), anders downloaden
-  $('bewaar').addEventListener('click', async () => { await maakBus(); $('ansicht').toBlob(async blob => {
+  $('bewaar').addEventListener('click', async () => { $('ansicht').toBlob(async blob => {
     const bestand = new File([blob], 'uitnodiging-sinterklaasspel.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [bestand] }) && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share(gastLink ? { files: [bestand], text: 'Verzin ook een opdracht voor de Sint: ' + gastLink } : { files: [bestand] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [bestand] }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bestand.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }, 'image/png'); });
-  // na het versturen: wat je op de avond doet. Op de telefoon gaat de brievenbus mee in de link naar de laptop (#bus=code.sleutel,
-  // zie brievenbus.js), zodat de opdrachten van gasten in het spel op de laptop binnenkomen.
-  $('bewaar').addEventListener('click', () => { $('na-kaart').hidden = false; $('na-laptop').hidden = opTelefoon; $('na-telefoon').hidden = !opTelefoon; });
+  // na het delen: wat je op de avond doet
+  $('bewaar').addEventListener('click', () => { $('na-kaart').hidden = false; });
   if (opTelefoon) {
     const stuurMezelf = async (knop, url, tekst) => {
       try { await navigator.share({ title: 'Sinterklaasspel', text: tekst, url }); }
@@ -356,11 +325,6 @@
     // op de telefoon stuur je jezelf de link naar de laptop (spel of uitnodiging)
     document.querySelectorAll('[data-stuur]').forEach(k => k.addEventListener('click', () =>
       stuurMezelf(k, new URL(k.dataset.stuur, location.href).href, 'Het Sinterklaasspel, om op de laptop te openen')));
-    $('stuur-met-bus').addEventListener('click', async e => {
-      const bus = await maakBus().then(() => window.__bus?.mijn()).catch(() => null);
-      const url = new URL('spel/', location.href).href + (bus ? `#bus=${bus.code}.${bus.sleutel}` : '');
-      stuurMezelf(e.currentTarget, url, 'Het Sinterklaasspel voor op de laptop, met de opdrachten van je gasten');
-    });
     // muziek: start zo snel als de telefoon het toestaat (meestal bij de eerste tik), knop om te dempen
     const knopM = $('muziek'), bron = $('muziekbron');
     let gedempt = false; try { gedempt = localStorage.getItem('gb-muziek') === 'uit'; } catch {}
