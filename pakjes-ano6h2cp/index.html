@@ -170,6 +170,22 @@
     footer { flex-direction: column; align-items: center; text-align: center; }
     .kaart-acties { flex-wrap: wrap; }
   }
+
+  /* ---------- letters: drie niveaus, twee kleuren (Daniel, 29 nov: te veel lettertypes, groottes en kleuren) ----------
+     1. titel: IM Fell English SC, goud.  2. knoppen en vragen: IM Fell English SC, gespatieerd, goud.
+     3. alle overige tekst: EB Garamond, crème, één grootte (de haak iets groter). Geen cursief, geen gedempte kleuren. */
+  .held h1 { margin-top: 0; }
+  .held .onder, .held-zin, .held-feiten, .keuze b, .keuze span, .begin-uitkomst p, .kaart-uitleg, .verder {
+    font: 400 1.05rem/1.6 "EB Garamond", Georgia, serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tekst) !important; }
+  .held .onder { font-size: 1.35rem !important; line-height: 1.45 !important; font-weight: 500 !important; margin: 0 0 1rem !important; }
+  .held-zin { margin: 0 0 .4rem !important; }
+  .held-feiten { margin: 0 0 2rem !important; }
+  .keuze b { font-weight: 600 !important; font-size: 1.15rem !important; }
+  .keuze span { margin-top: .1rem; }
+  .keuze:hover b, .keuze[aria-pressed="true"] b { color: var(--goud-licht) !important; }
+  .verder b { font-weight: 600; color: var(--tekst); }
+  .begin-vraag, .velden label { color: var(--goud); }
+  .begin-vraag { font-size: 1.6rem !important; line-height: 1.2 !important; letter-spacing: .04em !important; text-transform: none !important; color: var(--goud-licht) !important; margin: 1.8rem 0 .6rem !important; }
 </style>
 </head>
 <body>
@@ -178,7 +194,6 @@
 <audio id="muziekbron" loop preload="none"></audio>
 <header class="held">
   <div class="held-tekst">
-    <div class="klein-kop">Voor pakjesavond</div>
     <h1>Sinterklaasspel</h1>
     <p class="onder">Jullie wagen een gokje. De Sint bepaalt de&nbsp;buit.</p>
     <p class="held-zin">Een berg cadeautjes, twee dobbelstenen en een Sint die de lakens uitdeelt. Het dobbelspel voor een pakjesavond waarop niets zeker&nbsp;is.</p>

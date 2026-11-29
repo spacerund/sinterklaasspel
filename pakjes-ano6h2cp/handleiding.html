@@ -105,13 +105,21 @@
   .start-telefoon { text-align: center; margin: 0 0 1.4em; }
   .ingebed body, body.ingebed { padding: 0; background: var(--perkament); }
   body.ingebed .boek { max-width: none; } body.ingebed .blad { box-shadow: none; border-radius: 0; min-height: 100vh; }
+
+  /* ---------- letters: drie niveaus, twee kleuren (Daniel, 29 nov) ----------
+     1. titel: IM Fell English, rood.  2. kopjes en knoppen: IM Fell English SC, rood.
+     3. alle overige tekst: EB Garamond, inkt, één grootte. Geen sierletter, geen grijze tekst, geen cursief. */
+  .intro::first-letter { all: unset; }
+  .ronde b, th, kbd, .kort li::before { font-family: "EB Garamond", Georgia, serif !important; letter-spacing: 0 !important; }
+  .ronde b, th { font-weight: 600 !important; color: var(--inkt) !important; font-size: 1em !important; }
+  .kort li::before { font-size: 1em !important; font-weight: 600; color: var(--leer); top: .55em !important; }
+  kbd { font-size: .92em; }
 </style>
 </head>
 <body>
 <script>if (window.parent !== window) document.body.classList.add('ingebed');</script>
 <div class="boek"><div class="blad">
   <div class="kop">
-    <div class="boven">Sinterklaasspel</div>
     <h1>Hoe werkt het?</h1>
   </div>
   <svg class="sier" viewBox="0 0 160 14" aria-hidden="true"><path d="M0 7h62M98 7h62" stroke="currentColor" stroke-width="1"/><path d="M80 1l6 6-6 6-6-6z" fill="currentColor"/><circle cx="68" cy="7" r="1.6" fill="currentColor"/><circle cx="92" cy="7" r="1.6" fill="currentColor"/></svg>
