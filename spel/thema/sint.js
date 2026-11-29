@@ -22,7 +22,7 @@
 
   window.SPEL = {
     thema: 'sint',
-    versie: 6,
+    versie: 7,
     stem: false,        // de stem van de Sint zit nog niet in de publieke versie (keuze volgt)
     volwassen: false,   // volwassenenpakket: voorlopig geschrapt, wordt niet gebruikt
     jokers: false,      // joker geschrapt (Daniel, 28 nov); wordt niet meer gebruikt
@@ -31,7 +31,7 @@
       {
         titel: 'Ronde 1',
         naam: 'Cadeautjes verdelen',
-        beloning: 'Gedaan? Pak een cadeau van de stapel en maak het open.',
+        beloning: 'Heb je de opdracht gedaan? Pak dan een cadeau van de stapel en maak het open.',
         kort: { 2: 'Drie cadeaus', 3: 'Twee cadeaus', 4: 'Eén voor links', 5: 'Eén voor iemand', 6: 'Pakjesregen', 7: 'Pak een cadeau', 8: 'Samen met rechts', 11: 'Stoelendans' },
         uitleg: 'Om de beurt gooien met twee stenen. Wat je van de stapel pakt, maak je meteen open. Dubbel gegooid? Dan mag je nog een keer. Is de stapel op, dan begint ronde 2.',
         dobbel: true,
@@ -55,7 +55,7 @@
       {
         titel: 'Ronde 2',
         naam: 'Ruilen en stelen',
-        beloning: 'Gedaan? Pak een cadeau af van wie je wilt.',
+        beloning: 'Heb je de opdracht gedaan? Pak dan een cadeau af van wie je wilt.',
         kort: { 5: 'Laat twee ruilen', 6: 'Geef er een weg', 7: 'Pak er een af' },
         uitleg: 'Alles is uitgepakt: nu wordt het menens. De klok loopt.',
         geheimeKlok: false,

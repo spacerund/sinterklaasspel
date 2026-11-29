@@ -410,8 +410,15 @@
   .regie .knop { font-size: 1.1cqw; padding: .4cqw 1.2cqw; }
   .regie .knop.zeker { background: #a3161b; color: #fff; border-color: #a3161b; }
   .regie .rechts { display: flex; gap: .8cqw; align-items: center; }
-  .regie .vol { display: flex; align-items: center; gap: .5cqw; font-size: 1cqw; color: #f0e2c0; font-family: "IM Fell English", Georgia, serif; }
-  .regie .vol input { width: 7cqw; accent-color: #e2bf62; cursor: pointer; }
+  /* waarschuwing bij 'naar de volgende ronde' (spel.js, zekerRonde) */
+  .waarschuw { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8,2,1,.7); }
+  .waarschuw .doos { max-width: 48cqw; padding: 2.6cqw 3cqw; text-align: center; background: rgba(20,6,4,.96); border: 1px solid rgba(226,191,98,.5);
+    font-family: "IM Fell English", Georgia, serif; color: #f3e6c8; box-shadow: 0 0 6cqw rgba(0,0,0,.7); }
+  .waarschuw h2 { margin: 0 0 1.2cqw; font: 400 3cqw "IM Fell English SC", Georgia, serif; letter-spacing: .06em; color: var(--goud); }
+  .waarschuw p { margin: 0 0 2.2cqw; font-size: 1.9cqw; line-height: 1.45; }
+  .waarschuw .knoppen { display: flex; gap: 1.6cqw; justify-content: center; }
+  .regie .vol { display: flex; align-items: center; gap: .5cqw; font-size: 1cqw; color: #8c8c8c; font-family: "IM Fell English", Georgia, serif; }   /* grijs, valt minder op (Daniel, 29 nov) */
+  .regie .vol input { width: 7cqw; accent-color: #8c8c8c; cursor: pointer; }
   /* de klok: een simpele teller linksboven; laatste minuut rood */
   .klok { position: absolute; top: 4.2cqw; left: 2.6cqw; pointer-events: none; opacity: 0; transition: opacity .8s;
     font: 400 3cqw/1 "IM Fell English", Georgia, serif; color: var(--goud); font-variant-numeric: tabular-nums; text-shadow: 0 0 .5cqw #000, 0 0 1.2cqw #000; }
@@ -488,6 +495,11 @@
     o.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === knop) door(); else if (e.target.id === 'opening-hand') window.__handleiding(); else if (a.paused) a.play().catch(() => {}); }, true);
     addEventListener('keydown', e => { if (!window.__opening || document.querySelector('.hand-paneel')) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Enter' || e.key === ' ') door(); else if (a.paused) a.play().catch(() => {}); }, true);
   })();
+</script>
+<script>
+  // altijd de Sint. De kerstversie is sinds 29 nov een eigen project (~/Claude game/kerstspel/); de 'kerst'-regels die
+  // hier nog in BOEK, SLAAP, KIJK en kaarsen.js staan, doen in dit spel niets.
+  window.__thema = 'sint';
 </script>
 <div class="podium" id="podium">
   <video class="laag" id="rondkijken" src="video/rust-rondkijken.mp4" muted playsinline preload="auto"></video>
@@ -571,6 +583,11 @@
     // lezen
     woordTempo:  170,         // ms per woord
   };
+  // Kerstman (29 nov, gemeten in video/kerst/boek-open.mp4): groen boek, open van x 0,5 tot 66,5% en y 76 tot 94%;
+  // kaft komt los op 1,1 s en ligt plat op 3,2 s; in boek-dicht raakt de kaft het boek op ongeveer 3,9 s.
+  if (window.__thema === 'kerst') Object.assign(BOEK, {
+    leer: '#173a22', zoomX: -3, zoomY: 85, zoomSchaal: 1.45, openVoor: 1.1, openKlaar: 3.1, dichtKlap: 3.55,   // codeboek begint op x 0,5-66 %, onderkant 94 % (gemeten)
+  });
 
   const $ = id => document.getElementById(id);
   const loop = $('loop'), rond = $('rondkijken'), open = $('open'), dicht = $('dicht'), kijk = $('kijk');
@@ -705,6 +722,9 @@
   // video/slapen.mp4 (bron assets/video/gezicht/slapen-v1.mp4): 69 fr indommelen (bronframes 0-15 gewoon, 16-43 2x vertraagd), 31 fr ademen (bronframes 44-50, 6x vertraagd, minterpolate;
   // later in de bron zit een rukje in de borst), 31 fr terug (reverse), 57 fr wakker worden (13 berekende beelden van bronframe 50 naar 76, geen overvloeier: die gaf een schokje, dan 77-120).
   const SLAAP = { in: 69 / 24, adem: 100 / 24, lusTot: 131 / 24, eind: 188 / 24 };   // in frames bij 24 fps: samen met het bestand wijzigen
+  // Kerstman (video/kerst/slapen.mp4, gemaakt met assets/kerst/video/bewerkt/maak.py): 77 fr indommelen (bron 0-11 gewoon, 12-45 2x
+  // vertraagd), 28 fr ademen (bron 46-56, 3x vertraagd), 28 terug, 65 fr wakker worden (bron 56-120)
+  if (window.__thema === 'kerst') Object.assign(SLAAP, { in: 77 / 24, adem: 105 / 24, lusTot: 133 / 24, eind: 198 / 24 });
   const SLAAP_NA = 60000;
   let laatsteActie = performance.now(), slaapUit = false, slaapTimer = null, naSlaap = null, wakkerKlaar = [];
   function actie() { laatsteActie = performance.now(); if (toestand === 'slapen') wordWakker(); }
@@ -750,6 +770,8 @@
   // video/kijken.mp4 (Kling, 22 nov): 0-2,17 s indraaien en gaan kijken (links omlaag),
   // daarna inademen en uitademen (stille stuk 2,17-3,17 s uit de clip, 2x vertraagd met berekende tussenbeelden), dan de draai achteruit naar rust.
   const KIJK = { in: 52 / 24, adem: (52 + 47) / 24, lusTot: (52 + 94) / 24, eind: 198 / 24 };   // in frames bij 24 fps
+  // Kerstman (video/kerst/kijken.mp4, maak.py): bron 0-61 indraaien, 62-108 kijken heen en terug (niet vertraagd), 0-61 achteruit
+  if (window.__thema === 'kerst') Object.assign(KIJK, { in: 62 / 24, adem: 109 / 24, lusTot: 156 / 24, eind: 218 / 24 });
   let kijkUit = false, kijkTimer = null;
   function kijkLinks() {
     laatsteActie = performance.now();

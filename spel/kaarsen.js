@@ -6,6 +6,11 @@
     schijnsels: [[6.0, 37.0, [0, 1, 2]], [89.7, 49.5, [3, 4, 5]]],   // midden van de kandelaar + welke vlammen
     basis: 0.28, flakker: 0.42, schijnBasis: 0.55, schijnFlakker: 0.45,
   };
+  // Kerstman (29 nov): kandelaar links naast de boom en de kaars rechts bij de boekenkast, gemeten in video/kerst/rust-loop.mp4
+  if (window.__thema === 'kerst') Object.assign(KAARS, {
+    vlammen: [[19.2, 37.1], [21.5, 41.8], [86.0, 43.8]],
+    schijnsels: [[20.3, 40.5, [0, 1]], [86.0, 45.5, [2]]],
+  });
   const laag = document.getElementById('kaarsen'); if (!laag) return;
   const maak = (cls, [x, y]) => { const i = document.createElement('i'); i.className = cls; i.style.left = x + '%'; i.style.top = y + '%'; laag.append(i); return i; };
   const schijn = KAARS.schijnsels.map(s => ({ el: maak('schijn', s), vlammen: s[2] }));

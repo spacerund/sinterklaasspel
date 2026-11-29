@@ -88,6 +88,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       lijsten.forEach(lijst => { lijst.filter(l => l && l.script > 0).sort((a, b) => a.script - b.script).forEach((l, i) => { if (i < 10 && lijst === o.lootjes) l.lief = true; delete l.script; }); });
       delete o.scriptElke; o.versie = 6; o.bijgewerkt = true;
     }
+    if ((o.versie || 1) < 7) {   // versie 7: 'Gedaan? Pak ...' wordt 'Heb je de opdracht gedaan? Pak dan ...' (Daniel, 29 nov: klonk schreeuwerig)
+      (o.rondes || []).forEach(r => { if (/^Gedaan\? /.test(r.beloning || '')) r.beloning = r.beloning.replace(/^Gedaan\? (\S+) /, 'Heb je de opdracht gedaan? $1 dan '); });
+      o.versie = 7; o.bijgewerkt = true;
+    }
     return o;
   }
   try { const opgeslagen = JSON.parse(localStorage.getItem(SLEUTEL)); if (opgeslagen?.rondes) { const o = werkBij(normaal(opgeslagen)); const nieuw = o.bijgewerkt; delete o.bijgewerkt; vervang(o);

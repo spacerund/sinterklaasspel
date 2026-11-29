@@ -62,7 +62,8 @@
     g[soort] = [...(g[soort] || []), z]; if (stand) bewaar();
     const getal = extra.getal != null ? GETALWOORD[extra.getal] || String(extra.getal) : '';
     return window.__sint.zeg(vul(z).replace(/\{winnaar\}/g, extra.winnaar || '').replace(/\{getal\}/g, getal)
-      .replace(/\{Getal\}/g, getal.charAt(0).toUpperCase() + getal.slice(1)), opties);
+      .replace(/\{Getal\}/g, getal.charAt(0).toUpperCase() + getal.slice(1))
+      .replace(/(één|Één|een|Een) ogen/g, '$1 oog'), opties);   // bij 1: 'één oog', nooit 'één ogen' (Daniel, 29 nov)
   }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -192,13 +193,37 @@
   regie.addEventListener('click', async e => {
     const doe = e.target.closest('[data-doe]')?.dataset.doe;
     if (doe === 'volgendeRonde') {
-      if (!zeker(e.target.closest('[data-doe]'))) return;
+      if (!(await zekerRonde())) return;
       naarRonde(stand.ronde + 1);
     }
     if (doe === 'instellingen') window.__instellingen.open(naInstellingen);
     if (doe === 'handleiding') window.__handleiding?.();
     if (doe === 'muziek' && window.__muziek) { window.__muziek.zet(!window.__muziek.aan); e.target.closest('[data-doe]').textContent = window.__muziek.aan ? 'Muziek uit' : 'Muziek aan'; }
   });
+
+  // Waarschuwing voor de knop 'naar de volgende ronde' (Daniel, 29 nov): een venster met een vraag die bij de ronde past.
+  // Knop 'Nog niet', Escape of naast het venster klikken = blijven waar je bent.
+  function zekerRonde() {
+    const nu = stand.ronde, volgende = S.rondes[nu + 1], laatste = !volgende;
+    const naam = volgende ? volgende.titel.toLowerCase() : '';
+    const [vraag, uitleg, ja] = laatste
+      ? ['Het spel afsluiten?', 'Het Grote Boek gaat dicht en de eindfilm begint. Wat je nu hebt, mag je houden.', 'Ja, afsluiten']
+      : nu === 0 && !ronde()?.timerMinuten
+        ? ['Zijn alle cadeaus op?', `Ga pas naar ${esc(naam)} als de stapel helemaal leeg is. Daarna wordt er geruild en afgepakt.`, `Ja, naar ${esc(naam)}`]
+        : [`Naar ${esc(naam)}?`, `${esc(ronde()?.titel || 'Deze ronde')} stopt dan meteen${stand.klokEind ? ', ook als de klok nog loopt' : ''}.${volgende.naam ? ` Daarna: ${esc(volgende.naam.toLowerCase())}.` : ''}`, `Ja, naar ${esc(naam)}`];
+    return new Promise(klaar => {
+      const el = document.createElement('div');
+      el.className = 'waarschuw';
+      el.innerHTML = `<div class="doos" role="dialog" aria-modal="true"><h2>${vraag}</h2><p>${uitleg}</p>
+        <div class="knoppen"><button class="knop stil" data-antwoord="nee">Nog niet</button><button class="knop" data-antwoord="ja">${ja}</button></div></div>`;
+      const sluit = ok => { removeEventListener('keydown', toets, true); el.remove(); klaar(ok); };
+      const toets = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sluit(false); } };
+      el.addEventListener('click', e => { const a = e.target.closest('[data-antwoord]')?.dataset.antwoord; if (a) sluit(a === 'ja'); else if (e.target === el) sluit(false); });
+      addEventListener('keydown', toets, true);
+      document.getElementById('podium').append(el);
+      el.querySelector('[data-antwoord="nee"]').focus();
+    });
+  }
 
   function naInstellingen() {   // rondes kunnen veranderd of verwijderd zijn
     if (!stand) return;
@@ -658,21 +683,24 @@
     // beloning: opdracht zonder cadeau erin levert (per ronde instelbaar) toch iets op; niet bij vragen, die hebben winst/verlies
     const bel = ronde()?.beloning?.trim();
     const minispel = laatsteBron?.minispel || null;
-    const beloning = gevolgen(laatsteBron, bel && !extra.vraag && !minispel && !/cadeau|kado|pakje/i.test(tekst) ? (samen ? 'Allebei: ' : '') + hoofdletter(vul(bel)) : '', extra.vraag || minispel);
+    const beloning = gevolgen(laatsteBron, bel && !extra.vraag && !minispel && !/cadeau|kado|pakje/i.test(tekst) ? samenLoon(hoofdletter(vul(bel)), samen) : '', extra.vraag || minispel);
     await naLezen(laatsteVideo, async () => { await wacht(1800); volgende(); }, naam, extra.vraag, beloning, minispel, laatsteBron?.timer || 0);
   }
   // Wat een opdracht oplevert (Daniel, 28 nov): bij elke opdracht kan in Instellingen staan wat je wint als je hem doet en
   // wat er gebeurt als je hem niet doet of verliest. Staat er niets, dan geldt de beloning van de ronde (rondeTekst), zoals het
   // was. Vragen en spelletjes hebben hun eigen winst en verlies en vallen hier buiten. Twee regels = twee regels in beeld.
-  const rondeLoon = () => (ronde()?.beloning || '').trim().replace(/^(gedaan|gelukt)\?\s*/i, '');
+  // 29 nov (Daniel): 'Gedaan?' klonk schreeuwerig; de zin is nu 'Heb je de opdracht gedaan? Pak dan ...'
+  const rondeLoon = () => (ronde()?.beloning || '').trim().replace(/^(heb je de opdracht gedaan|gedaan|gelukt)\?\s*/i, '').replace(/^(\S+) dan /i, '$1 ');
+  const samenLoon = (t, samen) => !samen ? t : /^Heb je de opdracht gedaan\? \S+ dan /.test(t)
+    ? t.replace(/^Heb je de opdracht gedaan\? (\S+) dan /, 'Hebben jullie de opdracht gedaan? $1 dan allebei ') : 'Allebei: ' + t;
   const strafTelt = bron => !(bron?.verliesTot && stand?.ronde >= bron.verliesTot);
   function gevolgen(bron, rondeTekst, eigenRegels) {
     if (eigenRegels || !bron || typeof bron === 'string') return rondeTekst;
-    const met = (kop, t) => /^(gedaan|niet gedaan|gelukt|verloren)/i.test(t) ? hoofdletter(vul(t)) : kop + ' ' + hoofdletter(vul(t));
+    const met = (kop, t) => /^(gedaan|niet gedaan|gelukt|verloren|heb je)/i.test(t) ? hoofdletter(vul(t)) : kop + ' ' + hoofdletter(vul(t));
     // winst leeg = wat bij de ronde hoort (ronde 1 van de stapel, ronde 2 afpakken); '-' = uitdrukkelijk niets.
     // verliesTot: 1 = de straf geldt alleen in ronde 1 (terugleggen op de stapel kan daarna niet meer).
     const w = bron.winst?.trim(), v = strafTelt(bron) ? bron.verlies?.trim() : '';
-    return [w === '-' ? '' : w ? met('Gedaan?', w) : rondeTekst, v ? met('Niet gedaan?', v) : ''].filter(Boolean).join('\n');
+    return [w === '-' ? '' : w ? met('Heb je de opdracht gedaan?', w) : rondeTekst, v ? met('Heb je de opdracht niet gedaan?', v) : ''].filter(Boolean).join('\n');
   }
   // knoppen na het voorlezen: (karaoke starten of overslaan,) daarna verder
   async function naLezen(videoBron, daarna, jokerVan, vraag, beloning = '', minispel = null, timer = 0) {

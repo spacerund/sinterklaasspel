@@ -11,7 +11,7 @@
     ronde:      null,   // GEPARKEERD (Daniel, 28 nov): 'Zie ginds' (geluid/jingle-zie-ginds.mp3, volume .28, muziek: true) voelde bij elke ronde niet goed.
                         // Zijn voorkeur als hij terugkomt: alleen bij de start van het spel (ronde 1), niet bij ronde 2 en 3.
     boek:       { bestand: 'geluid/jingle-hoor-wie-klopt-daar.mp3', volume: .18, muziek: true }, // de camera is na de worp terug bij de Sint (aangeroepen in spel.js, na de worp)
-    getal:      { bestand: 'geluid/jingle-dobbelgetal.mp3', volume: .12, muziek: 'blijft' },          // de stenen liggen stil en het gegooide getal licht op (zachte opname, daarom harder)
+    getal:      { bestand: 'geluid/jingle-dobbelgetal.mp3', volume: .07, muziek: 'blijft' },          // de stenen liggen stil en het gegooide getal licht op (zachte opname, daarom harder)
     dicht:      { bestand: 'geluid/boek-dicht.mp3', volume: .14 },                   // de kaft valt dicht (aangeroepen in index.html, op BOEK.dichtKlap)
     // nog zonder geluid (namen staan klaar, het spel roept ze al aan of gaat dat doen):
     dubbel: null, pak: null, geef: null, steel: null, goed: null, fout: null, winst: null, verlies: null, slot: null,
