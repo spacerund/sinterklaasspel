@@ -420,6 +420,29 @@
 </style>
 </head>
 <body>
+<!-- Slot tot het spel af is (Daniel, 29 nov, bij de lancering): bezoekers zien 'opent binnenkort'. Lokaal altijd open.
+     Daniel opent het met ?toegang=pakjes-ano6h2cp (één keer; wordt onthouden in deze browser). -->
+<div id="op-slot" hidden style="position:fixed; inset:0; z-index:10000; background:#120404 url(../img/landing/kamer.webp) 70% 0 / cover no-repeat; color:#f3e6c8; display:flex; flex-direction:column; justify-content:flex-end; padding:0 24px 56px; font:400 20px/1.55 'IM Fell English', Georgia, serif;">
+  <div style="position:absolute; inset:0; background:linear-gradient(0deg, rgba(18,4,4,.98) 0%, rgba(18,4,4,.85) 40%, rgba(18,4,4,.1) 80%);"></div>
+  <div style="position:relative; max-width:32rem;">
+    <div style="font:400 15px 'IM Fell English SC', serif; letter-spacing:.24em; color:#d9b45a; text-transform:lowercase;">Sinterklaasspel</div>
+    <p style="font-size:1.6rem; color:#f1d68a; margin:.6rem 0 .8rem;">Het spel opent binnenkort.</p>
+    <p style="margin:0 0 1.6rem;">De Sint legt de laatste hand aan zijn boek. Kom snel terug.</p>
+    <a href="../" style="display:block; text-align:center; text-decoration:none; font:400 1.05rem 'IM Fell English SC', serif; letter-spacing:.16em; color:#1d0a04; background:linear-gradient(#ecd08a,#c99d43); border:1px solid #f1d68a; padding:.85rem 1rem; max-width:22rem;">Terug</a>
+  </div>
+</div>
+<script>
+  (() => {
+    const lokaal = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+    const q = new URLSearchParams(location.search);
+    if (q.get('toegang') === 'pakjes-ano6h2cp') {
+      try { localStorage.setItem('cadeauspel-toegang', '1'); } catch {}
+      q.delete('toegang'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+    let open = lokaal; try { open = open || localStorage.getItem('cadeauspel-toegang') === '1'; } catch {}
+    if (!open) { const o = document.getElementById('op-slot'); o.hidden = false; o.style.display = 'flex'; document.documentElement.style.overflow = 'hidden'; window.__opSlot = true; }
+  })();
+</script>
 <!-- Op een telefoon speel je het spel niet (Daniel, 29 nov): in plaats van het spel de boodschap dat je naar een laptop gaat.
      De afstandsbediening (afstand.html) is een eigen pagina en valt hier niet onder. Proberen op een telefoon: ?telefoon=1. -->
 <div id="op-telefoon" hidden style="position:fixed; inset:0; z-index:9999; background:#120404 url(../img/landing/kamer.webp) 74% 0 / auto 55svh no-repeat; color:#f3e6c8; display:flex; flex-direction:column; justify-content:flex-end; padding:0 24px 48px; font:400 18px/1.55 'IM Fell English', Georgia, serif;">
