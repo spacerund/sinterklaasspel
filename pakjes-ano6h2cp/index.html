@@ -226,6 +226,11 @@
   .knipoog.dicht { opacity: 1; transition-duration: .08s; }
   .held::before { z-index: 1; }
   .held-tekst { z-index: 2; }
+  /* voet: aanbod en voorwaarden (nodig voor Mollie) */
+  .voet { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.6rem; padding: 2rem 1.4rem 3rem; border-top: 1px solid rgba(217,180,90,.14);
+    font: 400 .95rem "IM Fell English SC", serif; letter-spacing: .1em; }
+  .voet a { color: var(--goud); text-decoration: none; }
+  .voet a:hover { color: var(--goud-licht); }
 </style>
 </head>
 <body>
@@ -282,6 +287,13 @@
 </section>
 
 
+
+<footer class="voet">
+  <a href="stem.html">De stem van de Sint</a>
+  <a href="voorwaarden.html">Voorwaarden</a>
+  <a href="privacy.html">Privacy</a>
+  <a href="contact.html">Contact</a>
+</footer>
 
 <!-- 'Hoe werkt het?' opent als venster over de pagina, zodat de muziek doorspeelt en de muziekknop zichtbaar blijft (Daniel, 29 nov) -->
 <div class="hw" id="hw" hidden><iframe title="Hoe werkt het?"></iframe></div>
