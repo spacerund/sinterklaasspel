@@ -176,8 +176,8 @@
      3. alle overige tekst: EB Garamond, crème, één grootte (de haak iets groter). Geen cursief, geen gedempte kleuren. */
   .held h1 { margin-top: 0; }
   .held .onder, .held-zin, .held-feiten, .keuze b, .keuze span, .begin-uitkomst p, .kaart-uitleg, .verder {
-    font: 400 1.05rem/1.6 "EB Garamond", Georgia, serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tekst) !important; }
-  .held .onder { font-size: 1.35rem !important; line-height: 1.45 !important; font-weight: 500 !important; margin: 0 0 1rem !important; }
+    font: 400 1.2rem/1.55 "EB Garamond", Georgia, serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tekst) !important; }
+  .held .onder { font-size: 1.5rem !important; line-height: 1.45 !important; font-weight: 500 !important; margin: 0 0 1rem !important; }
   .held-zin { margin: 0 0 .4rem !important; }
   .held-feiten { margin: 0 0 2rem !important; }
   .keuze b { font-weight: 600 !important; font-size: 1.15rem !important; }
@@ -186,6 +186,28 @@
   .verder b { font-weight: 600; color: var(--tekst); }
   .begin-vraag, .velden label { color: var(--goud); }
   .begin-vraag { font-size: 1.6rem !important; line-height: 1.2 !important; letter-spacing: .04em !important; text-transform: none !important; color: var(--goud-licht) !important; margin: 1.8rem 0 .6rem !important; }
+
+  /* ---------- groter op de telefoon (Daniel, 29 nov, iPhone Pro Max: letters te klein) ---------- */
+  @media (max-width: 820px) {
+    html { font-size: 19px; }
+    body { font-size: 20px !important; }
+    .held h1 { font-size: min(2.9rem, 12vw) !important; }
+    .held .onder { font-size: 1.6rem !important; }
+    .held-zin, .held-feiten, .keuze span, .begin-uitkomst p, .kaart-uitleg, .verder { font-size: 1.25rem !important; line-height: 1.5 !important; }
+    .keuze b { font-size: 1.3rem !important; }
+    .knop { font-size: 1.15rem !important; letter-spacing: .1em !important; padding: 1rem 1rem !important; }
+    .begin-vraag { font-size: 1.8rem !important; }
+    .velden label { font-size: .95rem !important; letter-spacing: .12em !important; }
+    .velden input { font-size: 1.25rem !important; }
+    .muziek { font-size: .95rem !important; }
+    .held-acties { width: 100% !important; }
+  }
+  /* telefoon: de Sint staat boven de tekst, nooit eronder (anders valt zijn gezicht weg achter de tekst) */
+  @media (max-width: 820px) {
+    .held { display: block !important; min-height: 0 !important; padding-top: 38svh !important; padding-bottom: 2.5rem !important;
+      background-size: auto 46svh !important; background-position: 70% 0 !important; }
+    .held::before { background: linear-gradient(0deg, var(--nacht) 0%, var(--nacht) calc(100% - 46svh), rgba(18,4,4,0) calc(100% - 26svh)) !important; }
+  }
 </style>
 </head>
 <body>
