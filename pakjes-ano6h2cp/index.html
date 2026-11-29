@@ -54,7 +54,8 @@
     color: var(--goud); background: rgba(18,4,4,.7); border: 1px solid rgba(217,180,90,.5); padding: 7px 12px; cursor: pointer; }
   .muziek[hidden] { display: none; }
   .held-telefoon { margin: -1.2rem 0 1.6rem; max-width: 26rem; font-size: 1rem; color: var(--tekst-zacht); }
-  .held-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem 2.2rem; }
+  .held-acties { display: grid; gap: .9rem; width: min(100%, 22rem); }
+  .held-acties .knop { text-align: center; }
 
   /* ---------- 2. zo werkt het ---------- */
   .werkt { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
@@ -126,6 +127,8 @@
   .begin-uitkomst .ansicht { max-width: 22rem; transform: none; }
   .kaart-uitleg { margin: 1.2rem 0 0 !important; font-size: .95rem; }
   .na-kaart { margin-top: 2rem; }
+  .verder { padding: 1rem 1.1rem; border-left: 2px solid var(--goud); background: rgba(217,180,90,.08); color: var(--tekst) !important; }
+  .verder b { font-weight: 500; color: var(--goud-licht); }
   .na-kaart .klein { margin: 1rem 0 0; font-size: .92rem; }
   .na-kaart[hidden] { display: none; }
   /* ---------- werfpagina (29 nov): haak + uitleg + knop, feitenstrook ---------- */
@@ -181,7 +184,8 @@
     <p class="held-zin">Een berg cadeautjes, twee dobbelstenen en een Sint die de lakens uitdeelt. Het dobbelspel voor een pakjesavond waarop niets zeker&nbsp;is.</p>
     <p class="held-feiten">Een gratis avondvullend opdrachtenspel op het grote scherm. Vanaf 4 spelers.</p>
     <div class="held-acties">
-      <a class="knop" href="spel/" id="begin-knop" aria-expanded="false" aria-controls="begin">Laten we beginnen</a>
+      <a class="knop" href="handleiding.html">Hoe werkt het?</a>
+      <a class="knop" href="spel/" id="begin-knop" aria-expanded="false" aria-controls="begin">Klaar om te beginnen?</a>
     </div>
   </div>
 </header>
@@ -192,7 +196,8 @@
     <button type="button" class="keuze" data-keuze="nu"><b>Nu meteen</b><span>De cadeautjes liggen al op tafel.</span></button>
     <button type="button" class="keuze" data-keuze="later"><b>Op een andere dag</b><span>Nodig eerst de anderen uit.</span></button>
     <div class="begin-uitkomst" id="uitkomst-nu" hidden>
-      <p>Het spel speel je niet op je telefoon. Open sinterklaasspel.app op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
+      <p>Het spel speel je niet op je telefoon, maar op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
+      <p class="verder">Om verder te gaan, open je <b>sinterklaasspel.app</b> op die laptop of computer.</p>
     </div>
     <div class="begin-uitkomst" id="uitkomst-later" hidden>
       <div class="begin-vraag">Vul jullie avond in</div>
@@ -212,16 +217,14 @@
       <div class="kaart-acties"><button type="button" class="knop" id="bewaar">Deel de kaart</button></div>
       <div class="na-kaart" id="na-kaart" hidden>
         <div class="begin-vraag">Op de avond zelf</div>
-        <p>Open sinterklaasspel.app op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
+        <p>Het spel speel je op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
+        <p class="verder">Om verder te gaan, open je <b>sinterklaasspel.app</b> op die laptop of computer.</p>
       </div>
     </div>
   </div>
 </section>
 
 
-<footer>
-  <a href="handleiding.html">Handleiding</a>
-</footer>
 
 <script>
   // Werfpagina (29 nov): alleen de haak, een beeld en de knop. De uitnodigingskaart staat tijdelijk op uitnodiging.html (niet gelinkt)

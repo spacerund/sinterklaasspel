@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex"><!-- tot de lancering: zoekmachines overslaan (Daniel, 28 nov) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Handleiding: Sinterklaasspel</title>
+<title>Hoe werkt het? Sinterklaasspel</title>
 <meta name="description" content="Het dobbelspel met cadeautjes waarin de Sint zelf het spel leidt. Zet hem op het grote scherm en speel thuis mee.">
 <meta property="og:title" content="Sinterklaasspel">
 <meta property="og:description" content="Het dobbelspel met cadeautjes waarin de Sint zelf het spel leidt. Zet hem op het grote scherm en speel thuis mee.">
@@ -100,73 +100,93 @@
   kbd { font: inherit; font-family: "IM Fell English SC", serif; letter-spacing: .06em; padding: 0 .4em; border: 1px solid var(--inkt-zacht); background: rgba(255,255,255,.35); white-space: nowrap; }
   .ronde { margin: 0 0 1em; padding-left: 1em; border-left: 3px solid var(--goud); }
   .ronde b { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .08em; color: var(--leer); }
-  .ingebed .start, .ingebed .portret { display: none; }
+  .ingebed .start, .ingebed .portret, .ingebed .start-telefoon { display: none; }
+  /* op een telefoon geen knop naar het spel (dat speel je op een computer), maar terug naar de vorige pagina */
+  .start-telefoon { display: none; text-align: center; margin: 0 0 1.4em; }
+  .telefoon .start { display: none; } .telefoon .start-telefoon { display: block; }
   .ingebed body, body.ingebed { padding: 0; background: var(--perkament); }
   body.ingebed .boek { max-width: none; } body.ingebed .blad { box-shadow: none; border-radius: 0; min-height: 100vh; }
 </style>
 </head>
 <body>
-<script>if (window.parent !== window) document.body.classList.add('ingebed');</script>
+<script>if (window.parent !== window) document.body.classList.add('ingebed');
+  if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) document.body.classList.add('telefoon');</script>
 <div class="boek"><div class="blad">
   <div class="kop">
     <div class="boven">Sinterklaasspel</div>
-    <h1>Handleiding</h1>
+    <h1>Hoe werkt het?</h1>
   </div>
   <svg class="sier" viewBox="0 0 160 14" aria-hidden="true"><path d="M0 7h62M98 7h62" stroke="currentColor" stroke-width="1"/><path d="M80 1l6 6-6 6-6-6z" fill="currentColor"/><circle cx="68" cy="7" r="1.6" fill="currentColor"/><circle cx="92" cy="7" r="1.6" fill="currentColor"/></svg>
 
-  <p class="intro">Een dobbelspel met cadeautjes waarbij de Sint op het scherm het spel leidt. Hij zegt wie er gooit, wie een cadeau krijgt en wie er een moet afstaan. Af en toe slaat hij zijn boek open voor een opdracht, een quizvraag of een spelletje.</p>
+  <p class="intro">Een dobbelspel met cadeautjes waarbij de Sint de lakens uitdeelt. Hij staat op het grote scherm en zegt wie er gooit, wie een cadeau krijgt en wie er een moet afstaan. Af en toe slaat hij zijn Grote Boek open voor een opdracht, een quizvraag of een spelletje.</p>
 
   <h2>In het kort</h2>
   <ol class="kort">
     <li>Leg alle ingepakte cadeautjes op één stapel in het midden.</li>
-    <li>Zet het spel op een scherm dat de hele tafel kan zien, met het geluid aan.</li>
-    <li>Vul de namen in, in de volgorde waarin jullie zitten.</li>
-    <li>Gooi om de beurt en doe wat de Sint zegt.</li>
+    <li>Open het spel op een laptop of computer, het liefst aangesloten op een groot scherm. Zet het geluid aan.</li>
+    <li>Vul de namen in zoals jullie aan tafel zitten, met de klok mee.</li>
+    <li>Koppel een telefoon als dobbelsteen, geef hem rond en doe wat de Sint zegt.</li>
   </ol>
 
   <h2>Wat heb je nodig</h2>
   <ul class="gewoon">
-    <li><b>Een scherm.</b> Een laptop aan de tv werkt het best. Gebruik Chrome en zet het geluid aan.</li>
+    <li><b>Een laptop of computer.</b> Het liefst aan de tv of een ander groot scherm, zodat iedereen aan tafel bij de Sint zit. Gebruik Chrome en zet het geluid aan.</li>
     <li><b>Ingepakte cadeautjes.</b> Iedereen neemt er een paar mee. Hoeveel, staat hieronder.</li>
-    <li><b>Een spelleider.</b> Eén iemand zit bij de laptop en drukt op de knoppen. Die speelt gewoon mee.</li>
+    <li><b>Een telefoon.</b> Die wordt de dobbelsteen en gaat rond aan tafel.</li>
+    <li><b>Eén iemand bij de computer.</b> Voor het invullen van de namen en het menu. Die speelt gewoon mee.</li>
     <li><b>Ruim een uur de tijd.</b></li>
   </ul>
+  <p>Echte dobbelstenen heb je niet nodig: die rollen op het scherm.</p>
 
   <h2>Hoeveel cadeautjes</h2>
-  <p>Het gaat om de hele stapel, niet om het aantal per persoon. Een stapel van ongeveer dertig cadeaus speelt prettig. Ligt er veel meer, dan duurt het uitpakken te lang. Met een kleine groep neemt iedereen er dus juist meer mee.</p>
+  <p>Met weinig spelers neemt iedereen er wat meer mee, anders is de stapel te snel op. Met een grote groep juist minder, anders duurt het uitpakken te lang.</p>
   <table>
-    <tr><th>Spelers</th><th>Per persoon</th><th>Stapel</th></tr>
-    <tr><td>4</td><td>6 of 7</td><td>ongeveer 26</td></tr>
-    <tr><td>6</td><td>5</td><td>30</td></tr>
-    <tr><td>8</td><td>4</td><td>32</td></tr>
-    <tr><td>10</td><td>3</td><td>30</td></tr>
-    <tr><td>12 of meer</td><td>2 of 3</td><td>30 tot 36</td></tr>
+    <tr><th>Spelers</th><th>Per persoon</th></tr>
+    <tr><td>2 tot 4</td><td>5 cadeautjes</td></tr>
+    <tr><td>5 tot 7</td><td>4 cadeautjes</td></tr>
+    <tr><td>8 of meer</td><td>3 cadeautjes</td></tr>
   </table>
 
   <h2>Zo verloopt het spel</h2>
-  <div class="ronde"><p><b>Ronde 1: cadeautjes verdelen.</b> Om de beurt gooien met twee stenen. De Sint zegt wat er gebeurt: een cadeau pakken, er een weggeven, of iedereen tegelijk. Wat je van de stapel pakt, maak je meteen open. Bij dubbel gooi je nog een keer. Deze ronde heeft geen klok en duurt tot de stapel op is.</p></div>
-  <div class="ronde"><p><b>Ronde 2: ruilen en stelen.</b> Alles is uitgepakt en de klok loopt. Cadeaus wisselen van eigenaar tot de tijd om is.</p></div>
-  <div class="ronde"><p><b>Ronde 3: de laatste ronde.</b> Iedereen gooit nog één keer, met één steen. Daarna sluit de Sint het boek en mag je houden wat je hebt.</p></div>
-  <p><b>Het boek.</b> Bij sommige worpen slaat de Sint zijn boek open. Dan komt er een opdracht, een quizvraag of een spelletje op het scherm. Wie de opdracht doet, krijgt een beloning.</p>
+  <div class="ronde"><p><b>Ronde 1: de buit verdelen.</b> Om de beurt gooien met twee stenen. De Sint zegt wat er gebeurt: een cadeau pakken, er een weggeven, of iedereen tegelijk. Wat je van de stapel pakt, maak je meteen open. Gooi je dubbel, dan mag je nog een keer. Deze ronde duurt tot de stapel op is.</p></div>
+  <div class="ronde"><p><b>Ronde 2: alles staat op het spel.</b> Alles is uitgepakt en de klok loopt. Er wordt geruild en gestolen tot de tijd om is.</p></div>
+  <div class="ronde"><p><b>Ronde 3: de laatste worp.</b> Iedereen gooit nog één keer, met één steen. Daarna sluit de Sint zijn boek en mag je houden wat je hebt.</p></div>
+  <p><b>Het Grote Boek.</b> Bij sommige worpen slaat de Sint zijn boek open. Dan komt er een opdracht, een quizvraag of een spelletje op het scherm. Wie de opdracht doet, krijgt een beloning.</p>
 
-  <h2>Bedienen</h2>
+  <h2>De telefoon als dobbelsteen</h2>
+  <p>Zo speel je het fijnst. Niemand hoeft naar de computer: de telefoon gaat rond, net als een echte dobbelsteen.</p>
+  <ul class="gewoon">
+    <li><b>Koppelen.</b> Aan het begin van het spel kom je bij de stap Afstandsbediening. Kies "Telefoon koppelen" en scan de code op het scherm met de camera van je telefoon.</li>
+    <li><b>Gooien.</b> Wie aan de beurt is, houdt de knop op de telefoon vast om te schudden en laat los om te gooien. Daarna geef je hem door.</li>
+    <li><b>Meer dan gooien.</b> Bij een quizvraag kies je je antwoord op de telefoon, met "Verder" ga je door, en bij de spelletjes van de Sint stuur je ermee.</li>
+    <li><b>Eén telefoon is genoeg.</b> Een tweede telefoon doet pas mee als je daarop "Deze telefoon gebruiken" kiest.</li>
+    <li><b>Geen telefoon bij de hand?</b> Dan gooi je met de spatiebalk of de knop op het scherm.</li>
+  </ul>
+
+  <h2>Bedienen op de computer</h2>
   <ul class="gewoon">
     <li><b>Gooien:</b> houd <kbd>spatie</kbd> ingedrukt om te schudden en laat los. De knop op het scherm doet hetzelfde.</li>
     <li><b>Verder:</b> <kbd>Enter</kbd>.</li>
     <li><b>Volledig scherm:</b> <kbd>F</kbd>.</li>
     <li><b>Menu:</b> beweeg de muis naar de bovenrand van het scherm, of druk op <kbd>M</kbd>. Daar staan de muziek, de instellingen en de knop naar de volgende ronde.</li>
-    <li><b>Telefoon als dobbelsteen:</b> kies bij de namen "Telefoon koppelen" en scan de code. Eén telefoon is genoeg: geef hem door, net als een dobbelsteen. Een tweede telefoon doet pas mee als hij het bewust overneemt.</li>
     <li><b>Naar ronde 2:</b> is de stapel op, kies dan in het menu "Cadeaus op: naar ronde 2".</li>
   </ul>
 
   <h2>Zelf aanpassen</h2>
   <ul class="gewoon">
-    <li><b>Eigen opdrachten.</b> Onder Instellingen zet je opdrachten aan of uit en voeg je er zelf aan toe.</li>
-    <li><b>Zonder kinderen.</b> Vink bij de namen het volwassenenpakket aan voor extra opdrachten.</li>
+    <li><b>Eigen opdrachten.</b> Onder Instellingen, Sint zegt, zet je opdrachten aan of uit en schrijf je er zelf bij.</li>
+    <li><b>Opdrachten van de anderen.</b> Ook onder Sint zegt maak je een link die je naar de andere spelers stuurt. Wat zij verzinnen, komt daar binnen. Doe dit op de computer waarop je speelt.</li>
     <li><b>Speeltijd.</b> Bij de start van ronde 2 kies je hoeveel minuten de klok loopt.</li>
   </ul>
 
   <p class="start"><a class="knop" href="spel/">Open het spel</a></p>
+  <p class="start-telefoon"><a class="knop" href="./" id="terug">Terug</a></p>
+  <script>
+    // terug naar waar je vandaan kwam (de werfpagina); zonder vorige pagina naar de werfpagina zelf
+    document.getElementById('terug').addEventListener('click', e => {
+      if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
+    });
+  </script>
 </div></div>
 </body>
 </html>

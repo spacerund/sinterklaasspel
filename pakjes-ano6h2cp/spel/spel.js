@@ -181,7 +181,7 @@
         ${volumeHtml()}
         <button class="knop stil" data-doe="muziek">${window.__muziek?.aan === false ? 'Muziek aan' : 'Muziek uit'}</button>
         <button class="knop stil" data-doe="instellingen">Instellingen</button>
-        <button class="knop stil" data-doe="handleiding">Handleiding</button>
+        <button class="knop stil" data-doe="handleiding">Hoe werkt het?</button>
       </div>`;
   }
   regie.addEventListener('input', e => {   // volumeregelaars
@@ -269,7 +269,7 @@
           <button class="knop stil" id="volgende">Volgende</button>
           <button class="knop hoofd" id="begin">Begin het spel</button>
         </div>
-        <div class="opzet-links">${eerder?.ronde != null ? '<button type="button" class="hand-link" id="verder">Verder met het vorige spel</button>' : ''}<button type="button" class="hand-link" id="hand">Handleiding</button><button type="button" class="hand-link" id="inst">Instellingen</button></div>
+        <div class="opzet-links">${eerder?.ronde != null ? '<button type="button" class="hand-link" id="verder">Verder met het vorige spel</button>' : ''}<button type="button" class="hand-link" id="hand">Hoe werkt het?</button><button type="button" class="hand-link" id="inst">Instellingen</button></div>
       </div>`, 'sluier');
     el.then(el => {
       const lijst = el.querySelector('#namen');
