@@ -420,6 +420,23 @@
 </style>
 </head>
 <body>
+<!-- Op een telefoon speel je het spel niet (Daniel, 29 nov): in plaats van het spel de boodschap dat je naar een laptop gaat.
+     De afstandsbediening (afstand.html) is een eigen pagina en valt hier niet onder. Proberen op een telefoon: ?telefoon=1. -->
+<div id="op-telefoon" hidden style="position:fixed; inset:0; z-index:9999; background:#120404 url(../img/landing/kamer.webp) 74% 0 / auto 55svh no-repeat; color:#f3e6c8; display:flex; flex-direction:column; justify-content:flex-end; padding:0 24px 48px; font:400 18px/1.55 'IM Fell English', Georgia, serif;">
+  <div style="position:absolute; inset:0; background:linear-gradient(0deg, rgba(18,4,4,.98) 0%, rgba(18,4,4,.9) 45%, rgba(18,4,4,0) 75%);"></div>
+  <div style="position:relative; max-width:30rem;">
+    <div style="font:400 15px 'IM Fell English SC', serif; letter-spacing:.24em; color:#d9b45a; text-transform:lowercase;">Sinterklaasspel</div>
+    <p style="font-size:1.35rem; color:#f1d68a; margin:.6rem 0 1rem;">Het spel speel je niet op je telefoon, maar op een laptop of computer, het liefst aangesloten op een groot scherm. Zo zit iedereen aan tafel bij de Sint.</p>
+    <p style="margin:0 0 1.6rem; padding:.9rem 1rem; border-left:2px solid #d9b45a; background:rgba(217,180,90,.08);">Om verder te gaan, open je <b style="font-weight:500; color:#f1d68a;">sinterklaasspel.app</b> op die laptop of computer.</p>
+    <a href="../" style="display:block; text-align:center; text-decoration:none; font:400 1.05rem 'IM Fell English SC', serif; letter-spacing:.16em; color:#1d0a04; background:linear-gradient(#ecd08a,#c99d43); border:1px solid #f1d68a; padding:.85rem 1rem;">Terug</a>
+  </div>
+</div>
+<script>
+  if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 && !/[?&]telefoon=1/.test(location.search)) {
+    const o = document.getElementById('op-telefoon'); o.hidden = false; o.style.display = 'flex';
+    document.documentElement.style.overflow = 'hidden';
+  }
+</script>
 <div class="opening" id="opening"><h1>Sinterklaasspel</h1>
   <p id="opening-zin">Het dobbelspel met cadeautjes, geleid door de Sint zelf.</p>
   <p class="nodig">Nodig: een stapel ingepakte cadeautjes en één scherm dat de hele tafel kan zien.</p>

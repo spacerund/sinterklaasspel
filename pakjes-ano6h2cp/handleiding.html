@@ -101,16 +101,14 @@
   .ronde { margin: 0 0 1em; padding-left: 1em; border-left: 3px solid var(--goud); }
   .ronde b { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .08em; color: var(--leer); }
   .ingebed .start, .ingebed .portret, .ingebed .start-telefoon { display: none; }
-  /* op een telefoon geen knop naar het spel (dat speel je op een computer), maar terug naar de vorige pagina */
-  .start-telefoon { display: none; text-align: center; margin: 0 0 1.4em; }
-  .telefoon .start { display: none; } .telefoon .start-telefoon { display: block; }
+  /* onderaan: terug naar de vorige pagina (in het spel verborgen; daar sluit je het venster) */
+  .start-telefoon { text-align: center; margin: 0 0 1.4em; }
   .ingebed body, body.ingebed { padding: 0; background: var(--perkament); }
   body.ingebed .boek { max-width: none; } body.ingebed .blad { box-shadow: none; border-radius: 0; min-height: 100vh; }
 </style>
 </head>
 <body>
-<script>if (window.parent !== window) document.body.classList.add('ingebed');
-  if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) document.body.classList.add('telefoon');</script>
+<script>if (window.parent !== window) document.body.classList.add('ingebed');</script>
 <div class="boek"><div class="blad">
   <div class="kop">
     <div class="boven">Sinterklaasspel</div>
@@ -179,7 +177,6 @@
     <li><b>Speeltijd.</b> Bij de start van ronde 2 kies je hoeveel minuten de klok loopt.</li>
   </ul>
 
-  <p class="start"><a class="knop" href="spel/">Open het spel</a></p>
   <p class="start-telefoon"><a class="knop" href="./" id="terug">Terug</a></p>
   <script>
     // terug naar waar je vandaan kwam (de werfpagina); zonder vorige pagina naar de werfpagina zelf
