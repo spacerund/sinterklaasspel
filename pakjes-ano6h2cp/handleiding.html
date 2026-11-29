@@ -117,10 +117,14 @@
 
   /* groter op de telefoon (Daniel, 29 nov) */
   @media (max-width: 820px) { body { font-size: 20px !important; } h2 { font-size: 1.3rem !important; letter-spacing: .08em !important; } h1 { font-size: 2.6rem !important; } }
+  /* in het venster op de werfpagina: Terug zichtbaar, ruimte bovenin voor de muziekknop van de pagina eronder */
+  body.werf .start-telefoon { display: block; }
+  body.werf { padding-top: 56px; }
 </style>
 </head>
 <body>
-<script>if (window.parent !== window) document.body.classList.add('ingebed');</script>
+<script>if (window.parent !== window) document.body.classList.add('ingebed');
+  if (window.parent !== window && /[?&]werf/.test(location.search)) document.body.classList.add('werf');   // venster op de werfpagina: Terug blijft</script>
 <div class="boek"><div class="blad">
   <div class="kop">
     <h1>Hoe werkt het?</h1>
@@ -192,6 +196,7 @@
   <script>
     // terug naar waar je vandaan kwam (de werfpagina); zonder vorige pagina naar de werfpagina zelf
     document.getElementById('terug').addEventListener('click', e => {
+      if (document.body.classList.contains('werf')) { e.preventDefault(); parent.postMessage('hw-sluit', location.origin); return; }
       if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
     });
   </script>
