@@ -114,12 +114,19 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       Object.values(o.commentaar || {}).forEach(lijst => Array.isArray(lijst) && lijst.forEach((z, i) => { if (PIET[z]) lijst[i] = PIET[z]; }));
       o.versie = 9; o.bijgewerkt = true;
     }
+    // rondes liggen vast (Daniel, 1 dec): stenen, worpen en beloningen altijd zoals in het thema; het tabblad Rondes is weg
+    o.rondes = JSON.parse(JSON.stringify(STANDAARD.rondes));
     if ((o.versie || 1) < 10) {   // versie 10 (1 dec): standaardteksten aangepast ({naam} vooraan). Oude tekst -> nieuwe, aan/uit blijft; dan ontbrekende erbij
       const nieuw = STANDAARD.vervangen || {};
       (o.lootjes || []).forEach(l => { if (l && nieuw[l.tekst]) l.tekst = nieuw[l.tekst]; });
       const al = new Set((o.lootjes || []).map(l => (typeof l === 'string' ? l : l.tekst)));
       o.lootjes = [...(o.lootjes || []), ...JSON.parse(JSON.stringify(STANDAARD.lootjes || [])).filter(l => !al.has(typeof l === 'string' ? l : l.tekst))];
       o.versie = 10; o.bijgewerkt = true;
+    }
+    if ((o.versie || 1) < 11) {   // versie 11 (1 dec): oude Even niet kijken-kaarten (gedeelde openingszin van vóór versie 10) weg; zelf maken kan niemand zo'n kaart
+      const std = new Set((STANDAARD.lootjes || []).map(l => l.tekst));
+      o.lootjes = (o.lootjes || []).filter(l => !(l && l.geheim && !std.has(l.tekst)));
+      o.versie = 11; o.bijgewerkt = true;
     }
     return o;
   }
@@ -365,7 +372,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         <div class="inst-tabs" role="tablist">
           <button data-tab="spel">Het spel</button>
           <button data-tab="uitleg">Hoe werkt het?</button>
-          <button data-tab="rondes">Rondes</button>
           <button data-tab="lootjes">Sint zegt</button>
           <button data-tab="bediening">Telefoon</button>
           <button data-tab="muziek">Muziek</button>
@@ -407,6 +413,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
 
   function toonTab(t) {
+    if (t === 'rondes') t = 'lootjes';   // tabblad Rondes bestaat niet meer (1 dec)
     tab = t;
     paneel.querySelectorAll('.inst-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     paneel.querySelector('[data-tab="lootjes"]').textContent = `Sint zegt (${S.lootjes.filter(l => l.aan).length})`;
@@ -490,6 +497,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   // aan/uit (quiz, telefoon, Even niet kijken). Eigen kaarten en kaarten van gasten blijven gewoon zichtbaar en aanpasbaar.
   const STD_TEKST = new Set((STANDAARD.lootjes || []).map(l => l.tekst));
   const vanSint = l => STD_TEKST.has(l.tekst);
+  window.__isStandaard = vanSint;   // spel.js: eigen kaarten krijgen voorrang (1 dec)
   const SINT_SOORT = { quiz: ['Quizvragen', l => !!l.vraag], telefoon: ['Met de telefoon', l => (l.nodig || []).includes('telefoon')], kijken: ['Even niet kijken', l => !!l.geheim] };
   function sintHtml() {
     const std = S.lootjes.filter(vanSint); if (!std.length) return '';

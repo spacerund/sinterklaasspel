@@ -75,7 +75,9 @@
   // Lievelingsopdrachten (Daniel, 28 nov; vervangt het script): hooguit tien kaarten met een ster. Die krijgen voorrang in
   // de trekking, maar gespreid: na een lievelingsopdracht eerst minstens twee andere beurten. Zo komen ze vrijwel zeker
   // allemaal langs zonder dat de avond ermee begint of ermee volgepropt wordt.
-  const isLief = l => typeof l !== 'string' && !!l?.lief;
+  // voorrang (met ruimte ertussen): kaarten met een ster, en sinds 1 dec ook elke eigen kaart en gastenkaart (Daniel: die moeten
+  // altijd voorbijkomen; tussen ~245 kaarten van de Sint was de kans per eigen kaart maar ~10%)
+  const isLief = l => typeof l !== 'string' && !!l && (!!l.lief || (window.__isStandaard ? !window.__isStandaard(l) : false));
   const tekstVan = l => typeof l === 'string' ? l : l.tekst;
   const meedoet = l => typeof l === 'string' || l.aan !== false;   // volwassenenpakket voorlopig geschrapt (Daniel, 28 nov): elke kaart die aanstaat doet mee
   const actief = () => S.lootjes.filter(l => meedoet(l) && tekstVan(l).trim()).map(tekstVan);

@@ -971,7 +971,10 @@
   const LUIK = 'https://cadeauspel-luik.cadeauspel-luik.workers.dev';
   const OP_LAPTOP = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
   let voorafIndex = {}, voorafRegels = [];
-  const voorafKlaar = fetch(VOORAF + 'index.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(ix => {
+  // online staat de lijst versleuteld in index.dat (tools/versleutel.js, 1 dec); lokaal de leesbare index.json
+  const openDat = s => { const S = 'Het Grote Boek is van de Sint en van niemand anders', b = Uint8Array.from(atob(s.trim()), (c, i) => c.charCodeAt(0) ^ S.charCodeAt(i % S.length)); return JSON.parse(new TextDecoder().decode(b)); };
+  const voorafKlaar = fetch(VOORAF + 'index.dat').then(r => { if (!r.ok) throw 0; return r.text(); }).then(openDat)
+    .catch(() => fetch(VOORAF + 'index.json').then(r => r.ok ? r.json() : {})).catch(() => ({})).then(ix => {
     voorafIndex = ix || {};
     voorafRegels = Object.keys(voorafIndex).filter(z => z.includes('{')).map(z => {
       const namen = [], re = new RegExp('^' + z.split(/(\{\w+\})/).map(d => { const m = d.match(/^\{(\w+)\}$/); if (m) { namen.push(m[1]); return '(.+?)'; }
