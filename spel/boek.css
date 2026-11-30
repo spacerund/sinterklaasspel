@@ -385,3 +385,13 @@ html.boekmenu body .regie:not(:empty) { opacity: .7; pointer-events: auto; }
 html.boekmenu body .regie:not(:empty).zicht, html.boekmenu body .regie:not(:empty):hover { opacity: 1; }
 /* de stenen blijven na de worp liggen (links): de uitslag staat dan in de rechterhelft, niet over de stenen */
 html.boekmenu body .podium.gooit .laag-ui.balk { left: var(--steen-breedte, 48%); padding-left: 3cqw; padding-right: 4cqw; }
+
+/* ---------- Even niet kijken (30 nov): het geheim staat groot in beeld voor de tafel, zonder stem, tot iemand op Gelezen drukt ---------- */
+body .laag-ui.geheim-laag { inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30;
+  background: radial-gradient(ellipse at center, rgba(26,12,6,.9), rgba(8,2,1,.97)); }
+.geheim-laag .geheim-paneel { width: min(72cqw, 1100px); text-align: center; padding: 3.4cqw 4.4cqw 3cqw;
+  background: #efe0bd; color: #2b1d12; box-shadow: 0 2cqw 6cqw rgba(0,0,0,.6), inset 0 0 4cqw rgba(120,80,30,.25); }
+.geheim-laag .geheim-kop { font: 1.6cqw "IM Fell English SC", Georgia, serif; letter-spacing: .14em; color: #9b2418; margin-bottom: 1.4cqw; }
+.geheim-laag .geheim-tekst { font: 2.9cqw/1.38 "IM Fell English", Georgia, serif; }
+.geheim-laag .knoppen { margin-top: 2.4cqw; }
+.geheim-laag .knop.hoofd { font-size: 2cqw; }

@@ -27,7 +27,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 (() => {
   const SLEUTEL = 'cadeauspel-sint-inhoud';
   const STANDAARD = JSON.parse(JSON.stringify(window.SPEL));
-  window.COMMENTAAR_STANDAARD = {"karaoke": ["Microfoon erbij, {naam}. De Sint luistert mee.", "Daar gaan we. Zing maar, {naam}, en niet te zacht!", "Muziek! De Sint houdt van een goed liedje.", "Op het podium, {naam}. Het publiek wacht.", "Zingen maar. Vals mag.", "De Sint heeft zijn oordopjes klaar. Ga je gang.", "Laat maar horen wat je kan, {naam}.", "Karaoke! De Pieten dansen al."], "quizGoed": ["Goed zo, {naam}! Dat had de Sint niet verwacht.", "Helemaal goed. Je hebt opgelet in de klas.", "Juist! De Piet die dit verzon, is trots op je.", "Goed! Zie je wel dat je slimmer bent dan je eruitziet.", "Correct. De Sint schrijft het op in het Grote Boek.", "Ja! Wie heeft jou dat verteld?", "Goed geantwoord, {naam}. Een pepernoot voor jou. In gedachten dan.", "Precies. Je verdient een plekje op de stoomboot.", "Bravo! Dit ga ik aan de Pieten vertellen.", "Goed! En dat zonder te spieken. Toch, {naam}?"], "quizFout": ["Helaas, {naam}. Het staat toch echt in het Grote Boek.", "Nee hoor. Maar het was een mooie gok.", "Fout. De Sint zal het niet verder vertellen. Nou ja, misschien een beetje.", "Mis! Volgend jaar beter.", "Ach, {naam}. Dat was het net niet.", "Nee. Maar de Sint waardeert je zelfvertrouwen.", "Helaas. Zelfs de paarden wisten dit.", "Fout! De Pieten liggen dubbel.", "Oei. Daar moet je nog even over nadenken.", "Nee, nee, nee. Maar je zat er niet heel ver naast. Toch wel."], "timerStart": ["De tijd loopt. Vanaf nu!", "Daar gaat ie. Laat maar zien, {naam}.", "Klaar? Start!", "De klok tikt, {naam}.", "Begin maar. De Sint kijkt mee.", "Go! Zoals de Pieten zeggen.", "Tijd gaat in. Geen paniek.", "En… nu!"], "timerTien": ["Nog tien seconden!", "Opschieten, nog tien tellen!", "Bijna voorbij, {naam}!", "Laatste tien seconden!", "Tempo, tempo!", "Het zand loopt bijna door de zandloper.", "Nog even volhouden!", "Tien… de Sint telt mee."], "timerOm": ["Tijd! Pennen neer.", "Stop! De tijd is om.", "En… tijd!", "Klaar! Of je wilt of niet.", "Afgelopen. Applaus voor {naam}!", "Stop maar. Dat was het.", "De tijd is op. Wat vond de tafel ervan?", "Tijd! De Sint heeft genoeg gezien."], "jachtStart": ["Help de Sint, {naam}. En pas op voor de spookjes!", "Eet ze allemaal op. De Sint heeft honger.", "Pepernoten! Spookjes! Rennen, {naam}!", "De Sint rekent op je. Niet laten pakken.", "Ga maar. En kijk achter je.", "Jacht geopend. Smakelijk!"], "jachtWin": ["Heerlijk! De Sint zit vol. Dank je wel, {naam}.", "Gewonnen! Dat was een smakelijk potje.", "Wat een jacht! De spookjes zijn diep teleurgesteld.", "Burp. Pardon. Goed gedaan, {naam}.", "Knap gespeeld! De Sint heeft voorlopig genoeg.", "Allemaal op! Jij bent een held."], "jachtVerlies": ["Oei. De spookjes waren sneller.", "Gepakt! Arme Sint.", "Ach, {naam}. De spookjes lachen je uit.", "Daar ging de Sint. Met lege maag.", "Helaas. Die spookjes zijn ook wel heel snel.", "Gevangen. De Sint gaat met honger naar bed."], "pongStart": ["{naam} tegen {iemand}. Moge de beste staf winnen.", "Pepernotenpong! Spelen maar.", "Staven omhoog. Het gaat beginnen!", "Twee spelers, één pepernoot. Wie wint?", "{naam} en {iemand}. De Sint kijkt toe.", "Pong! Laat de pepernoot vliegen."], "pongPunt": ["Au. Die zag je niet aankomen.", "Punt!", "Mooi geslagen.", "Die pepernoot is weg.", "Raak!", "Hop, daar gaat ie.", "Oei. Te laat.", "Wat een klap!", "Netjes!", "De Sint telt mee."], "pongEinde": ["En de winnaar is… {winnaar}!", "Wat een partij. {winnaar} wint!", "{winnaar} is de koning van de pepernotenpong!", "Gelijkspel? Nee hoor. {winnaar} wint.", "Applaus voor {winnaar}!", "Spannend tot het eind. {winnaar} wint!"], "beurt": ["{naam} is aan de beurt."], "worp": ["Het is {getal}.", "Je gooit {getal}.", "{Getal} ogen.", "Dat is {getal}.", "{Getal}."],};   // wat de Sint zegt als je zijn mond niet ziet (26 nov)
+  window.COMMENTAAR_STANDAARD = {"karaoke": ["Microfoon erbij, {naam}. De Sint luistert mee.", "Daar gaan we. Zing maar, {naam}, en niet te zacht!", "Muziek! De Sint houdt van een goed liedje.", "Op het podium, {naam}. Het publiek wacht.", "Zingen maar. Vals mag.", "De Sint heeft zijn oordopjes klaar. Ga je gang.", "Laat maar horen wat je kan, {naam}.", "Karaoke! Het hele huis luistert mee."], "quizGoed": ["Goed zo, {naam}! Dat had de Sint niet verwacht.", "Helemaal goed. Je hebt opgelet in de klas.", "Juist! Wie deze vraag verzon, is trots op je.", "Goed! Zie je wel dat je slimmer bent dan je eruitziet.", "Correct. De Sint schrijft het op in het Grote Boek.", "Ja! Wie heeft jou dat verteld?", "Goed geantwoord, {naam}. Een pepernoot voor jou. In gedachten dan.", "Precies. Je verdient een plekje op de stoomboot.", "Bravo! Dit vertel ik straks aan mijn paard.", "Goed! En dat zonder te spieken. Toch, {naam}?"], "quizFout": ["Helaas, {naam}. Het staat toch echt in het Grote Boek.", "Nee hoor. Maar het was een mooie gok.", "Fout. De Sint zal het niet verder vertellen. Nou ja, misschien een beetje.", "Mis! Volgend jaar beter.", "Ach, {naam}. Dat was het net niet.", "Nee. Maar de Sint waardeert je zelfvertrouwen.", "Helaas. Zelfs de paarden wisten dit.", "Fout! Mijn paard hinnikt van het lachen.", "Oei. Daar moet je nog even over nadenken.", "Nee, nee, nee. Maar je zat er niet heel ver naast. Toch wel."], "timerStart": ["De tijd loopt. Vanaf nu!", "Daar gaat ie. Laat maar zien, {naam}.", "Klaar? Start!", "De klok tikt, {naam}.", "Begin maar. De Sint kijkt mee.", "Go! Zoals ze op de stoomboot zeggen.", "Tijd gaat in. Geen paniek.", "En… nu!"], "timerTien": ["Nog tien seconden!", "Opschieten, nog tien tellen!", "Bijna voorbij, {naam}!", "Laatste tien seconden!", "Tempo, tempo!", "Het zand loopt bijna door de zandloper.", "Nog even volhouden!", "Tien… de Sint telt mee."], "timerOm": ["Tijd! Pennen neer.", "Stop! De tijd is om.", "En… tijd!", "Klaar! Of je wilt of niet.", "Afgelopen. Applaus voor {naam}!", "Stop maar. Dat was het.", "De tijd is op. Wat vond de tafel ervan?", "Tijd! De Sint heeft genoeg gezien."], "jachtStart": ["Help de Sint, {naam}. En pas op voor de spookjes!", "Eet ze allemaal op. De Sint heeft honger.", "Pepernoten! Spookjes! Rennen, {naam}!", "De Sint rekent op je. Niet laten pakken.", "Ga maar. En kijk achter je.", "Jacht geopend. Smakelijk!"], "jachtWin": ["Heerlijk! De Sint zit vol. Dank je wel, {naam}.", "Gewonnen! Dat was een smakelijk potje.", "Wat een jacht! De spookjes zijn diep teleurgesteld.", "Burp. Pardon. Goed gedaan, {naam}.", "Knap gespeeld! De Sint heeft voorlopig genoeg.", "Allemaal op! Jij bent een held."], "jachtVerlies": ["Oei. De spookjes waren sneller.", "Gepakt! Arme Sint.", "Ach, {naam}. De spookjes lachen je uit.", "Daar ging de Sint. Met lege maag.", "Helaas. Die spookjes zijn ook wel heel snel.", "Gevangen. De Sint gaat met honger naar bed."], "pongStart": ["{naam} tegen {iemand}. Moge de beste staf winnen.", "Pepernotenpong! Spelen maar.", "Staven omhoog. Het gaat beginnen!", "Twee spelers, één pepernoot. Wie wint?", "{naam} en {iemand}. De Sint kijkt toe.", "Pong! Laat de pepernoot vliegen."], "pongPunt": ["Au. Die zag je niet aankomen.", "Punt!", "Mooi geslagen.", "Die pepernoot is weg.", "Raak!", "Hop, daar gaat ie.", "Oei. Te laat.", "Wat een klap!", "Netjes!", "De Sint telt mee."], "pongEinde": ["En de winnaar is… {winnaar}!", "Wat een partij. {winnaar} wint!", "{winnaar} is de koning van de pepernotenpong!", "Gelijkspel? Nee hoor. {winnaar} wint.", "Applaus voor {winnaar}!", "Spannend tot het eind. {winnaar} wint!"], "beurt": ["{naam} is aan de beurt."], "worp": ["Het is {getal}.", "Je gooit {getal}.", "{Getal} ogen.", "Dat is {getal}.", "{Getal}."],};   // wat de Sint zegt als je zijn mond niet ziet (26 nov)
   // ---------- eigenschapscodes per opdracht (26 nov): sturen de volgorde in spel.js (trekLootje) ----------
   // energie rustig|middel|wild, wie solo|duo|groep, vanaf ronde 1|2, loopt ''|beurt (tot je volgende beurt)|lang, groot = groot nummer
   window.lootjeCodes = l => {   // wat er is ingesteld, anders een schatting uit de tekst (voor nieuwe opdrachten)
@@ -39,6 +39,12 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       loopt: o.loopt ?? (/tot je (weer|volgende)/i.test(t) ? 'beurt' : /einde van het spel|komende tien minuten/i.test(t) ? 'lang' : ''),
       groot: o.groot ?? !!o.video,
       soort: o.vraag ? 'quiz' : o.minispel ? 'minispel' : o.video ? 'karaoke' : (o.loopt ?? '') ? 'doorloper' : 'doe',
+      // typering (30 nov): vorm, durf, nodig, min (spelers) en bezet sturen de volgorde mee; zonder waarde een veilige schatting
+      vorm: o.vorm || (o.vraag ? 'quiz' : o.minispel ? 'minispel' : o.video ? 'optreden' : o.geheim ? 'regel' : ''),
+      durf: o.durf || 'middel',
+      nodig: Array.isArray(o.nodig) ? o.nodig : /telefoon/i.test(t) ? ['telefoon'] : [],
+      min: +o.min || (o.geheim ? 4 : 3),
+      bezet: o.bezet ?? (o.geheim ? 'geheim' : ''),
     };
   };
   const S = window.SPEL;
@@ -97,6 +103,16 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       const al = new Set((o.lootjes || []).map(l => (typeof l === 'string' ? l : l.tekst)));   // standaardkaarten die er nog niet in staan, komen erbij
       o.lootjes = [...(o.lootjes || []), ...JSON.parse(JSON.stringify(STANDAARD.lootjes || [])).filter(l => !al.has(typeof l === 'string' ? l : l.tekst))];
       o.versie = 8; o.bijgewerkt = true;
+    }
+    if ((o.versie || 1) < 9) {   // versie 9 (30 nov): Daniels keuze uit de 1000 erbij, typering op de standaardkaarten, geen Pieten in het commentaar
+      const std = new Map((STANDAARD.lootjes || []).map(l => [l.tekst, l]));
+      (o.lootjes || []).forEach(l => { const s = l && std.get(l.tekst); if (s) ['vorm', 'tafel', 'durf', 'nodig', 'min', 'bezet', 'geheim'].forEach(k => { if (s[k] !== undefined && l[k] === undefined) l[k] = JSON.parse(JSON.stringify(s[k])); }); });
+      const al = new Set((o.lootjes || []).map(l => (typeof l === 'string' ? l : l.tekst)));
+      o.lootjes = [...(o.lootjes || []), ...JSON.parse(JSON.stringify(STANDAARD.lootjes || [])).filter(l => !al.has(typeof l === 'string' ? l : l.tekst))];
+      const PIET = { 'Karaoke! De Pieten dansen al.': 'Karaoke! Het hele huis luistert mee.', 'Juist! De Piet die dit verzon, is trots op je.': 'Juist! Wie deze vraag verzon, is trots op je.',
+        'Bravo! Dit ga ik aan de Pieten vertellen.': 'Bravo! Dit vertel ik straks aan mijn paard.', 'Fout! De Pieten liggen dubbel.': 'Fout! Mijn paard hinnikt van het lachen.', 'Go! Zoals de Pieten zeggen.': 'Go! Zoals ze op de stoomboot zeggen.' };
+      Object.values(o.commentaar || {}).forEach(lijst => Array.isArray(lijst) && lijst.forEach((z, i) => { if (PIET[z]) lijst[i] = PIET[z]; }));
+      o.versie = 9; o.bijgewerkt = true;
     }
     return o;
   }
@@ -461,13 +477,28 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       `<div class="knoprij"><button class="inst-knop" data-doe="ronde-erbij">Ronde toevoegen</button></div>`;
   }
 
-  let zoekterm = '';
+  let zoekterm = '', sintZien = false;
+  // ---------- de kaarten van de Sint zijn een verrassing (Daniel, 30 nov) ----------
+  // Standaardkaarten (zelfde tekst als in thema/sint.js) staan niet in de lijst: ook de spelleider wordt verrast. Alleen soorten
+  // aan/uit (quiz, telefoon, Even niet kijken). Eigen kaarten en kaarten van gasten blijven gewoon zichtbaar en aanpasbaar.
+  const STD_TEKST = new Set((STANDAARD.lootjes || []).map(l => l.tekst));
+  const vanSint = l => STD_TEKST.has(l.tekst);
+  const SINT_SOORT = { quiz: ['Quizvragen', l => !!l.vraag], telefoon: ['Met de telefoon', l => (l.nodig || []).includes('telefoon')], kijken: ['Even niet kijken', l => !!l.geheim] };
+  function sintHtml() {
+    const std = S.lootjes.filter(vanSint); if (!std.length) return '';
+    const vragen = std.filter(l => l.vraag).length;
+    const soort = Object.entries(SINT_SOORT).map(([k, [naam, past]]) => { const deze = std.filter(past); if (!deze.length) return '';
+      const aan = deze.some(l => l.aan); return `<label class="sint-soort"><input type="checkbox" data-sint-soort="${k}" ${aan ? 'checked' : ''}> ${naam}</label>`; }).join('');
+    return `<section class="sint-verrassing"><div class="bus-kop"><b>De kaarten van de Sint</b><span>${std.length - vragen} opdrachten en ${vragen} quizvragen. Je ziet ze niet: ze zijn ook voor jou een verrassing.</span></div>
+      <div class="sint-soorten">${soort}</div>
+      <button type="button" class="inst-knop stil" data-doe="sint-zien">${sintZien ? 'Verberg ze weer' : 'Toch bekijken'}</button></section>`;
+  }
   function htmlLootjes() {
-    const aan = S.lootjes.filter(l => l.aan).length;
+    const eigen = S.lootjes.filter(l => sintZien || !vanSint(l)), aan = eigen.filter(l => l.aan).length;
     // Rustig houden (Daniel, 28 nov: ingewikkeld en onoverzichtelijk): één zin uitleg; zoeken en sorteren verschijnen pas bij
     // tien of meer opdrachten; namen invoegen staat op de kaart waar je in typt; toevoegen is een kaart in het raster.
-    return `<p class="inst-uitleg">Alles wat de Sint uit dit boek kan voorlezen.</p>
-      <div class="zoek${S.lootjes.length < 10 ? ' weinig' : ''}"><input type="text" id="zoek" placeholder="Zoeken" value="${esc(zoekterm)}"><span class="teller">${aan} van de ${S.lootjes.length} doen mee</span>
+    return `${sintHtml()}<p class="inst-uitleg">${sintZien ? 'Alles wat de Sint uit dit boek kan voorlezen.' : 'Je eigen opdrachten. Die leest de Sint ook voor.'}</p>
+      <div class="zoek${eigen.length < 10 ? ' weinig' : ''}"><input type="text" id="zoek" placeholder="Zoeken" value="${esc(zoekterm)}"><span class="teller">${aan} van de ${eigen.length} doen mee</span>
         <button class="inst-knop stil" data-doe="sorteer" title="Volgorde in deze lijst: lievelingsopdrachten, vragen, spelletjes, gewone opdrachten. Daarna kun je nog slepen.">Sorteer op soort</button></div>
       <div id="lijst">${lijstHtml()}</div>${plankHtml()}${busHtml()}`;   // gasten achteraan: zelden nodig (Daniel, kritische ronde 29 nov)
   }
@@ -554,9 +585,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
   function lijstHtml() {
     const z = zoekterm.toLowerCase();
-    return S.lootjes.map((l, i) => (!z || l.tekst.toLowerCase().includes(z)) ? `
+    let nr = 0;   // nummer onder de zichtbare kaarten (de verborgen kaarten van de Sint tellen niet mee)
+    return S.lootjes.map((l, i) => (sintZien || !vanSint(l)) && (!z || l.tekst.toLowerCase().includes(z)) ? `
       <div class="lootje ${l.aan ? '' : 'uit'} ${l.lief ? 'lief' : ''}" data-lootje="${i}">
-        <div class="nr" title="${zoekterm ? 'Wis de zoekterm om te slepen' : 'Sleep om de lijst te ordenen. De volgorde in het spel staat daar los van.'}">${i + 1}</div>
+        <div class="nr" title="${zoekterm ? 'Wis de zoekterm om te slepen' : 'Sleep om de lijst te ordenen. De volgorde in het spel staat daar los van.'}">${++nr}</div>
         <input type="checkbox" data-veld="aan" title="Doet mee" ${l.aan ? 'checked' : ''}>
         <div class="kaart-kop"><button type="button" class="ster${l.lief ? ' aan' : ''}" data-doe="lief" aria-pressed="${!!l.lief}" data-uitleg="${l.lief ? 'Lievelingsopdracht: komt vrijwel zeker langs in het spel. Klik om de ster weg te halen.' : 'Maak er een lievelingsopdracht van: die komt vrijwel zeker langs in het spel. Hooguit tien.'}">${l.lief ? '&#9733;' : '&#9734;'}</button><span class="soort">${l.vraag ? 'Quizvraag' : l.minispel === 'pong' ? 'Pepernotenpong' : l.minispel ? 'Pepernotenjacht' : l.video ? 'Karaoke' : ''}${l.pakket === 'volwassen' ? (l.vraag || l.minispel || l.video ? ' &middot; ' : '') + 'volwassen' : ''}${l.van ? (l.vraag || l.minispel || l.video ? ' &middot; ' : '') + 'van ' + esc(l.van) : ''}</span>
           <span class="kaart-acties"><button type="button" class="meer" data-doe="toon-in-spel" title="Deze kaart nu laten voorlezen in het spel">Toon</button><button type="button" class="meer" data-doe="kaart-bewerk" title="Alles van deze kaart aanpassen, stap voor stap">Bewerken</button><button type="button" class="meer" data-doe="opbergen" title="Uit het spel halen maar bewaren. Onderaan kun je hem terugzetten.">Opbergen</button><button type="button" class="meer" data-doe="lootje-weg" title="Voorgoed verwijderen">&#10005;</button></span></div>
@@ -696,6 +728,9 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (el.tagName === 'TEXTAREA') groei(el);
     if (el.id === 'zoek') { zoekterm = el.value; herteken(); return; }
     if (el.id === 'importbestand' && e.type === 'change') return importeer(el.files[0]);
+    if (el.dataset.sintSoort && e.type === 'change') {   // een soort kaarten van de Sint aan of uit, zonder ze te laten zien
+      const past = SINT_SOORT[el.dataset.sintSoort][1]; S.lootjes.filter(l => vanSint(l) && past(l)).forEach(l => { l.aan = el.checked; }); bewaar(); return;
+    }
     if (!veld) return;
     const sec = el.closest('[data-ronde]'), lo = el.closest('[data-lootje]');
     if (sec) {
@@ -927,6 +962,8 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       else { if (w.soort === 'opdracht') { if (w.winst.trim()) l.winst = w.winst.trim(); if (w.verlies.trim()) l.verlies = w.verlies.trim(); if (tot1) l.verliesTot = 1; } if (w.soort === 'karaoke' && w.video.trim()) l.video = w.video.trim(); if (w.timer) l.timer = w.timer; }
       const c = w.codes || window.lootjeCodes(concept());
       ['energie', 'wie', 'vanaf', 'loopt', 'groot'].forEach(k => { l[k] = c[k]; });
+      if (oud) ['vorm', 'tafel', 'durf', 'nodig', 'min', 'bezet', 'geheim'].forEach(k => { if (oud[k] !== undefined) l[k] = oud[k]; });   // typering blijft bij bewerken
+      if (oud?.vraag?.toelichting && l.vraag) l.vraag.toelichting = oud.vraag.toelichting;
       if (oud?.plaatje && oud.plaatje !== l.plaatje) window.__plaatjes?.weg(oud.plaatje);
       if (oud) S.lootjes[bewerk] = l; else { S.lootjes = S.lootjes.filter(x => !leeg(x)); S.lootjes.push(l); }
       bewaar();
@@ -1008,6 +1045,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       return window.__spel?.toonLootje(j);
     }
     if (doe === 'kaart-bewerk') return wizard(+lo.dataset.lootje);   // Daniel, 28 nov: de uitklap (Meer) was onbegrijpelijk; alles via de wizard
+    if (doe === 'sint-zien') {
+      if (!sintZien && !zeker(e.target.closest('[data-doe]'), 'Zeker? Dan is de verrassing weg')) return;
+      sintZien = !sintZien; return toonTab('lootjes');
+    }
     if (doe === 'sorteer') {   // op soort; binnen een soort blijft de volgorde zoals hij was
       if (!zeker(e.target.closest('[data-doe]'), 'Zeker? Volgorde wordt per soort')) return;
       const soort = l => l.lief ? 0 : l.vraag ? 1 : l.minispel === 'pepernoten' ? 2 : l.minispel === 'pong' ? 3 : l.video ? 4 : 5;

@@ -83,7 +83,8 @@
   const bronVan = t => S.lootjes.find(l => (typeof l === 'string' ? l : l.tekst) === t);
   function onthoud(bron) {
     const c = window.lootjeCodes(bron || '');
-    stand.reeks = [...(stand.reeks || []), { s: c.soort, e: c.energie, w: c.wie, l: c.loopt, g: c.groot ? 1 : 0, f: isLief(bron) ? 1 : 0, n: stand.worpen || 0 }].slice(-12);
+    stand.reeks = [...(stand.reeks || []), { s: c.soort, e: c.energie, w: c.wie, l: c.loopt, g: c.groot ? 1 : 0, f: isLief(bron) ? 1 : 0, n: stand.worpen || 0,
+      v: c.vorm, d: c.durf, b: c.bezet, t: c.nodig.includes('telefoon') ? 1 : 0 }].slice(-12);
     if (isLief(bron)) stand.liefLaatst = stand.worpen || 0;
   }
   function scoor(tekst, reeks = stand.reeks || [], worp = stand.worpen || 0, spelers = stand.spelers.length) {
@@ -98,14 +99,29 @@
       if (c.wie === 'groep') p += v.w === 'groep' ? -25 : reeks.slice(-4).every(r => r.w !== 'groep') && reeks.length >= 4 ? 25 : 0;
       if (c.loopt && v.l) p -= 60;
       if (c.groot && reeks.slice(-3).some(r => r.g)) p -= 55;
+      // typering (30 nov): niet twee keer dezelfde vorm achter elkaar, en gespreid; telefoon niet twee keer achter elkaar
+      if (c.vorm && c.vorm === v.v) p -= 40;
+      else if (c.vorm && reeks.slice(-3, -1).some(r => r.v === c.vorm)) p -= 15;
+      if (c.nodig.includes('telefoon') && v.t) p -= 50;
+      if (c.durf === 'hoog' && v.d === 'hoog') p -= 30;
     }
+    // durf loopt op: de eerste rondje(s) vooral laag, hoge durf pas als de tafel warm is
+    if (worp < spelers) p += c.durf === 'hoog' ? -50 : c.durf === 'middel' ? -10 : 10;
+    else if (worp < spelers * 2 && c.durf === 'hoog') p -= 20;
     if (c.loopt === 'beurt' && reeks.filter(r => r.l === 'beurt' && worp - r.n < spelers).length >= 2) p -= 100;
     if (c.groot && reeks.length < 3) p -= 60;   // niet met een groot nummer beginnen
     if (isLief(bronVan(tekst))) p += worp - (stand.liefLaatst ?? -99) >= 3 ? 45 : -20;   // voorrang, maar met minstens twee beurten ertussen
     return p;
   }
   function kiesSlim(nu) {
-    const code = t => window.lootjeCodes(bronVan(t) || t), past = nu.filter(t => code(t).vanaf <= (stand.ronde || 0) + 1);
+    const code = t => window.lootjeCodes(bronVan(t) || t), spelers = stand.spelers.length;
+    // bezet (30 nov): twee kaarten die hetzelfde bezetten (geheim, praten, ...) lopen nooit tegelijk; 'geheim' is bezet zolang
+    // er een Even niet kijken-raadsel openstaat. Ook: niet bij te weinig spelers.
+    const bezet = new Set((stand.reeks || []).filter(r => r.b && (r.l === 'lang' || (r.l === 'beurt' && (stand.worpen || 0) - r.n < spelers))).map(r => r.b));
+    if (stand.raadsel) bezet.add('geheim');
+    const vrij = nu.filter(t => { const c = code(t); return !(c.bezet && bezet.has(c.bezet)) && c.min <= spelers; });
+    if (vrij.length) nu = vrij;
+    const past = nu.filter(t => code(t).vanaf <= (stand.ronde || 0) + 1);
     const kort = ronde()?.eenKeer ? (past.length ? past : nu).filter(t => !code(t).loopt) : [];   // iedereen gooit nog één keer: geen opdracht 'tot je volgende beurt', die beurt komt niet meer
     const kies = kort.length ? kort : past.length ? past : nu;
     let beste = null, hoogste = -Infinity;
@@ -529,8 +545,10 @@
     wachtOpGooi = true;
     window.__beestje?.rustig?.(stand.worpen || 0);   // rustig moment (wachten op een worp): hier mag het beestje komen
     warmNamen();
-    sintZeg('beurt');   // de Sint noemt wie er aan de beurt is, elke keer anders
-    const el = await toon(`<div class="wie">${esc(speler())} is aan de beurt</div>
+    const raden = stand.raadsel && stand.raadsel.speler === speler() && (stand.worpen || 0) - stand.raadsel.worp >= stand.spelers.length - 1;   // niet bij een extra beurt na dubbel
+    if (raden) { stand.raadsel = null; bewaar(); zegHardop(`${speler()}, eerst raden: wat speelde er aan tafel sinds je vorige beurt?`); }
+    else sintZeg('beurt');   // de Sint noemt wie er aan de beurt is, elke keer anders
+    const el = await toon(`<div class="wie">${esc(speler())} is aan de beurt</div>${raden ? `<div class="actie">Eerst raden: wat speelde er aan tafel sinds je vorige beurt?</div>` : ''}
       <div class="knoppen"><button class="knop hoofd gooi">Gooi de dobbelsteen</button></div>`, 'balk');
     // vasthouden op de knop = meteen schudden; kort klikken = alleen de stenen tonen
     const knop = el.querySelector('.hoofd');
@@ -800,12 +818,34 @@
     const gelezen = await sint.lees(tekst, { wie: samen ? `voor ${naam} en ${iemand}, samen` : 'voor ' + naam, ...extra });
     clearInterval(kijk);
     if (mijn !== afbreek) return sint.sluiten();   // ronde gewisseld terwijl het boek openging: weer dicht, het introscherm blijft staan
+    if (laatsteBron?.geheim?.trim()) await geheimScherm(naam, laatsteBron.geheim);   // Even niet kijken: de tafel leest stil
     // beloning: opdracht zonder cadeau erin levert (per ronde instelbaar) toch iets op; niet bij vragen, die hebben winst/verlies
     const bel = ronde()?.beloning?.trim();
     const minispel = laatsteBron?.minispel || null;
-    const beloning = gevolgen(laatsteBron, bel && !extra.vraag && !minispel && !(window.lootjeCodes(laatsteBron || tekst).vanaf >= 2 && /cadeau|kado|pakje/i.test(tekst)) ? samenLoon(hoofdletter(vul(bel)), samen) : '', extra.vraag || minispel);
+    // geen rondebeloning als de kaart zelf cadeaus verschuift. Met typering (30 nov) beslist de vorm 'cadeau'; een kaart die alleen
+    // als straf een cadeau noemt (doorlopers) levert dan wel gewoon iets op. Zonder typering: de oude schatting uit de tekst.
+    const cb = window.lootjeCodes(laatsteBron || tekst), eigenCadeau = cb.vorm ? cb.vorm === 'cadeau' : cb.vanaf >= 2 && /cadeau|kado|pakje/i.test(tekst);
+    // ontvanger (30 nov): wie de rondebeloning krijgt. 'winnaar' bij duels en tafelwedstrijden, 'beiden' bij {naam} met {iemand}, 'niemand' = geen beloning
+    const ontv = laatsteBron?.ontvanger, rondeBel = !bel || extra.vraag || minispel || eigenCadeau || ontv === 'niemand' ? ''
+      : ontv === 'winnaar' ? 'Wie wint: ' + rondeLoon().replace(/^\S/, c => c.toLowerCase()) : samenLoon(hoofdletter(vul(bel)), samen || ontv === 'beiden');
+    // een kaart die doorloopt (tot je volgende beurt, Even niet kijken) begint pas: dan 'Doe je mee?' in plaats van 'Heb je de opdracht gedaan?'
+    const loopt = cb.loopt ? rondeBel.replace(/^Heb je de opdracht gedaan\? /, 'Doe je mee? ').replace(/^Hebben jullie de opdracht gedaan\? /, 'Doen jullie mee? ') : rondeBel;
+    const beloning = gevolgen(laatsteBron, loopt, extra.vraag || minispel);
     if (gelezen === false) return inBalk(extra.kop || sint.BOEK.kop, tekst + (extra.vraag ? ' ' + extra.vraag.opties.filter(a => a.trim()).join(' / ') : '') + (beloning ? ' ' + beloning.replace(/\n/g, ' ') : ''), verderTekst(), volgende);
     await naLezen(laatsteVideo, async () => { await wacht(1800); volgende(); }, naam, extra.vraag, beloning, minispel, laatsteBron?.timer || 0);
+  }
+  // ---------- Even niet kijken (Daniel, 30 nov) ----------
+  // De Sint leest alleen voor wie niet mag kijken. Het geheim staat dan groot in beeld, zonder stem, tot iemand op Gelezen
+  // drukt. Bij de volgende beurt van die speler herinnert het spel eraan dat er eerst geraden wordt (stand.raadsel).
+  async function geheimScherm(naam, geheim) {
+    const el = await toon(`<div class="geheim-paneel"><div class="geheim-kop">Niet voor ${esc(naam)}</div>
+      <div class="geheim-tekst">${esc(vul(geheim))}</div>
+      <div class="knoppen"><button class="knop hoofd">Gelezen</button></div></div>`, 'geheim-laag');
+    await new Promise(r => el.querySelector('.hoofd').addEventListener('click', r, { once: true }));
+    weg();
+    stand.raadsel = { speler: naam, worp: stand.worpen || 0 }; bewaar();
+    zegHardop(`${naam}, je mag weer kijken.`);
+    await wacht(900);
   }
   // nooduitgang: het boek kon niet open (de figuur zit vast in een video die niet laadt). Dan de tekst in de balk, zodat het spel doorloopt.
   async function inBalk(kop, tekst, knop, daarna) {
@@ -888,7 +928,8 @@
         if (goed) sint.reageer('knik');
         const gevolg = goed ? (vraag.winst?.trim() === '-' ? '' : vraag.winst?.trim() || rondeLoon()) : (strafTelt(vraag) ? vraag.verlies : '');
         const kop = goed ? 'Goed!' : teLaat ? `Te laat! Het was ${L[vraag.goed]}.` : `Helaas, het was ${L[vraag.goed]}.`;
-        const e2 = await toon(`<span class="vraag-uitslag"><b>${kop}</b>${gevolg?.trim() ? ' ' + esc(hoofdletter(vul(gevolg.trim()))) : ''}</span><button class="knop hoofd">${verderTekst()}</button>`, 'verder-boek');
+        const uitleg = vraag.toelichting?.trim() ? ` ${esc(vraag.toelichting.trim())}` : '';   // weetje bij het antwoord (quiz uit de 1000, 30 nov)
+        const e2 = await toon(`<span class="vraag-uitslag"><b>${kop}</b>${uitleg}${gevolg?.trim() ? ' ' + esc(hoofdletter(vul(gevolg.trim()))) : ''}</span><button class="knop hoofd">${verderTekst()}</button>`, 'verder-boek');
         e2.querySelector('.hoofd').addEventListener('click', klaar);
       };
       el.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => uitslag(+b.dataset.a)));
@@ -1039,6 +1080,8 @@
     await wachtOpRust();
     const extra = await boekExtra(l);
     await sint.lees(tekst, { wie: 'voor ' + naam, ...extra });
+    clearInterval(weghalen);   // anders haalt hij straks het geheim weg
+    if (l.geheim?.trim()) await geheimScherm(naam, l.geheim);   // Even niet kijken ook in de proef
     await naLezen(l.video ? window.youtubeUit(l.video) : null, async () => {
       await wacht(1800);
       if (proefStand) { stand = null; namenScherm(); } else if (stand.ronde == null) namenScherm(); else beurt();
@@ -1376,5 +1419,23 @@
     const alle = [...worpen, ...Object.values(C).flat().filter(z => z && !z.includes('{'))];
     for (const z of alle) { try { await fetch('/spreek?t=' + encodeURIComponent(z.trim())); } catch { return; } }
   }, 8000);
-  window.__spel = { scoor, trekLootje, toonLootje, klokProef(sec) { proefKlok = sec ? Date.now() + sec * 1000 : null; }, get stand() { return stand; }, uitkomst, naarRonde };
+  // proef (30 nov): speel n trekkingen na met een tijdelijke stand en geef de typering terug, om de volgorde-regels te controleren.
+  // In de console: __spel.proefAvond(40, 6, 1). De echte stand blijft zoals hij was.
+  function proefAvond(n = 40, aantal = 6, r = 0) {
+    const echt = stand, uit = [];
+    stand = { spelers: Array.from({ length: aantal }, (_, i) => 'Speler ' + (i + 1)), ronde: r, beurt: 0, worpen: 0, reeks: [], gehad: [] };
+    try {
+      for (let i = 0; i < n; i++) {
+        stand.worpen++;
+        if (stand.raadsel && stand.worpen - stand.raadsel.worp >= aantal - 1 && speler() === stand.raadsel.speler) stand.raadsel = null;
+        kiesIemand();
+        const t = trekLootje(), b = laatsteBron, c = window.lootjeCodes(b || t);
+        if (b?.geheim) stand.raadsel = { speler: speler(), worp: stand.worpen };
+        uit.push({ worp: stand.worpen, vorm: c.vorm, durf: c.durf, energie: c.energie, bezet: c.bezet, loopt: c.loopt, tel: c.nodig.includes('telefoon'), tekst: t.slice(0, 50) });
+        stand.beurt++;
+      }
+    } finally { stand = echt; if (echt) bewaar(); else try { localStorage.removeItem(OPSLAG); } catch {} }
+    return uit;
+  }
+  window.__spel = { scoor, trekLootje, toonLootje, proefAvond, klokProef(sec) { proefKlok = sec ? Date.now() + sec * 1000 : null; }, get stand() { return stand; }, uitkomst, naarRonde };
 })();

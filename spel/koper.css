@@ -309,3 +309,7 @@ html.register body .inst-body .naamvak .naamlaag mark { background: rgba(155,36,
 html.register body .inst-body .ster { color: var(--inkt-2) !important; }
 html.register body .inst-body .naamvak .naamlaag, html.register body .inst-body .naamvak .naamlaag mark { color: transparent !important; }
 html.register body .inst-body .naamvak .naamlaag .hint { color: rgba(43,29,18,.38) !important; }
+
+/* de kaarten van de Sint als verrassing (30 nov): alleen soorten aan/uit */
+html body .inst .sint-verrassing .sint-soorten { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: .9rem 0 1rem; }
+html body .inst .sint-verrassing .sint-soort { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
