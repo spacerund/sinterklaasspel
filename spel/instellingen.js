@@ -114,6 +114,13 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       Object.values(o.commentaar || {}).forEach(lijst => Array.isArray(lijst) && lijst.forEach((z, i) => { if (PIET[z]) lijst[i] = PIET[z]; }));
       o.versie = 9; o.bijgewerkt = true;
     }
+    if ((o.versie || 1) < 10) {   // versie 10 (1 dec): standaardteksten aangepast ({naam} vooraan). Oude tekst -> nieuwe, aan/uit blijft; dan ontbrekende erbij
+      const nieuw = STANDAARD.vervangen || {};
+      (o.lootjes || []).forEach(l => { if (l && nieuw[l.tekst]) l.tekst = nieuw[l.tekst]; });
+      const al = new Set((o.lootjes || []).map(l => (typeof l === 'string' ? l : l.tekst)));
+      o.lootjes = [...(o.lootjes || []), ...JSON.parse(JSON.stringify(STANDAARD.lootjes || [])).filter(l => !al.has(typeof l === 'string' ? l : l.tekst))];
+      o.versie = 10; o.bijgewerkt = true;
+    }
     return o;
   }
   try { const opgeslagen = JSON.parse(localStorage.getItem(SLEUTEL)); if (opgeslagen?.rondes) { const o = werkBij(normaal(opgeslagen)); const nieuw = o.bijgewerkt; delete o.bijgewerkt; vervang(o);
