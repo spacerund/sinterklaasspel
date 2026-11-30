@@ -473,7 +473,8 @@
       try { localStorage.setItem('cadeauspel-toegang', '1'); } catch {}
       q.delete('toegang'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
     }
-    let open = lokaal; try { open = open || localStorage.getItem('cadeauspel-toegang') === '1'; } catch {}
+    let open = true;   // OPEN sinds 1 dec (Daniel: 'Ja, gooi open'). Slot terug: deze regel weer 'lokaal' maken
+    try { open = open || lokaal || localStorage.getItem('cadeauspel-toegang') === '1'; } catch {}
     if (!open) { const o = document.getElementById('op-slot'); o.hidden = false; o.style.display = 'flex'; document.documentElement.style.overflow = 'hidden'; window.__opSlot = true; }
   })();
 </script>
