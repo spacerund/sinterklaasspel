@@ -10,6 +10,7 @@
   // (STEM_ZUINIG): alleen een zin die echt klinkt wordt gemaakt en kost geld.
   const STEM_LOKAAL = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) && new URLSearchParams(location.search).get('stem') === '1';
   const STEM_ZUINIG = STEM_LOKAAL;
+  window.__stemLokaal = STEM_LOKAAL;   // index.html: alleen dan mag een zin die niet vooraf is ingesproken live gemaakt worden
   if (STEM_LOKAAL) { delete S.stem; Object.defineProperty(S, 'stem', { get: () => true, set() {}, enumerable: false, configurable: true }); }
   const spelEl = document.getElementById('spel');
   const dobbelEl = document.getElementById('dobbel');
@@ -43,7 +44,8 @@
   // zinnen met namen alvast inspreken zodra de spelers bekend zijn (één keer per groep spelers)
   let gewarmd = '';
   async function warmNamen() {
-    if (STEM_ZUINIG || S.stem === false || !stand?.spelers?.length || !navigator.onLine) return;
+    if (S.stem !== false && navigator.onLine) (stand?.spelers || []).forEach(n => window.__vooraf?.warmNaam(n));   // de losse namen alvast ophalen (1 dec)
+    if (!STEM_LOKAAL || STEM_ZUINIG || S.stem === false || !stand?.spelers?.length || !navigator.onLine) return;
     const sleutel = stand.spelers.join('|'); if (gewarmd === sleutel) return; gewarmd = sleutel;
     const lijst = ((S.commentaar || window.COMMENTAAR_STANDAARD || {}).beurt || []).filter(z => z.includes('{naam}'));
     for (const naam of stand.spelers) for (const z of lijst) {
@@ -813,6 +815,8 @@
     await wachtOpRust();
     if (mijn !== afbreek) return;   // intussen is de ronde gewisseld
     const tekst = trekLootje(soort), extra = await boekExtra(laatsteBron);
+    // een eigen kaart staat niet vooraf ingesproken: dan vraagt de Sint of de speler hem zelf voorleest (Daniel, 1 dec)
+    if (S.stem !== false && window.__vooraf && !(await window.__vooraf.heeft(tekst, extra.vraag))) sintZeg('zelfLezen');
     // de regel bovenin blijft staan tot de camera het boek in duikt
     const kijk = setInterval(() => { if (sint.toestand === 'lezen' || document.getElementById('podium').classList.contains('ingezoomd')) { if (mijn === afbreek) weg(); clearInterval(kijk); } }, 60);
     const gelezen = await sint.lees(tekst, { wie: samen ? `voor ${naam} en ${iemand}, samen` : 'voor ' + naam, ...extra });
@@ -1413,7 +1417,7 @@
   { const m = location.hash.match(/^#inst-(\w+)/); if (m) setTimeout(() => { window.__instellingen.open(null); setTimeout(() => document.querySelector(`[data-tab="${m[1] === 'wizard' ? 'lootjes' : m[1]}"]`)?.click(), 150); if (m[1] === 'wizard') setTimeout(() => document.querySelector('[data-doe="kaart-bewerk"]')?.click(), 400); }, 300); }
   // zinnen zonder naam alvast laten inspreken (op de achtergrond, één voor één; de server bewaart ze)
   setTimeout(async () => {
-    if (STEM_ZUINIG || S.stem === false || !navigator.onLine) return;
+    if (!STEM_LOKAAL || STEM_ZUINIG || S.stem === false || !navigator.onLine) return;
     const C = S.commentaar || window.COMMENTAAR_STANDAARD || {}, hoofd = w => w.charAt(0).toUpperCase() + w.slice(1);
     const worpen = (C.worp || []).flatMap(z => GETALWOORD.slice(1).map(w => z.replace(/\{getal\}/g, w).replace(/\{Getal\}/g, hoofd(w)))).filter(z => !z.includes('{'));
     const alle = [...worpen, ...Object.values(C).flat().filter(z => z && !z.includes('{'))];

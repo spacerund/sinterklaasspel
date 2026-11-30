@@ -961,6 +961,68 @@
   // misloopt (trage verbinding, snel klikken, een uitfadende zin). Nieuwe stemgeluiden: altijd via alleen() laten lopen.
   // namen krijgen hun klankspelling vlak voordat de zin naar de stem gaat (spel.js, __uitspraak); op het scherm verandert niets
   const gezegd = t => window.__uitspraak ? window.__uitspraak(t) : t;
+
+  // ---------- vooraf ingesproken zinnen (1 dec, Daniel koos 'geplakt') ----------
+  // stem/<thema>/index.json: { 'zin met invulwoorden': ['x-0.mp3', {naam: 'iemand', komma: true}, 'x-1.mp3'] }. De vaste stukken
+  // zijn één keer ingesproken met invulnamen en daar uitgeknipt; de echte namen komen los (lokaal van tools/server.py, online van
+  // de worker: /naam/<naam>) en de browser plakt ze ertussen. Een zin die er niet in staat, leest de Sint niet zelf voor.
+  const VOORAF = 'stem/' + (window.__thema === 'kerst' ? 'kerst' : 'sint') + '/';
+  const LUIK = 'https://cadeauspel-luik.cadeauspel-luik.workers.dev';
+  const OP_LAPTOP = /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  let voorafIndex = {}, voorafRegels = [];
+  const voorafKlaar = fetch(VOORAF + 'index.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(ix => {
+    voorafIndex = ix || {};
+    voorafRegels = Object.keys(voorafIndex).filter(z => z.includes('{')).map(z => {
+      const namen = [], re = new RegExp('^' + z.split(/(\{\w+\})/).map(d => { const m = d.match(/^\{(\w+)\}$/); if (m) { namen.push(m[1]); return '(.+?)'; }
+        return d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('') + '$');
+      return { z, re, namen };
+    });
+  });
+  const stemZin = (tekst, vraag) => (tekst.trim() + (vraag?.opties ? ' ' + vraag.opties.map((o, i) => o?.trim() ? `${'ABCD'[i]}: ${o.trim()}.` : '').filter(Boolean).join(' ') : '')).replace(/\s+/g, ' ').trim();
+  function voorafZoek(zin) {
+    if (voorafIndex[zin]) return { delen: voorafIndex[zin], namen: {} };
+    for (const r of voorafRegels) { const m = zin.match(r.re); if (m) { const namen = {}; r.namen.forEach((n, i) => { namen[n] = m[i + 1]; }); return { delen: voorafIndex[r.z], namen }; } }
+    return null;
+  }
+  let klankCtx = null; const klanken = new Map();
+  const klank = url => {
+    if (!klanken.has(url)) klanken.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => (klankCtx ||= new (window.AudioContext || window.webkitAudioContext)()).decodeAudioData(b)).catch(e => { klanken.delete(url); throw e; }));
+    return klanken.get(url);
+  };
+  const naamUrl = n => LUIK + '/naam/' + encodeURIComponent(gezegd(n));   // ook op de laptop de worker: zelfde namen en kosten als online (de worker kent localhost)
+  function wavVan(stukken, hz) {   // Float32-stukken achter elkaar -> WAV (16 bits, mono)
+    const n = stukken.reduce((s, x) => s + x.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, hz, true); v.setUint32(28, hz * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+    let o = 44; for (const x of stukken) for (let i = 0; i < x.length; i++, o += 2) v.setInt16(o, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+    return new Blob([b], { type: 'audio/wav' });
+  }
+  async function vooraf(zin) {
+    await voorafKlaar;
+    const g = voorafZoek(zin.replace(/\s+/g, ' ').trim()); if (!g) return null;
+    const { delen, namen } = g;
+    try {
+      if (delen.length === 1 && typeof delen[0] === 'string') { const r = await fetch(VOORAF + delen[0]); return r.ok ? r.blob() : null; }
+      const bufs = await Promise.all(delen.map(d => typeof d === 'string' ? klank(VOORAF + d) : klank(naamUrl(namen[d.naam])).catch(() => null)));
+      // een naam die niet te krijgen is (worker uit, naam geweigerd): vooraan ('Anna, ...') laat de Sint hem weg; midden in de zin kan dat niet
+      if (bufs.some((b, i) => !b && !(i === 0 && delen[0].komma))) return null;
+      const hz = bufs.find(Boolean).sampleRate, stukken = [];
+      delen.forEach((d, i) => {
+        if (!bufs[i]) return;
+        let x = bufs[i].getChannelData(0), a = 0, e = x.length;
+        if (typeof d === 'string') { const max = Math.round(0.08 * hz); while (a < max && Math.abs(x[a]) < 0.003) a++; }   // aanloopje van het mp3-bestand eraf
+        else if (!d.komma) { while (e > 0 && Math.abs(x[e - 1]) < 0.01) e--; e = Math.min(x.length, e + Math.round(0.04 * hz)); }   // naam midden in de zin: zonder de stilte van de komma
+        stukken.push(x.subarray(a, e));
+        if (typeof d !== 'string' && d.komma) stukken.push(new Float32Array(Math.round(0.22 * hz)));   // 'Anna,' en dan een korte pauze
+      });
+      return wavVan(stukken, hz);
+    } catch { return null; }   // een naam die (nog) niet te krijgen is: dan zegt de Sint deze zin niet
+  }
+  window.__vooraf = { heeft: async (tekst, vraag) => { await voorafKlaar; return !!voorafZoek(stemZin(tekst, vraag)); }, warmNaam: n => klank(naamUrl(n)).catch(() => {}) };
+  // eerst vooraf ingesproken; alleen met ?stem=1 op de laptop mag de Sint een zin live laten maken (dat kost geld)
+  const stemBlob = zin => vooraf(zin).then(b => b || (window.__stemLokaal ? fetch('/spreek?t=' + encodeURIComponent(gezegd(zin))).then(r => r.ok ? r.blob() : null) : null)).catch(() => null);
   const stemmen = new Set();
   function alleen(a) {
     for (const x of stemmen) if (x !== a) { try { x.pause(); x.currentTime = 0; } catch {} }
@@ -972,8 +1034,7 @@
   try { const v = localStorage.getItem('cadeauspel-sint-stemvolume'); if (v !== null) STEM_VOLUME = Math.max(0, Math.min(1, +v)); } catch {}
   function haalStem(tekst, vraag) {
     if (window.SPEL?.stem === false || !navigator.onLine || !tekst?.trim()) return null;
-    const L = 'ABCD', zin = tekst.trim() + (vraag?.opties ? ' ' + vraag.opties.map((o, i) => o?.trim() ? `${L[i]}: ${o.trim()}.` : '').filter(Boolean).join(' ') : '');
-    return fetch('/spreek?t=' + encodeURIComponent(gezegd(zin))).then(r => r.ok ? r.blob() : null)
+    return stemBlob(stemZin(tekst, vraag))
       .then(b => { if (!b) return null; const a = new Audio(URL.createObjectURL(b)); a.volume = STEM_VOLUME; return a; }).catch(() => null);
   }
   function stopStem() {
@@ -989,7 +1050,7 @@
     const mijn = ++zegVolg;
     if (window.SPEL?.stem === false || !navigator.onLine || !tekst?.trim()) return Promise.resolve();
     if (alsVrij && zegNu && !zegNu.paused && !zegNu.ended) return Promise.resolve();   // praat al: deze overslaan
-    return fetch('/spreek?t=' + encodeURIComponent(gezegd(tekst.trim()))).then(r => r.ok ? r.blob() : null).then(b => {
+    return stemBlob(tekst.trim()).then(b => {
       if (!b) return;
       if (alsVrij && zegNu && !zegNu.paused && !zegNu.ended) return;
       // de Sint kapt zichzelf niet af: leest hij nog een opdracht voor, dan wacht deze zin tot hij klaar is (max 40 s);
