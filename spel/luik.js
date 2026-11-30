@@ -15,22 +15,26 @@
   // verbind(code, rol, bij, opStatus) -> { stuur(bericht), sluit() }
   // Valt de verbinding weg (telefoon in de zak, wifi naar 4G), dan komt hij vanzelf terug.
   function verbind(code, rol, bij, opStatus = () => {}) {
-    let ws = null, dicht = false, wacht = 500, hart = null, laatst = null;
+    let ws = null, dicht = false, wacht = 500, hart = null, laatst = null, timer = null;
+    // Altijd precies één verbinding: open() doet niets zolang er een open is of opengaat, er loopt hooguit één wachttimer, en een
+    // oude verbinding die nog iets meldt telt niet meer mee. Eerder opende 'weer in beeld' er een én de wachttimer er een: na elke
+    // slaapstand van telefoon of laptop kwam er zo een verbinding bij, knoppen kwamen dubbel aan en de kamer liep vol.
     const open = () => {
-      if (dicht) return;
-      try { ws = new WebSocket(`${adres}/kamer/${code}/ws?rol=${rol}`); } catch { return straks(); }
-      ws.onopen = () => { wacht = 500; opStatus(true); if (laatst) ws.send(laatst); clearInterval(hart); hart = setInterval(() => { try { ws.send('ping'); } catch {} }, 25000); };
-      ws.onmessage = e => { if (e.data === 'pong') return; try { bij(JSON.parse(e.data)); } catch {} };
-      ws.onclose = () => { clearInterval(hart); opStatus(false); straks(); };
-      ws.onerror = () => { try { ws.close(); } catch {} };
+      clearTimeout(timer);
+      if (dicht || (ws && ws.readyState < 2)) return;
+      let s; try { s = ws = new WebSocket(`${adres}/kamer/${code}/ws?rol=${rol}`); } catch { return straks(); }
+      s.onopen = () => { wacht = 500; opStatus(true); if (laatst) s.send(laatst); clearInterval(hart); hart = setInterval(() => { try { s.send('ping'); } catch {} }, 25000); };
+      s.onmessage = e => { if (s !== ws || e.data === 'pong') return; try { bij(JSON.parse(e.data)); } catch {} };
+      s.onclose = () => { if (s !== ws) return; clearInterval(hart); opStatus(false); straks(); };
+      s.onerror = () => { try { s.close(); } catch {} };
     };
-    const straks = () => { if (dicht) return; setTimeout(open, wacht); wacht = Math.min(wacht * 2, 8000); };
+    const straks = () => { if (dicht) return; clearTimeout(timer); timer = setTimeout(open, wacht); wacht = Math.min(wacht * 2, 8000); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) { wacht = 500; open(); } });
     open();
     return {
       // onthoud = true: dit bericht opnieuw sturen na een herverbinding (de stand van het spel)
       stuur(bericht, onthoud = false) { const t = JSON.stringify(bericht); if (onthoud) laatst = t; if (ws && ws.readyState === 1) { try { ws.send(t); } catch {} } },
-      sluit() { dicht = true; clearInterval(hart); try { ws.close(); } catch {} },
+      sluit() { dicht = true; clearInterval(hart); clearTimeout(timer); try { ws.close(); } catch {} },
     };
   }
   window.__luik = { adres, proef: !!(proef && adres === proef.replace(/\/+$/, '')), verbind };

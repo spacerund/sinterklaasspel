@@ -380,13 +380,16 @@ const film = new ShaderPass({
 composer.addPass(film);
 
 // ---------- worp + camera-regie ----------
-let bezig = false, stilFrames = 0, fase = 'rust';
+let bezig = false, stilTijd = 0, fase = 'rust';
 const uitslagEl = document.getElementById('uitslag'), gooiKnop = document.getElementById('gooi');
 const arena = { hx: 4, hz: 3 };
 const camDoel = { pos: new THREE.Vector3(), kijk: new THREE.Vector3() };
 const camKijk = new THREE.Vector3();
 
 const r = (a, b) => a + Math.random() * (b - a);
+// Wat 'per beeld' gebeurde was afgesteld op 60 beelden per seconde; op een scherm van 120 Hz schudde alles twee keer zo wild.
+// kans(p, dt): p is de kans per beeld bij 60 per seconde, omgerekend naar de tijd die dit beeld duurde (bij 60 Hz precies p).
+const kans = (p, dt) => Math.random() < 1 - Math.pow(1 - p, dt * 60);
 
 // ---------- schudden: vasthouden = rammelen in een onzichtbare hand, loslaten = gooien ----------
 let schud = null; // { start, kant, hand, midden }
@@ -407,7 +410,7 @@ function maakHand(midden) {
 let opSlot = false;   // het spel zet de steen op slot na een geldige worp, tot de volgende beurt
 function startSchud() {
   if (bezig || opSlot) return;
-  bezig = true; stilFrames = 0; fase = 'schud';
+  bezig = true; stilTijd = 0; fase = 'schud';
   uitslagEl.classList.add('verborgen');
   gooiKnop.textContent = 'Laat los';
   gooiKnop.classList.add('actief');
@@ -421,7 +424,7 @@ function startSchud() {
     b.velocity.set(0, 0, 0); b.angularVelocity.set(r(-5, 5), r(-5, 5), r(-5, 5));
   });
 }
-function schudStap() {
+function schudStap(dt) {
   if (fase !== 'schud' || !schud) return;
   const t = (performance.now() - schud.start) / 1000;
   // grote zwaai over de hele tafel (lissajous) + snel gerammel erbovenop
@@ -436,8 +439,8 @@ function schudStap() {
   schud.hand.angularVelocity.set(Math.sin(t * 9) * 4, Math.cos(t * 7) * 4, Math.sin(t * 11) * 4);
   for (const s of stenen) {
     // elke steen tuimelt los: eigen stoten en draaiing, zodat ze uit elkaar springen en tegen elkaar klakken
-    if (Math.random() < 0.18) s.body.applyImpulse(new CANNON.Vec3(r(-3, 3), r(1.5, 4.5), r(-3, 3)));
-    if (Math.random() < 0.12) s.body.angularVelocity.vadd(new CANNON.Vec3(r(-14, 14), r(-14, 14), r(-14, 14)), s.body.angularVelocity);
+    if (kans(0.18, dt)) s.body.applyImpulse(new CANNON.Vec3(r(-3, 3), r(1.5, 4.5), r(-3, 3)));
+    if (kans(0.12, dt)) s.body.angularVelocity.vadd(new CANNON.Vec3(r(-14, 14), r(-14, 14), r(-14, 14)), s.body.angularVelocity);
     // vangnet: steen nooit uit de hand laten ontsnappen
     if (s.body.position.distanceTo(schud.hand.position) > 2.5) { s.body.position.copy(schud.hand.position); s.body.velocity.set(0, 0, 0); }
   }
@@ -465,7 +468,7 @@ function loslaten() {
     b.velocity.set(v.x + r(-0.8, 0.8), r(0.5, 2.5), v.z + r(-0.8, 0.8));
     b.angularVelocity.set(r(-12, 12) * (0.6 + kracht), r(-12, 12) * (0.6 + kracht), r(-12, 12) * (0.6 + kracht));
   });
-  schud = null; fase = 'rol'; stilFrames = 0; stenen.forEach(s => s.body.geland = false);
+  schud = null; fase = 'rol'; stilTijd = 0; stenen.forEach(s => s.body.geland = false);
   gooiKnop.textContent = 'Schud';
   gooiKnop.classList.remove('actief');
   gooiKnop.disabled = true;
@@ -476,14 +479,14 @@ function gooi() { startSchud(); setTimeout(loslaten, 450); } // snelle worp (spa
 // (op een ribbel, hoekpunt, tegen de rand of tegen de andere steen), dan krijgt hij EEN kantelzet.
 // in het spel kijkt de camera van voren: twee stenen achter elkaar lijken op elkaar te staan.
 // Zolang ze nog in de lucht zijn duwen we ze zijwaarts uit elkaar (op de grond niet meer: dat zag er raar uit).
-function uitElkaar() {
+function uitElkaar(dt) {
   if (!DOORZICHTIG || fase !== 'rol' || stenen.length < 2) return;
   const [a, b] = stenen.map(s => s.body);
   const inLucht = Math.min(a.position.y, b.position.y) > HALF + 0.25;
   if (!inLucht) return;
   const dx = b.position.x - a.position.x;
   if (Math.abs(dx) > 2.3) return;   // in de lucht flink uit elkaar (Daniel: juist goed)
-  const kant = dx >= 0 ? 1 : -1, duw = 0.2;   // per frame, alleen zolang ze dicht bij elkaar zijn
+  const kant = dx >= 0 ? 1 : -1, duw = 12 * dt;   // 0,2 per beeld bij 60 per seconde, alleen zolang ze dicht bij elkaar zijn
   a.velocity.x -= kant * duw; b.velocity.x += kant * duw;
 }
 function omvalHulp() {
@@ -516,11 +519,11 @@ function omvalHulp() {
   }
 }
 
-function controleerStil() {
+function controleerStil(dt) {
   if (!bezig || fase !== 'rol') return;
   const stil = stenen.every(s => s.body.velocity.length() < 0.08 && s.body.angularVelocity.length() < 0.1);
-  stilFrames = stil ? stilFrames + 1 : 0;
-  if (stilFrames < 10) return;
+  stilTijd = stil ? stilTijd + dt : 0;
+  if (stilTijd < 9.5 / 60) return;   // tien beelden lang stil bij 60 per seconde (9,5: afronding mag er geen elf van maken)
   // steen blijft op (of tegen) de andere liggen: de worp telt niet, dezelfde speler gooit opnieuw (afspraak met Daniel)
   const opElkaar = stenen.findIndex(s => s.body.position.y > HALF + 0.12);
   // alleen 'op elkaar' als ze ook echt bij elkaar liggen; een steen die scheef tegen de rand hangt valt hieronder gewoon om
@@ -541,7 +544,7 @@ function controleerStil() {
     const naarX = -Math.sign(b.position.x || 1), naarZ = -Math.sign(b.position.z - 0.3 || 1);
     b.velocity.set(naarX * 1.6, 0.9, naarZ * 0.5);
     b.angularVelocity.set(naarZ * 2.5, 0, -naarX * 5);
-    stilFrames = 0; return;
+    stilTijd = 0; return;
   }
   bezig = false; fase = 'uitslag';
   gooiKnop.disabled = false;
@@ -652,9 +655,9 @@ function leesGeluid() {
 addEventListener('storage', e => { if (e.key === 'cadeauspel-sint-geluid') leesGeluid(); });
 async function laadTikken(ctx) {
   try {
-    const info = await (await fetch('geluid/tikken.json', { cache: 'no-store' })).json();
+    const info = await (await fetch('geluid/tikken.json')).json();
     TIKKEN.aantallen = info.aantallen; TIKKEN.versie = info.versie;
-    const buf = await ctx.decodeAudioData(await (await fetch('geluid/tikken.wav', { cache: 'no-store' })).arrayBuffer());
+    const buf = await ctx.decodeAudioData(await (await fetch('geluid/tikken.wav')).arrayBuffer());
     const sr = buf.sampleRate, n = Math.floor(TIKKEN.lengte * sr), d = buf.getChannelData(0);
     let vak = 0;
     for (const [soort, aantal] of Object.entries(TIKKEN.aantallen)) {
@@ -762,12 +765,12 @@ camera.position.set(0, 9, 8); camKijk.set(0, 0, 0);
 const klok = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(klok.getDelta(), 1 / 30);
-  schudStap();
+  schudStap(dt);
   omvalHulp();
-  uitElkaar();
+  uitElkaar(dt);
   world.step(1 / 120, dt, 8);
   sync();
-  controleerStil();
+  controleerStil(dt);
   regie(dt);
   film.uniforms.tijd.value = performance.now() / 1000;
   if (DOORZICHTIG) renderer.render(scene, camera); else composer.render();

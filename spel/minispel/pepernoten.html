@@ -120,7 +120,7 @@ function sintTegel() {
     noten.delete(k); gegeten++; sint.hap = 1; teller();
     n === 'o' ? GELUID.letter() : GELUID.hap();
     if (gegeten === doel) GELUID.genoeg();
-    if (n === 'o') { bangTot = tijd + BANG_DUUR; spoken.forEach(s => { if (!s.terug && s.vrij <= tijd) { s.dir = TEGEN[s.dir] || s.dir; s.t = s.dir ? 1 - s.t : 0; } }); }
+    if (n === 'o') { bangTot = tijd + BANG_DUUR; spoken.forEach(s => { if (!s.terug && s.vrij <= tijd && s.dir) keerOm(s); }); }
     if (!noten.size) return einde(true);
   }
   if (sint.wens && kan(sint, sint.wens)) sint.dir = sint.wens;
@@ -252,9 +252,12 @@ function tekenSpook(sp, s) {
 }
 
 // ---------- besturing ----------
+// omkeren halverwege een tegel: de tegel waar hij naartoe ging wordt de tegel waar hij vandaan komt, anders springt hij een tegel
+// terug (een spookje schoot zo bij een omkeer door een muur)
+function keerOm(e) { const [dx, dy] = RICHT[e.dir]; if (e.t > 0) { e.x += dx; e.y += dy; e.t = 1 - e.t; } e.dir = TEGEN[e.dir]; }
 function richting(d) { if (!RICHT[d]) return; sint.wens = d;
   const p = document.querySelector(`.pad[data-dir="${d}"]`); if (p) { p.classList.add('druk'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('druk'), 180); }
-  if (sint.dir && d === TEGEN[sint.dir]) { const [dx, dy] = RICHT[sint.dir]; if (sint.t > 0) { sint.x += dx; sint.y += dy; sint.t = 1 - sint.t; } sint.dir = d; } }
+  if (sint.dir && d === TEGEN[sint.dir]) keerOm(sint); }
 const TOETS = { ArrowUp: 'op', ArrowDown: 'neer', ArrowLeft: 'links', ArrowRight: 'rechts', KeyW: 'op', KeyS: 'neer', KeyA: 'links', KeyD: 'rechts' };
 addEventListener('keydown', e => { if (TOETS[e.code]) { e.preventDefault(); richting(TOETS[e.code]); } });
 let veeg = null;
@@ -308,9 +311,12 @@ function lied() {
   const achtste = .15;   // opgewekt
   const speel = () => {
     if (!liedAan) return;
+    // het liedje volgt 'Muziek uit' en de volumeschuif van het spel eromheen (zelfde site, dus hier af te lezen: parent.__muziek,
+    // 50 = gewoon); de spelgeluidjes blijven altijd. Los geopend is er geen spel eromheen: dan gewoon.
+    const m = parent.__muziek, luid = !m ? 1 : m.aan === false ? 0 : m.niveau / 50;
     let t = 0;
-    for (const [n, d] of LIED) { if (n) toon(hz(n + 12), d * achtste * .85, { vol: .16, start: t }); t += d * achtste; }
-    let tb = 0; for (const [n, d] of BAS) { toon(hz(n), d * achtste * .8, { golf: 'triangle', vol: .3, start: tb }); tb += d * achtste; }
+    for (const [n, d] of LIED) { if (n && luid) toon(hz(n + 12), d * achtste * .85, { vol: .16 * luid, start: t }); t += d * achtste; }
+    let tb = 0; for (const [n, d] of BAS) { if (luid) toon(hz(n), d * achtste * .8, { golf: 'triangle', vol: .3 * luid, start: tb }); tb += d * achtste; }
     liedTimer = setTimeout(speel, (t + achtste * 4) * 1000);   // kleine adempauze, dan opnieuw
   };
   speel();

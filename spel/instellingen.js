@@ -27,9 +27,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 (() => {
   const SLEUTEL = 'cadeauspel-sint-inhoud';
   const STANDAARD = JSON.parse(JSON.stringify(window.SPEL));
-  window.COMMENTAAR_STANDAARD = {"karaoke": ["Microfoon erbij, {naam}. De Sint luistert mee.", "Daar gaan we. Zing maar, {naam}, en niet te zacht!", "Muziek! De Sint houdt van een goed liedje.", "Op het podium, {naam}. Het publiek wacht.", "Zingen maar. Vals mag.", "De Sint heeft zijn oordopjes klaar. Ga je gang.", "Laat maar horen wat je kan, {naam}.", "Karaoke! De Pieten dansen al."], "quizGoed": ["Goed zo, {naam}! Dat had de Sint niet verwacht.", "Helemaal goed. Je hebt opgelet in de klas.", "Juist! De Piet die dit verzon, is trots op je.", "Goed! Zie je wel dat je slimmer bent dan je eruitziet.", "Correct. De Sint schrijft het op in het Grote Boek.", "Ja! Wie heeft jou dat verteld?", "Goed geantwoord, {naam}. Een pepernoot voor jou. In gedachten dan.", "Precies. Je verdient een plekje op de stoomboot.", "Bravo! Dit ga ik aan de Pieten vertellen.", "Goed! En dat zonder te spieken. Toch, {naam}?"], "quizFout": ["Helaas, {naam}. Het staat toch echt in het Grote Boek.", "Nee hoor. Maar het was een mooie gok.", "Fout. De Sint zal het niet verder vertellen. Nou ja, misschien een beetje.", "Mis! Volgend jaar beter.", "Ach, {naam}. Dat was het net niet.", "Nee. Maar de Sint waardeert je zelfvertrouwen.", "Helaas. Zelfs de paarden wisten dit.", "Fout! De Pieten liggen dubbel.", "Oei. Daar moet je nog even over nadenken.", "Nee, nee, nee. Maar je zat er niet heel ver naast. Toch wel."], "timerStart": ["De tijd loopt. Vanaf nu!", "Daar gaat ie. Laat maar zien, {naam}.", "Klaar? Start!", "De klok tikt, {naam}.", "Begin maar. De Sint kijkt mee.", "Go! Zoals de Pieten zeggen.", "Tijd gaat in. Geen paniek.", "En… nu!"], "timerTien": ["Nog tien seconden!", "Opschieten, nog tien tellen!", "Bijna voorbij, {naam}!", "Laatste tien seconden!", "Tempo, tempo!", "Het zand loopt bijna door de zandloper.", "Nog even volhouden!", "Tien… de Sint telt mee."], "timerOm": ["Tijd! Pennen neer.", "Stop! De tijd is om.", "En… tijd!", "Klaar! Of je wilt of niet.", "Afgelopen. Applaus voor {naam}!", "Stop maar. Dat was het.", "De tijd is op. Wat vond de tafel ervan?", "Tijd! De Sint heeft genoeg gezien."], "jachtStart": ["Help de Sint, {naam}. En pas op voor de spookjes!", "Eet ze allemaal op. De Sint heeft honger.", "Pepernoten! Spookjes! Rennen, {naam}!", "De Sint rekent op je. Niet laten pakken.", "Ga maar. En kijk achter je.", "Jacht geopend. Smakelijk!"], "jachtWin": ["Heerlijk! De Sint zit vol. Dank je wel, {naam}.", "Gewonnen! Dat was een smakelijk potje.", "Wat een jacht! De spookjes zijn diep teleurgesteld.", "Burp. Pardon. Goed gedaan, {naam}.", "Knap gespeeld! De Sint heeft voorlopig genoeg.", "Allemaal op! Jij bent een held."], "jachtVerlies": ["Oei. De spookjes waren sneller.", "Gepakt! Arme Sint.", "Ach, {naam}. De spookjes lachen je uit.", "Daar ging de Sint. Met lege maag.", "Helaas. Die spookjes zijn ook wel heel snel.", "Gevangen. De Sint gaat met honger naar bed."], "pongStart": ["{naam} tegen {iemand}. Moge de beste staf winnen.", "Pepernotenpong! Spelen maar.", "Staven omhoog. Het gaat beginnen!", "Twee spelers, één pepernoot. Wie wint?", "{naam} en {iemand}. De Sint kijkt toe.", "Pong! Laat de pepernoot vliegen."], "pongPunt": ["Au. Die zag je niet aankomen.", "Punt!", "Mooi geslagen.", "Die pepernoot is weg.", "Raak!", "Hop, daar gaat ie.", "Oei. Te laat.", "Wat een klap!", "Netjes!", "De Sint telt mee."], "pongEinde": ["En de winnaar is… {winnaar}!", "Wat een partij. {winnaar} wint!", "{winnaar} is de koning van de pepernotenpong!", "Gelijkspel? Nee hoor. {winnaar} wint.", "Applaus voor {winnaar}!", "Spannend tot het eind. {winnaar} wint!"], "beurt": ["{naam} is aan de beurt."], "worp": ["Het is {getal}.", "Je gooit {getal}.", "{Getal} ogen.", "Dat is {getal}."],};   // wat de Sint zegt als je zijn mond niet ziet (26 nov)
-  const COMMENTAAR_NAMEN = { quizGoed: 'Quizvraag goed', quizFout: 'Quizvraag fout', timerStart: 'Timer start', timerTien: 'Timer: nog tien seconden', timerOm: 'Timer: tijd om',
-    karaoke: 'Karaoke', jachtStart: 'Pepernotenjacht start', jachtWin: 'Pepernotenjacht gewonnen', jachtVerlies: 'Pepernotenjacht verloren', pongStart: 'Pong start', pongPunt: 'Pong: een punt', pongEinde: 'Pong einde', beurt: 'Wie aan de beurt is', worp: 'Na de worp (gebruik {Getal} of {getal})' };
+  window.COMMENTAAR_STANDAARD = {"karaoke": ["Microfoon erbij, {naam}. De Sint luistert mee.", "Daar gaan we. Zing maar, {naam}, en niet te zacht!", "Muziek! De Sint houdt van een goed liedje.", "Op het podium, {naam}. Het publiek wacht.", "Zingen maar. Vals mag.", "De Sint heeft zijn oordopjes klaar. Ga je gang.", "Laat maar horen wat je kan, {naam}.", "Karaoke! De Pieten dansen al."], "quizGoed": ["Goed zo, {naam}! Dat had de Sint niet verwacht.", "Helemaal goed. Je hebt opgelet in de klas.", "Juist! De Piet die dit verzon, is trots op je.", "Goed! Zie je wel dat je slimmer bent dan je eruitziet.", "Correct. De Sint schrijft het op in het Grote Boek.", "Ja! Wie heeft jou dat verteld?", "Goed geantwoord, {naam}. Een pepernoot voor jou. In gedachten dan.", "Precies. Je verdient een plekje op de stoomboot.", "Bravo! Dit ga ik aan de Pieten vertellen.", "Goed! En dat zonder te spieken. Toch, {naam}?"], "quizFout": ["Helaas, {naam}. Het staat toch echt in het Grote Boek.", "Nee hoor. Maar het was een mooie gok.", "Fout. De Sint zal het niet verder vertellen. Nou ja, misschien een beetje.", "Mis! Volgend jaar beter.", "Ach, {naam}. Dat was het net niet.", "Nee. Maar de Sint waardeert je zelfvertrouwen.", "Helaas. Zelfs de paarden wisten dit.", "Fout! De Pieten liggen dubbel.", "Oei. Daar moet je nog even over nadenken.", "Nee, nee, nee. Maar je zat er niet heel ver naast. Toch wel."], "timerStart": ["De tijd loopt. Vanaf nu!", "Daar gaat ie. Laat maar zien, {naam}.", "Klaar? Start!", "De klok tikt, {naam}.", "Begin maar. De Sint kijkt mee.", "Go! Zoals de Pieten zeggen.", "Tijd gaat in. Geen paniek.", "En… nu!"], "timerTien": ["Nog tien seconden!", "Opschieten, nog tien tellen!", "Bijna voorbij, {naam}!", "Laatste tien seconden!", "Tempo, tempo!", "Het zand loopt bijna door de zandloper.", "Nog even volhouden!", "Tien… de Sint telt mee."], "timerOm": ["Tijd! Pennen neer.", "Stop! De tijd is om.", "En… tijd!", "Klaar! Of je wilt of niet.", "Afgelopen. Applaus voor {naam}!", "Stop maar. Dat was het.", "De tijd is op. Wat vond de tafel ervan?", "Tijd! De Sint heeft genoeg gezien."], "jachtStart": ["Help de Sint, {naam}. En pas op voor de spookjes!", "Eet ze allemaal op. De Sint heeft honger.", "Pepernoten! Spookjes! Rennen, {naam}!", "De Sint rekent op je. Niet laten pakken.", "Ga maar. En kijk achter je.", "Jacht geopend. Smakelijk!"], "jachtWin": ["Heerlijk! De Sint zit vol. Dank je wel, {naam}.", "Gewonnen! Dat was een smakelijk potje.", "Wat een jacht! De spookjes zijn diep teleurgesteld.", "Burp. Pardon. Goed gedaan, {naam}.", "Knap gespeeld! De Sint heeft voorlopig genoeg.", "Allemaal op! Jij bent een held."], "jachtVerlies": ["Oei. De spookjes waren sneller.", "Gepakt! Arme Sint.", "Ach, {naam}. De spookjes lachen je uit.", "Daar ging de Sint. Met lege maag.", "Helaas. Die spookjes zijn ook wel heel snel.", "Gevangen. De Sint gaat met honger naar bed."], "pongStart": ["{naam} tegen {iemand}. Moge de beste staf winnen.", "Pepernotenpong! Spelen maar.", "Staven omhoog. Het gaat beginnen!", "Twee spelers, één pepernoot. Wie wint?", "{naam} en {iemand}. De Sint kijkt toe.", "Pong! Laat de pepernoot vliegen."], "pongPunt": ["Au. Die zag je niet aankomen.", "Punt!", "Mooi geslagen.", "Die pepernoot is weg.", "Raak!", "Hop, daar gaat ie.", "Oei. Te laat.", "Wat een klap!", "Netjes!", "De Sint telt mee."], "pongEinde": ["En de winnaar is… {winnaar}!", "Wat een partij. {winnaar} wint!", "{winnaar} is de koning van de pepernotenpong!", "Gelijkspel? Nee hoor. {winnaar} wint.", "Applaus voor {winnaar}!", "Spannend tot het eind. {winnaar} wint!"], "beurt": ["{naam} is aan de beurt."], "worp": ["Het is {getal}.", "Je gooit {getal}.", "{Getal} ogen.", "Dat is {getal}.", "{Getal}."],};   // wat de Sint zegt als je zijn mond niet ziet (26 nov)
   // ---------- eigenschapscodes per opdracht (26 nov): sturen de volgorde in spel.js (trekLootje) ----------
   // energie rustig|middel|wild, wie solo|duo|groep, vanaf ronde 1|2, loopt ''|beurt (tot je volgende beurt)|lang, groot = groot nummer
   window.lootjeCodes = l => {   // wat er is ingesteld, anders een schatting uit de tekst (voor nieuwe opdrachten)
@@ -56,7 +54,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   };
   window.youtubeEmbed = (y, api) => `https://www.youtube-nocookie.com/embed/${y.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1${y.start ? '&start=' + y.start : ''}${api ? '&enablejsapi=1&mute=1&origin=' + encodeURIComponent(location.origin) : ''}`;   // api: gedempt starten, het spel fadet zelf in
   // lootjes zijn { tekst, aan } in de instellingen; inhoud.js mag ook kale tekst gebruiken
-  const normaal = d => { d.lootjes = d.lootjes.map(l => typeof l === 'string' ? { tekst: l, aan: true } : l); return d; };
+  const normaal = d => { d.lootjes = d.lootjes.filter(l => l && /object|string/.test(typeof l)).map(l => typeof l === 'string' ? { tekst: l, aan: true } : l);
+    d.lootjes.forEach(l => { if (typeof l.tekst !== 'string') l.tekst = ''; }); return d; };   // een kaart zonder tekst (vreemd importbestand) mag het menu niet laten vastlopen
+  // lege regel: mag weg bij het opruimen. Een quizvraag, spelletje of karaoke zonder tekst blijft staan, anders verdwijnen de antwoorden ongemerkt
+  const leeg = l => !l.tekst.trim() && !l.vraag && !l.minispel && !l.video;
   function vervang(nieuw) { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, normaal(nieuw)); }
   normaal(S); normaal(STANDAARD);
   // Bewaarde instellingen bijwerken als de standaard nieuwer is. Deze publieke versie begint schoon (versie 1):
@@ -89,8 +90,13 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       delete o.scriptElke; o.versie = 6; o.bijgewerkt = true;
     }
     if ((o.versie || 1) < 7) {   // versie 7: 'Gedaan? Pak ...' wordt 'Heb je de opdracht gedaan? Pak dan ...' (Daniel, 29 nov: klonk schreeuwerig)
-      (o.rondes || []).forEach(r => { if (/^Gedaan\? /.test(r.beloning || '')) r.beloning = r.beloning.replace(/^Gedaan\? (\S+) /, 'Heb je de opdracht gedaan? $1 dan '); });
+      (o.rondes || []).forEach(r => { if (/^Gedaan\? Pak een cadeau /.test(r.beloning || '')) r.beloning = r.beloning.replace(/^Gedaan\? Pak /, 'Heb je de opdracht gedaan? Pak dan '); });   // alleen de oude standaardzinnen: een eigen tekst blijft zoals hij was
       o.versie = 7; o.bijgewerkt = true;
+    }
+    if ((o.versie || 1) < 8) {   // versie 8: de standaardset opdrachten voor volwassenen (Daniel, 29 nov). Eigen kaarten blijven staan;
+      const al = new Set((o.lootjes || []).map(l => (typeof l === 'string' ? l : l.tekst)));   // standaardkaarten die er nog niet in staan, komen erbij
+      o.lootjes = [...(o.lootjes || []), ...JSON.parse(JSON.stringify(STANDAARD.lootjes || [])).filter(l => !al.has(typeof l === 'string' ? l : l.tekst))];
+      o.versie = 8; o.bijgewerkt = true;
     }
     return o;
   }
@@ -106,7 +112,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   let bewaarTimer;
   function bewaar() {
     clearTimeout(bewaarTimer);
-    bewaarTimer = setTimeout(() => { try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch {} melding('Bewaard'); }, 300);
+    bewaarTimer = setTimeout(() => { try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); melding('Bewaard'); } catch { melding('Bewaren lukt niet in deze browser', 4000); } }, 300);   // opslag vol of geblokkeerd: dat moet de spelleider weten
   }
 
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -187,36 +193,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst .lootje textarea:hover { border-color: rgba(226,191,98,.2); }
   .inst .lootje textarea:focus { border-color: #e2bf62; background: rgba(0,0,0,.35); }
   .inst .lootje.uit textarea { color: rgba(243,230,200,.35); text-decoration: line-through; }
-  .inst .wis { background: none; border: 0; color: rgba(243,230,200,.3); font-size: 1.2rem; cursor: pointer; padding-top: .35rem; }
-  .inst .wis:hover { color: #e8a090; }
-  .inst .wis.zeker { color: #fff; background: #a3161b; font: 600 .8rem -apple-system, sans-serif; padding: .35rem .5rem; margin-top: .25rem; white-space: nowrap; justify-self: end; }
   .inst .inst-knop.zeker { background: #a3161b; color: #fff; border-color: #a3161b; }
-  .inst .nieuw-rij { display: flex; gap: .8rem; align-items: flex-start; }
-  .inst .nieuw-rij textarea { flex: 1; min-height: 0; font-size: 1.1rem; padding: .65rem .8rem; border-color: rgba(226,191,98,.6); }
-  .inst .nieuw-rij .inst-knop { padding: .75rem 1.4rem; }
-  .inst .lootje.nieuw { animation: nieuwlootje 1.6s ease; }
-  @keyframes nieuwlootje { from { background: rgba(226,191,98,.28); } to { background: transparent; } }
-  .inst .inst-knop.plus { display: block; width: 100%; margin-top: .8rem; padding: .8rem; font-size: 1rem; border-style: dashed; }
-  .inst .lootje-knoppen { display: flex; gap: .2rem; align-items: flex-start; justify-content: flex-end; }
-  .inst .lootje .script-nr { width: 4.6rem; cursor: pointer; -webkit-appearance: none; appearance: none; font: inherit; font-size: .85rem; padding: .3rem .4rem; background: transparent; color: #e2bf62;
-    border: 0; border-bottom: 1px solid rgba(226,191,98,.25); text-align: center; }
-  .inst details.commentaar { margin: .6rem 0 1rem; }
-  .inst details.commentaar summary { cursor: pointer; color: #e2bf62; }
-  .inst details.commentaar textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .85rem; background: rgba(0,0,0,.25); color: #f3e6c8; border: 1px solid rgba(226,191,98,.25); padding: .4rem; margin-bottom: .5rem; }
-  .inst .lootje .codes-knop { font: inherit; font-size: .72rem; color: rgba(226,191,98,.6); background: transparent; border: 0; border-bottom: 1px solid rgba(226,191,98,.2); cursor: pointer; white-space: nowrap; padding: .3rem .2rem; }
-  .inst .lootje .codes-knop:hover { color: #e2bf62; }
-  .inst .lootje .codes-rij { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: .35rem 0 .5rem 3.6rem; font-size: .82rem; color: rgba(243,230,200,.7); }
-  .inst .lootje .codes-rij select { font: inherit; background: #1c0b06; color: #f3e6c8; border: 1px solid rgba(226,191,98,.25); margin-left: .3rem; }
-  .inst .lootje .spel-keuze { width: 8.6rem; cursor: pointer; -webkit-appearance: none; appearance: none; font: inherit; font-size: .85rem; padding: .3rem .4rem; background: transparent;
-    color: rgba(226,191,98,.45); border: 0; border-bottom: 1px solid rgba(226,191,98,.25); }
-  .inst .lootje .spel-keuze.heeft { color: #e2bf62; border-bottom-color: #e2bf62; }
-  .inst .lootje .spel-keuze option { background: #1c0b06; color: #f3e6c8; }
-  .inst .lootje .script-nr.tijd { width: 3.6rem; -moz-appearance: textfield; }
-  .inst .lootje .script-nr.tijd::placeholder { color: rgba(226,191,98,.35); }
-  .inst .toon-knop { background: none; border: 1px solid rgba(226,191,98,.3); color: rgba(243,230,200,.6); font: 600 .72rem -apple-system, sans-serif; letter-spacing: .04em; cursor: pointer; padding: .25rem .5rem; margin-top: .4rem; }
-  .inst .toon-knop:hover { color: #2a0808; background: #e2bf62; }
-  .inst .video-knop { background: none; border: 0; color: rgba(243,230,200,.3); font-size: .95rem; cursor: pointer; padding: .5rem .35rem 0; }
-  .inst .video-knop:hover { color: #e2bf62; } .inst .video-knop.heeft { color: #e2bf62; }
   /* ---------- wizard voor een nieuwe kaart ---------- */
   .inst .wiz { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(8,2,2,.86); padding: 1.5rem; }
   .inst .wiz-vak { width: min(38rem, 100%); max-height: 100%; overflow-y: auto; padding: 1.5rem 1.8rem 1.4rem; background: #1a0605; border: 1px solid #c9a24a;
@@ -268,10 +245,12 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst #lijst .lootje .gevolg-rij.samenvatting { display: grid; font-size: .85rem; color: rgba(243,230,200,.7); }
   .inst #lijst .lootje .gevolg-rij.samenvatting span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .inst #lijst .lootje .gevolg-rij.samenvatting b { font-weight: 600; color: rgba(226,191,98,.85); margin-right: .25rem; }
-  .inst #lijst .lootje .gevolg-rij.samenvatting .leeg { font-style: italic; color: rgba(243,230,200,.45); }
   .inst .wiz-aan { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .5rem; }
   .inst .wiz-aan button { font: inherit; color: #f3e6c8; background: rgba(0,0,0,.35); border: 1px solid rgba(226,191,98,.4); padding: .3rem .7rem; cursor: pointer; }
   .inst .wiz-aan button.aan { background: #e2bf62; color: #2a1408; border-color: #e2bf62; }
+  .inst .wiz-sec { display: inline-flex; align-items: center; gap: .4rem; opacity: .85; }
+  .inst .wiz-sec input { width: 5.5rem; padding: .3rem .5rem; font: inherit; color: #f3e6c8; background: rgba(0,0,0,.35); border: 1px solid rgba(226,191,98,.4); }
+  .inst .wiz-sec.aan { opacity: 1; } .inst .wiz-sec.aan input { border-color: #e2bf62; box-shadow: 0 0 0 1px #e2bf62; }
   .inst .wiz .wiz-keuzes + .naamvak { margin-top: .7rem; }
   .inst .wiz-keuze b { font-weight: 600; font-size: 1.05rem; } .inst .wiz-keuze span { font-size: .9rem; color: rgba(243,230,200,.65); }
   .inst .wiz .naamvak { background: rgba(0,0,0,.45); } .inst .wiz .naamvak textarea { background: transparent; min-height: 0; }
@@ -286,8 +265,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst .wiz-melding { min-height: 1.3rem; margin-top: .8rem; color: #e8a090; font-size: .9rem; }
   .inst .wiz-voet { display: flex; gap: .6rem; align-items: center; margin-top: .4rem; } .inst .wiz-voet span { flex: 1; }
   /* ---------- opdrachten als kaartjes (Daniel, 28 nov: geen lijst, strakke kaartjes die allemaal even groot zijn) ----------
-     Dicht: nummer, vinkje, soort en 'Meer' bovenin; de tekst in een vak van vaste hoogte; onderin Gedaan? en Niet gedaan?.
-     Open ('Meer'): de kaart wordt paginabreed en toont ook tijd, volgorde, eigenschappen, quizvraag, spelletje, video, verwijderen. */
+     Nummer, vinkje, soort en de knoppen bovenin; de tekst in een vak van vaste hoogte; onderin wat afwijkt bij winst en verlies. Aanpassen gaat via Bewerken (de wizard). */
   .inst #lijst { display: grid; grid-template-columns: minmax(0, 46rem); gap: 1rem; align-items: start; }   /* onder elkaar (Daniel: naast elkaar is niet overzichtelijk) */
   .inst #lijst .lootje { display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "nr aan kop" "tekst tekst tekst" "namen namen namen" "gevolg gevolg gevolg";
     grid-template-rows: auto 1fr auto auto; gap: .5rem .6rem; height: 11.5rem; padding: .7rem .85rem .8rem; border: 1px solid rgba(226,191,98,.32); border-bottom: 1px solid rgba(226,191,98,.32);
@@ -305,16 +283,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst #lijst .lootje > .naamknoppen { grid-area: namen; }
   .inst #lijst .lootje .gevolg-rij { grid-column: 1 / -1; grid-row: 4; grid-template-columns: 1fr 1fr; gap: .3rem 1rem; margin: 0; align-self: end; }
   .inst #lijst .lootje .gevolg-rij span { white-space: nowrap; }
-  .inst #lijst .lootje:not(.open) .gevolg-rij textarea { height: 2rem !important; overflow: hidden; white-space: nowrap; }
-  .inst #lijst .lootje .gevolg-rij.leeg { display: flex; align-items: center; min-height: 2rem; font-size: .85rem; font-style: italic; color: rgba(243,230,200,.45); }
   .inst #lijst .lootje:not(.open) > :not(.nr):not(input):not(.kaart-kop):not(.naamvak):not(.gevolg-rij):not(.naamknoppen) { display: none; }
-  .inst #lijst .lootje.open { grid-column: 1 / -1; height: auto; grid-template-columns: auto auto 1fr; grid-template-rows: auto;
-    grid-template-areas: "nr aan kop" "tekst tekst tekst" "namen namen namen" "knoppen knoppen knoppen" "gevolg gevolg gevolg"; border-color: #e2bf62; }
-  .inst #lijst .lootje.open > .naamvak { overflow: visible; }
-  .inst #lijst .lootje.open .lootje-knoppen { grid-area: knoppen; }
-  .inst #lijst .lootje.open .gevolg-rij { grid-row: 5; }
-  .inst #lijst .lootje.open .gevolg-rij:not(.leeg) { grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
-  .inst #lijst .lootje.open > :not(.nr):not(input):not(.kaart-kop):not(.naamvak):not(.gevolg-rij):not(.lootje-knoppen):not(.naamknoppen) { grid-column: 1 / -1; }
   /* namen in een opdracht: gouden streep onder het woord (laag achter het tekstvak, zelfde letter en marge) */
   .inst .naamvak { position: relative; flex: 1; min-width: 0; }
   .inst .naamvak .naamlaag { position: absolute; left: 0; right: 0; top: 0; padding: .4rem .55rem; border: 1px solid transparent; font: inherit; font-size: 1rem; line-height: 1.4;
@@ -324,8 +293,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst .naamvak textarea { position: relative; display: block; }
   .inst .naamvak .klinkt { font-size: .85rem; font-style: italic; color: rgba(243,230,200,.6); padding: .15rem .55rem 0; display: none; }
   .inst .naamvak:focus-within .klinkt:not(:empty) { display: block; }
-  .inst .gevolg-rij .naamvak { background: rgba(0,0,0,.45); }
-  .inst .gevolg-rij .naamvak textarea { min-height: 0; background: transparent; }
   /* uitleg bij een naamknopje: een regeltje erboven zodra je er met de muis boven hangt of er met de tab op staat */
   .inst [data-uitleg] { position: relative; }
   .inst [data-uitleg]:hover::after, .inst [data-uitleg]:focus-visible::after { content: attr(data-uitleg); position: absolute; left: 0; bottom: calc(100% + .45rem); z-index: 6;
@@ -347,32 +314,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   .inst .naamknoppen button:hover { background: rgba(226,191,98,.3); }
   /* onder elke opdracht: wat je wint en wat er gebeurt als je hem niet doet */
   .inst .gevolg-rij { grid-column: 3 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; margin: .1rem 0 .5rem; }
-  .inst .gevolg-rij label { display: flex; align-items: baseline; gap: .5rem; }
   .inst .gevolg-rij span { flex: none; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(226,191,98,.75); }
   .inst .lootje.uit .gevolg-rij { opacity: .4; }
-  .inst .video-rij { grid-column: 3 / -1; display: grid; grid-template-columns: 1fr auto; gap: .5rem .6rem; align-items: center; margin: .1rem 0 .5rem; }
-  .inst .video-rij input { font-size: .9rem; padding: .4rem .6rem; }
-  .inst .video-rij .inst-knop { padding: .4rem 1rem; }
-  .inst .video-status { grid-column: 1 / -1; color: #e8a090; font-size: .85rem; }
-  .inst .video-status:empty { display: none; }
-  .inst .video-proef { grid-column: 1 / -1; }
-  .inst .video-proef iframe { width: 100%; max-width: 34rem; aspect-ratio: 16 / 9; border: 1px solid rgba(226,191,98,.3); display: block; }
-  .inst .vraag-rij { grid-column: 3 / -1; display: grid; gap: .5rem; margin: .2rem 0 .7rem; padding: .7rem .8rem; border-left: 2px solid rgba(226,191,98,.35); background: rgba(226,191,98,.04); }
-  .inst .vraag-opties { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
-  .inst .vraag-rij .optie { display: flex; align-items: center; gap: .45rem; }
-  .inst .vraag-rij .optie b { color: #e2bf62; width: 1rem; }
-  .inst .vraag-rij input[type=text] { flex: 1; font-size: .9rem; padding: .35rem .55rem; }
-  .inst .vraag-rij input[type=radio] { accent-color: #e2bf62; }
-  .inst .vraag-rij .veld { margin: 0; }
-  .inst .plaatje-rij { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
   .inst .plaatje-mini { height: 4.2rem; width: auto; border: 1px solid rgba(226,191,98,.35); }
-  .inst .vraag-weg { display: flex; align-items: center; gap: .8rem; }
   .inst .zoek { display: flex; gap: 1rem; align-items: center; margin: 1.4rem 0 .6rem; }
-  .inst .nummer { display: flex; align-items: center; gap: .8rem; padding: .45rem 0; border-bottom: 1px solid rgba(226,191,98,.12); }
-  .inst .nummer img { width: 4.2rem; height: 3.15rem; object-fit: cover; flex: none; }
-  .inst .nummer .nr { width: 1.6rem; text-align: right; color: rgba(226,191,98,.8); font-size: .85rem; flex: none; }
-  .inst .nummer .ntitel { flex: 1; min-width: 0; font: inherit; font-size: .95rem; letter-spacing: 0; text-shadow: none; margin: 0; color: inherit; }
-  .inst .nummer .ntitel small { display: block; opacity: .55; font-size: .8rem; }
   .inst .zoek input { max-width: 22rem; }
   .inst .teller { color: rgba(243,230,200,.75); }
   `;
@@ -395,9 +340,11 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         <button class="inst-knop inst-terug" data-doe="klaar">&larr; Terug naar het spel</button>
         <h1>Instellingen</h1>
         <div class="inst-tabs" role="tablist">
+          <button data-tab="spel">Het spel</button>
+          <button data-tab="uitleg">Hoe werkt het?</button>
           <button data-tab="rondes">Rondes</button>
           <button data-tab="lootjes">Sint zegt</button>
-          <button data-tab="bediening">Bediening</button>
+          <button data-tab="bediening">Telefoon</button>
           <button data-tab="muziek">Muziek</button>
           <button data-tab="algemeen">Algemeen</button>
         </div>
@@ -425,11 +372,12 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     paneel.addEventListener('pointerdown', sleepLootje);
     paneel.addEventListener('input', invoer);
     paneel.addEventListener('change', invoer);
+    dispatchEvent(new CustomEvent('inst-open', { detail: { paneel } }));   // boekvorm (boek.js) haakt hier in
     toonTab(tab);
   }
   function sluit() {
     if (!paneel) return;
-    S.lootjes = S.lootjes.filter(l => l.tekst.trim());
+    S.lootjes = S.lootjes.filter(l => !leeg(l));
     clearTimeout(bewaarTimer); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch {}
     const p = paneel; paneel = null; p.classList.remove('open'); setTimeout(() => p.remove(), 350);
     bijSluiten?.();
@@ -440,9 +388,11 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     paneel.querySelectorAll('.inst-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     paneel.querySelector('[data-tab="lootjes"]').textContent = `Sint zegt (${S.lootjes.filter(l => l.aan).length})`;
     const body = paneel.querySelector('.smal');
-    body.innerHTML = t === 'rondes' ? htmlRondes() : t === 'lootjes' ? htmlLootjes() : t === 'bediening' ? htmlBediening() : t === 'muziek' ? htmlMuziek() : htmlAlgemeen();
+    const spTab = paneel.querySelector('[data-tab="spel"]'); if (spTab) spTab.style.display = window.__regieInfo?.() ? '' : 'none';   // alleen tijdens een spel
+    body.innerHTML = t === 'spel' ? htmlSpel() : t === 'uitleg' ? htmlUitleg() : t === 'rondes' ? htmlRondes() : t === 'lootjes' ? htmlLootjes() : t === 'bediening' ? htmlBediening() : t === 'muziek' ? htmlMuziek() : htmlAlgemeen();
+    if (t === 'bediening') window.__afstand?.vulIn(body.querySelector('.inst-afstand'));
+    dispatchEvent(new CustomEvent('inst-getekend', { detail: { paneel, tab: t } }));   // boekvorm: bladzijden opnieuw tellen
     body.querySelectorAll('textarea').forEach(groei);
-    vulPlaatjes();
     if (t === 'lootjes' && wilNieuw) { wilNieuw = false; setTimeout(nieuwLootje, 60); }
     if (t === 'lootjes' && window.__bus?.mijn()) window.__bus.linkVoorGasten(window.__bus.mijn().code).then(l => { const v = paneel?.querySelector('#bus-link'); if (v) v.value = l; });
     if (t === 'lootjes' && window.__bus?.mijn() && !busBezig) { busBezig = true; laadBus().finally(() => { busBezig = false; }); }   // elke keer opnieuw kijken
@@ -477,25 +427,25 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
   const groei = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; tekenLaag(ta); };
 
-  const HULP = `In alle teksten kun je <code>{naam}</code> gebruiken (wie aan de beurt is), <code>{links}</code> (de speler links, die hierna komt) <code>{rechts}</code> (de speler rechts) en <code>{iemand}</code> (een andere willekeurige speler die de Sint aanwijst). Alles wordt meteen bewaard.`;
+  const HULP = `Namen in de acties en de beloning: <code>{naam}</code>, <code>{links}</code>, <code>{rechts}</code> en <code>{iemand}</code>. Alles wordt meteen bewaard.`;
 
   function htmlRondes() {
     return `<p class="inst-uitleg">${HULP}</p>` + S.rondes.map((r, i) => `
       <section data-ronde="${i}">
-        <h2><span>Ronde ${i + 1}</span>${S.rondes.length > 1 ? `<button class="inst-knop gevaar" data-doe="ronde-weg">Ronde verwijderen</button>` : ''}</h2>
+        <h2><span>Ronde ${i + 1}</span>${S.rondes.length > 1 ? `<button class="meer gevaar-link" data-doe="ronde-weg">Ronde verwijderen</button>` : ''}</h2>
         <div class="rij2">
           <label class="veld"><span>Titel</span><input type="text" data-veld="titel" value="${esc(r.titel)}"></label>
           <label class="veld"><span>Naam van de ronde</span><input type="text" data-veld="naam" value="${esc(r.naam)}"></label>
         </div>
         <label class="veld"><span>Uitleg op het scherm</span><textarea data-veld="uitleg">${esc(r.uitleg)}</textarea></label>
-        ${r.dobbel ? `<label class="veld"><span>Beloning na Sint zegt (als er geen cadeau in de opdracht staat; leeg = geen beloning)</span><input type="text" data-veld="beloning" value="${esc(r.beloning || '')}" placeholder="bv. Gedaan? Pak een cadeau van de stapel."></label>` : ''}
+        ${r.dobbel ? `<label class="veld"><span>Beloning na een opdracht</span><input type="text" data-veld="beloning" value="${esc(r.beloning || '')}" placeholder="bv. Gedaan? Pak een cadeau van de stapel."></label>` : ''}
         <div class="rij3">
           <div><label class="vlag"><input type="checkbox" data-veld="dobbel" ${r.dobbel ? 'checked' : ''}> Met dobbelsteen</label>
           ${r.dobbel && r.stenen === 2 ? `<label class="vlag"><input type="checkbox" data-veld="dubbel" ${r.dubbel ? 'checked' : ''}> Dubbel gegooid: nog een keer</label>` : ''}</div>
           ${r.dobbel ? `<label class="veld"><span>Aantal dobbelstenen</span><select data-veld="stenen">
             <option value="1" ${r.stenen === 2 ? '' : 'selected'}>1 steen: 6 uitkomsten</option>
             <option value="2" ${r.stenen === 2 ? 'selected' : ''}>2 stenen: 11 uitkomsten (2 t/m 12)</option></select></label>` : '<span></span>'}
-          <div><label class="veld"><span>Klok in minuten (leeg = geen klok)</span><input type="number" min="0" max="240" data-veld="timerMinuten" value="${r.timerMinuten || ''}"></label>
+          <div><label class="veld"><span>Klok in minuten</span><input type="number" min="0" max="240" data-veld="timerMinuten" value="${r.timerMinuten || ''}"></label>
           ${r.timerMinuten ? `<label class="vlag"><input type="checkbox" data-veld="geheimeKlok" ${r.geheimeKlok ? 'checked' : ''}> Geheime klok (niet in beeld)</label>` : ''}</div>
         </div>
         ${r.dobbel ? ogenVan(r).map(o => {
@@ -516,10 +466,10 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     const aan = S.lootjes.filter(l => l.aan).length;
     // Rustig houden (Daniel, 28 nov: ingewikkeld en onoverzichtelijk): één zin uitleg; zoeken en sorteren verschijnen pas bij
     // tien of meer opdrachten; namen invoegen staat op de kaart waar je in typt; toevoegen is een kaart in het raster.
-    return `<p class="inst-uitleg">De opdrachten die de Sint voorleest. Eén kaart per opdracht.</p>${busHtml()}
+    return `<p class="inst-uitleg">Alles wat de Sint uit dit boek kan voorlezen.</p>
       <div class="zoek${S.lootjes.length < 10 ? ' weinig' : ''}"><input type="text" id="zoek" placeholder="Zoeken" value="${esc(zoekterm)}"><span class="teller">${aan} van de ${S.lootjes.length} doen mee</span>
-        <button class="inst-knop stil" data-doe="sorteer" title="Volgorde: lievelingsopdrachten, vragen, spelletjes, gewone opdrachten. Daarna kun je nog slepen.">Sorteer op soort</button></div>
-      <div id="lijst">${lijstHtml()}</div>${plankHtml()}`;
+        <button class="inst-knop stil" data-doe="sorteer" title="Volgorde in deze lijst: lievelingsopdrachten, vragen, spelletjes, gewone opdrachten. Daarna kun je nog slepen.">Sorteer op soort</button></div>
+      <div id="lijst">${lijstHtml()}</div>${plankHtml()}${busHtml()}`;   // gasten achteraan: zelden nodig (Daniel, kritische ronde 29 nov)
   }
   // ---------- brievenbus: gasten sturen vooraf opdrachten in (28 nov) ----------
   // Het spel staat alleen op deze laptop; de brievenbus staat online (doorgeefluik/src/bus.js, lokaal tools/server.py).
@@ -541,16 +491,22 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (busFout) return `<p class="inst-uitleg">${esc(busFout)}</p>`;
     if (busPost === null) return `<p class="inst-uitleg">Even in de brievenbus kijken...</p>`;
     if (!busPost.length) return `<p class="inst-uitleg">Nog niets binnen.</p>`;
-    const tekst = p => p.soort === 'vraag' ? `${p.tekst} <span style="opacity:.65">(${p.opties.map((o, j) => j === p.goed ? '<u>' + esc(o) + '</u>' : esc(o)).join(', ')})</span>` : esc(voorbeeld(briefNaarLootje(p).tekst));
+    const tekst = p => p.soort === 'vraag' ? `${esc(p.tekst)} <span style="opacity:.65">(${p.opties.map((o, j) => j === p.goed ? '<u>' + esc(o) + '</u>' : esc(o)).join(', ')})</span>` : esc(voorbeeld(briefNaarLootje(p).tekst));
     return `<p class="inst-uitleg">Nieuw in de brievenbus: ${busPost.length}. Lees ze en kies wat erbij komt.</p>` +
       busPost.map((p, i) => `<div class="bus-brief" data-brief="${i}"><span class="soort">${p.soort === 'vraag' ? 'Quizvraag' : 'Opdracht'}${p.van ? '<br>van ' + esc(p.van) : ''}</span>
-        <span class="bus-tekst">${p.soort === 'vraag' ? tekst(p).replace(/^([^<]*)/, m => esc(m)) : tekst(p)}<span class="bus-gevolg">${samenvatting(briefNaarLootje(p))}</span></span>
+        <span class="bus-tekst">${tekst(p)}<span class="bus-gevolg">${samenvatting(briefNaarLootje(p))}</span></span>
         <button type="button" class="meer" data-doe="bus-erbij">Erbij</button><button type="button" class="meer" data-doe="bus-weg" title="Weggooien">&#10005;</button></div>`).join('') +
       (busPost.length > 1 ? `<div class="knoprij"><button type="button" class="inst-knop stil" data-doe="bus-alles">Alles erbij</button></div>` : '');
   }
   async function laadBus() {
     const bus = window.__bus?.mijn(); if (!bus) return;
-    try { busPost = ((await window.__bus.lees(bus.code, bus.sleutel)).post || []).filter(p => !busKlaar.has(p.id)); busFout = ''; }
+    try {
+      const post = (await window.__bus.lees(bus.code, bus.sleutel)).post || [];
+      // Staat al als kaart in het spel (het wissen online lukte toen niet, en na herladen is busKlaar leeg): niet nog eens aanbieden, wel opnieuw wissen
+      const al = new Set([...S.lootjes, ...(S.archiefLootjes || [])].map(l => l.brief).filter(Boolean)), dubbel = post.filter(p => al.has(p.id)).map(p => p.id);
+      if (dubbel.length) window.__bus.weg(bus.code, bus.sleutel, dubbel).catch(() => {});
+      busPost = post.filter(p => !busKlaar.has(p.id) && !al.has(p.id)); busFout = '';
+    }
     catch (e) {
       if (/bestaat niet/.test(e.message)) {   // verlopen of verdwenen: meteen een nieuwe, met een nieuwe link
         window.__bus.bewaarMijn(null); busPost = []; busFout = '';
@@ -562,7 +518,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     const v = paneel?.querySelector('#bus-post'); if (v) v.innerHTML = busPostHtml();
   }
   function briefNaarLootje(p) {   // een inzending wordt een gewone kaart, met de naam van de gast erbij
-    const l = { aan: true };
+    const l = { aan: true, brief: p.id };   // brief: het nummer van de inzending, zodat hij na herladen niet nog eens binnenkomt (laadBus)
     if (p.van) l.van = p.van;
     // winst en verlies: de gast koos uit dezelfde voorbeelden als de wizard (GEVOLG); hier wordt het de zin
     const winst = ['', 'Pak een cadeau af van wie je wilt.', '-'][p.winst] ?? '';
@@ -575,7 +531,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
   function busVerwerk(welke, erbij) {
     const ids = welke.map(p => p.id);
-    if (erbij) { S.lootjes = S.lootjes.filter(x => x.tekst.trim()); welke.forEach(p => S.lootjes.push(briefNaarLootje(p))); }
+    if (erbij) { S.lootjes = S.lootjes.filter(x => !leeg(x)); welke.forEach(p => S.lootjes.push(briefNaarLootje(p))); }
     busPost = busPost.filter(p => !ids.includes(p.id));
     bewaar();
     ids.forEach(id => busKlaar.add(id));
@@ -596,12 +552,11 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         <span class="soort">${soort(l)}</span><span class="plank-tekst">${esc(voorbeeld(naarBeeld(l.tekst || '')))}</span>
         <button type="button" class="meer" data-doe="terugzetten">Terugzetten</button><button type="button" class="meer" data-doe="plank-weg" title="Voorgoed verwijderen">&#10005;</button></div>`).join('')}` : ''}</section>`;
   }
-  const kaartOpen = new Set();   // opdrachten waarvan de kaart is opengeklapt (Meer)
   function lijstHtml() {
     const z = zoekterm.toLowerCase();
     return S.lootjes.map((l, i) => (!z || l.tekst.toLowerCase().includes(z)) ? `
       <div class="lootje ${l.aan ? '' : 'uit'} ${l.lief ? 'lief' : ''}" data-lootje="${i}">
-        <div class="nr" title="${zoekterm ? 'Wis de zoekterm om te slepen' : 'Sleep om de volgorde te veranderen'}">${i + 1}</div>
+        <div class="nr" title="${zoekterm ? 'Wis de zoekterm om te slepen' : 'Sleep om de lijst te ordenen. De volgorde in het spel staat daar los van.'}">${i + 1}</div>
         <input type="checkbox" data-veld="aan" title="Doet mee" ${l.aan ? 'checked' : ''}>
         <div class="kaart-kop"><button type="button" class="ster${l.lief ? ' aan' : ''}" data-doe="lief" aria-pressed="${!!l.lief}" data-uitleg="${l.lief ? 'Lievelingsopdracht: komt vrijwel zeker langs in het spel. Klik om de ster weg te halen.' : 'Maak er een lievelingsopdracht van: die komt vrijwel zeker langs in het spel. Hooguit tien.'}">${l.lief ? '&#9733;' : '&#9734;'}</button><span class="soort">${l.vraag ? 'Quizvraag' : l.minispel === 'pong' ? 'Pepernotenpong' : l.minispel ? 'Pepernotenjacht' : l.video ? 'Karaoke' : ''}${l.pakket === 'volwassen' ? (l.vraag || l.minispel || l.video ? ' &middot; ' : '') + 'volwassen' : ''}${l.van ? (l.vraag || l.minispel || l.video ? ' &middot; ' : '') + 'van ' + esc(l.van) : ''}</span>
           <span class="kaart-acties"><button type="button" class="meer" data-doe="toon-in-spel" title="Deze kaart nu laten voorlezen in het spel">Toon</button><button type="button" class="meer" data-doe="kaart-bewerk" title="Alles van deze kaart aanpassen, stap voor stap">Bewerken</button><button type="button" class="meer" data-doe="opbergen" title="Uit het spel halen maar bewaren. Onderaan kun je hem terugzetten.">Opbergen</button><button type="button" class="meer" data-doe="lootje-weg" title="Voorgoed verwijderen">&#10005;</button></span></div>
@@ -613,28 +568,12 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 
   // wat er na afloop gebeurt, als gewone zin op de kaart (aanpassen gaat via Bewerken, de wizard)
   function samenvatting(l) {
-    if (l.minispel) return '<span class="leeg">Winst en verlies horen bij het spelletje.</span>';
+    // alleen wat afwijkt van de standaard (Daniel, kritische ronde 29 nov: 'het cadeau van de ronde / er gebeurt niets' onder elke opdracht was ruis)
+    if (l.minispel) return '';
     const v = l.vraag, b = v || l, wi = (b.winst || '').trim(), ve = (b.verlies || '').trim();
-    const wz = wi === '-' ? 'niets' : wi ? voorbeeld(naarBeeld(wi)) : 'het cadeau van de ronde';
-    const vz = ve ? voorbeeld(naarBeeld(ve)) + (b.verliesTot ? ' (alleen in ronde 1)' : '') : 'er gebeurt niets';
-    return `<span><b>${v ? 'Goed?' : 'Gedaan?'}</b> ${esc(wz)}</span><span><b>${v ? 'Fout?' : 'Niet gedaan?'}</b> ${esc(vz)}</span>`;
-  }
-  // meerkeuzevraag: 2-4 antwoorden, één goed, winst (en optioneel verlies), plaatje
-  function vraagHtml(l) {
-    const v = l.vraag, L = 'ABCD';
-    return `<div class="vraag-rij">
-      <div class="vraag-opties">${[0, 1, 2, 3].map(i => `<label class="optie"><input type="radio" name="goed-${S.lootjes.indexOf(l)}" data-veld="goed" value="${i}" ${v.goed === i ? 'checked' : ''} title="Dit is het goede antwoord"><b>${L[i]}</b><input type="text" data-veld="optie" data-i="${i}" placeholder="Antwoord ${L[i]}${i > 1 ? ' (mag leeg)' : ''}" value="${esc(v.opties[i] || '')}"></label>`).join('')}</div>
-      <label class="veld"><span>Als het goed is (de winst)</span><input type="text" data-veld="winst" placeholder="Bijvoorbeeld: pak een cadeau van de stapel" value="${esc(v.winst || '')}"></label>
-      <label class="veld"><span>Als het fout is (mag leeg)</span><input type="text" data-veld="verlies" placeholder="Bijvoorbeeld: geef een cadeau aan je linkerbuur" value="${esc(v.verlies || '')}"></label>
-      <div class="plaatje-rij">${l.plaatje ? `<img class="plaatje-mini" data-plaatje="${l.plaatje}" alt="">` : ''}
-        <button class="inst-knop stil" data-doe="plaatje-kies">${l.plaatje ? 'Ander plaatje' : 'Plaatje toevoegen'}</button>
-        ${l.plaatje ? '<button class="inst-knop stil" data-doe="plaatje-weg">Plaatje weg</button>' : ''}
-        <input type="file" accept="image/*" data-veld="plaatje" hidden></div>
-      <div class="vraag-weg"><button class="inst-knop stil" data-doe="vraag-weg">Geen vraag meer</button> <span class="inst-uitleg">Vink het goede antwoord aan. Zonder minstens twee antwoorden is het een gewone opdracht.</span></div>
-    </div>`;
-  }
-  function vulPlaatjes() {   // miniaturen in de lijst laden (ze staan in IndexedDB)
-    paneel?.querySelectorAll('img[data-plaatje]').forEach(async img => { img.src = await window.__plaatjes?.haal(img.dataset.plaatje) || ''; });
+    const wz = wi === '-' ? 'niets' : wi ? voorbeeld(naarBeeld(wi)) : '';
+    const vz = ve ? voorbeeld(naarBeeld(ve)) + (b.verliesTot ? ' (alleen in ronde 1)' : '') : '';
+    return (wz ? `<span><b>${v ? 'Goed?' : 'Gedaan?'}</b> ${esc(wz)}</span>` : '') + (vz ? `<span><b>${v ? 'Fout?' : 'Niet gedaan?'}</b> ${esc(vz)}</span>` : '');
   }
   // opdrachten verslepen aan hun nummer (niet tijdens zoeken: dan zie je maar een deel van de lijst)
   function sleepLootje(e) {
@@ -666,60 +605,54 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     };
     addEventListener('pointermove', beweeg); addEventListener('pointerup', los); addEventListener('pointercancel', los);
   }
-  const codesOpen = new Set();
-  const codesKort = l => { const c = window.lootjeCodes(l); return `${c.energie} · ${c.wie} · r${c.vanaf}${c.loopt ? ' · loopt' : ''}${c.groot ? ' · groot' : ''}`; };
-  function codesHtml(l) {
-    const c = window.lootjeCodes(l), kies = (veld, nu, opties) => `<select data-veld="${veld}">${opties.map(([w, n]) => `<option value="${w}" ${String(nu) === String(w) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-    return `<div class="codes-rij">
-      <label>Energie ${kies('energie', c.energie, [['rustig', 'rustig'], ['middel', 'middel'], ['wild', 'wild']])}</label>
-      <label>Wie ${kies('wie', c.wie, [['solo', 'solo'], ['duo', 'met z\'n tweeën'], ['groep', 'de hele groep']])}</label>
-      <label>Mag vanaf ${kies('vanaf', c.vanaf, [[1, 'ronde 1'], [2, 'ronde 2']])}</label>
-      <label>Loopt door ${kies('loopt', c.loopt, [['', 'nee'], ['beurt', 'tot je volgende beurt'], ['lang', 'lang (tot het einde)']])}</label>
-      <label><input type="checkbox" data-veld="groot" ${c.groot ? 'checked' : ''}> groot nummer</label>
-    </div>`;
-  }
-  function herteken(i, focus) {
-    paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei); vulPlaatjes();
-    if (focus) paneel.querySelector(`[data-lootje="${i}"] ${focus}`)?.focus();
+  function herteken() {   // de lijst met kaarten opnieuw tekenen
+    paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei);
   }
 
-  const KNOPPEN = [
-    ['gooi', 'Gooien', 'Vasthouden is schudden, loslaten is gooien. Kort tikken als er geen worp klaarstaat werkt als Volgende, zodat één pad genoeg is.'],
-    ['volgende', 'Volgende', 'Optioneel: een aparte knop voor Volgende.'],
-    ['antwoord-0', 'Antwoord A', 'Bij een meerkeuzevraag: kiest antwoord A.'],
-    ['antwoord-1', 'Antwoord B', 'Kiest antwoord B.'],
-    ['antwoord-2', 'Antwoord C', 'Kiest antwoord C.'],
-    ['antwoord-3', 'Antwoord D', 'Kiest antwoord D.'],
-    ['spel-op', 'Spel omhoog', 'Pepernotenjacht: omhoog. Niet ingesteld = de Gooien-pad.'],
-    ['spel-rechts', 'Spel rechts', 'Pepernotenjacht: naar rechts. Niet ingesteld = de Volgende-pad.'],
-    ['spel-links', 'Spel links', 'Pepernotenjacht: naar links. Niet ingesteld = de pad van antwoord A.'],
-    ['spel-neer', 'Spel omlaag', 'Pepernotenjacht: omlaag. Niet ingesteld = de pad van antwoord D.'],
-  ];
+  // ---------- telefoon als afstandsbediening (Daniel, 29 nov) ----------
+  // Hier stond eerst het instellen van MIDI-pads en losse knoppen (alleen nodig voor Daniels eigen pad). Nu: koppelen met de
+  // telefoon, duidelijk op één plek. Het vak zelf (QR, link, status) komt uit afstand.js en werkt zichzelf bij.
   function htmlBediening() {
-    const st = window.__bediening?.status || {};
-    const midi = st.brug ? 'Verbonden via de padbrug. Elke MIDI-pad op deze Mac werkt.'
-      : st.midi === 'aan'
-      ? (st.apparaten.length ? `Gevonden: ${st.apparaten.map(esc).join(', ')}.` : 'MIDI staat aan, maar er is nog geen apparaat gevonden. Koppel de pad eerst (zie hieronder).')
-      : st.midi === 'geweigerd' ? 'De browser mag geen MIDI gebruiken. Sta MIDI toe via het slotje in de adresbalk en herlaad de pagina.'
-      : st.midi === 'niet ondersteund' ? 'Deze browser kan geen MIDI. Gebruik Chrome.' : 'MIDI wordt gestart...';
-    const b = S.bediening || {};
-    return `<p class="inst-uitleg">Geef een pad of afstandsbediening door over tafel, dan hoeft niemand naar de laptop. Spatie (vasthouden = gooien) en Enter (Volgende) werken altijd.</p>
+    return `<p class="inst-uitleg">Met een telefoon als afstandsbediening hoeft niemand naar de computer: de telefoon gaat rond als een dobbelsteen. Vasthouden om te schudden, loslaten om te gooien. Zonder telefoon: spatie om te gooien, Enter voor Volgende.</p>
       <section>
-        <h2><span>MIDI-pads</span></h2>
-        <p class="inst-uitleg" style="margin-bottom:.4rem">${midi}</p>
-        ${st.midi !== 'aan' && !st.brug ? '<div class="knoprij" style="margin:.6rem 0 1rem"><button class="inst-knop" data-doe="midi-aan">MIDI aanzetten</button></div>' : ''}
-        <p class="inst-uitleg" style="margin:0">Bluetooth-pad koppelen op de Mac: Audio-MIDI-configuratie, menu Venster, Toon MIDI-studio, dan het Bluetooth-icoon en Verbind. Daarna deze pagina herladen.</p>
+        <h2><span>Telefoon koppelen</span></h2>
+        <div class="afstand-vak inst-afstand"></div>
       </section>
       <section>
-        <h2><span>Knoppen</span></h2>
-        ${KNOPPEN.map(([k, titel, uitleg]) => `
-          <div class="actie" style="grid-template-columns: 9rem 1fr auto auto; margin-bottom: 1rem">
-            <div style="font-weight: 600; color: #e2bf62">${titel}</div>
-            <div><div id="knop-${k}">${b[k] ? esc(b[k].naam) : '<span style="opacity:.6">niet ingesteld</span>'}</div><div class="inst-uitleg" style="margin:0;font-size:.9rem">${uitleg}</div></div>
-            <button class="inst-knop" data-doe="leer" data-knop="${k}">Leren</button>
-            ${b[k] ? `<button class="inst-knop stil" data-doe="wis-knop" data-knop="${k}">Wissen</button>` : '<span></span>'}
-          </div>`).join('')}
+        <h2><span>Lukt het niet?</span></h2>
+        <p class="inst-uitleg">Valt de verbinding weg, dan probeert de telefoon het zelf opnieuw en staat er een knop Opnieuw verbinden. Blijft het mis, scan dan de code hierboven nog een keer. Nog steeds niet? Maak een nieuwe code: de oude link werkt dan niet meer, scan daarna de nieuwe.</p>
+        <div class="knoprij"><button class="inst-knop stil" data-doe="nieuwe-code">Nieuwe code maken</button></div>
       </section>`;
+  }
+
+  // ---------- het spel: wat eerst in het menu bovenin stond (Daniel, 29 nov: niets digitaals meer op het scherm) ----------
+  function htmlSpel() {
+    const i = window.__regieInfo?.(); if (!i) return '<p class="inst-uitleg">Er loopt nog geen spel.</p>';
+    return `<section class="spel-hoofdstuk">
+      <h2>${esc(i.titel)}</h2>
+      <p><button class="tekst-link" data-regie="volgendeRonde">${esc(i.volgende)}</button></p>
+      <h2>Muziek</h2>
+      <p><button class="tekst-link" data-regie="muziek">${i.muziekAan ? 'Muziek uit' : 'Muziek aan'}</button></p>
+      <label class="veld spel-volume"><span>Hoe hard</span><input type="range" min="0" max="100" value="${i.niveau}" data-regie-vol></label>
+      <h2>Telefoon en uitleg</h2>
+      <p><button class="tekst-link" data-tab="bediening">Telefoon koppelen</button> &nbsp; <button class="tekst-link" data-tab="uitleg">Hoe werkt het?</button></p>
+    </section>`;
+  }
+  addEventListener('input', e => { if (e.target.matches?.('[data-regie-vol]') && window.__muziek) window.__muziek.niveau = +e.target.value; }, true);
+
+  // ---------- uitleg: de handleiding als hoofdstuk in het boek (Daniel, 29 nov: echt alles moet in het boek) ----------
+  // Leest ../handleiding.html (dezelfde tekst als de losse pagina) en zet de inhoud zonder kop, sierlijn en knoppen in het boek.
+  function htmlUitleg() {
+    fetch('../handleiding.html').then(r => r.text()).then(t => {
+      const d = new DOMParser().parseFromString(t, 'text/html'), blad = d.querySelector('.blad'); if (!blad || !paneel || tab !== 'uitleg') return;
+      blad.querySelectorAll('.kop, .sier, .start-telefoon, script, style').forEach(e => e.remove());
+      const v = paneel.querySelector('.uitleg-boek'); if (!v) return;
+      // de links gaan uit van de hoofdmap van de site, niet van spel/ (anders bestaat de pagina niet); in een nieuw tabblad, zodat het spel blijft staan
+      blad.querySelectorAll('a[href]').forEach(a => { a.href = new URL(a.getAttribute('href'), new URL('../', location.href)); a.target = '_blank'; a.rel = 'noopener'; });
+      v.innerHTML = blad.innerHTML;
+      dispatchEvent(new CustomEvent('inst-getekend', { detail: { paneel, tab: 'uitleg' } }));
+    }).catch(() => {});
+    return '<div class="uitleg-boek"><p class="inst-uitleg">Even bladeren&hellip;</p></div>';
   }
 
   // ---------- muziek: alleen het eigen muziekje van het spel ----------
@@ -735,7 +668,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       </section>
       <section>
         <h2><span>Quizvragen</span></h2>
-        <label class="veld"><span>Bedenktijd bij een quizvraag, in seconden (0 = geen klok). Per vraag anders: vul 'tijd' in bij die vraag.</span><input type="number" min="0" max="120" data-veld="quizTijd" value="${S.quizTijd ?? 15}"></label>
+        <label class="veld"><span>Bedenktijd bij een quizvraag, in seconden (0 = geen klok)</span><input type="number" min="0" max="120" data-veld="quizTijd" value="${S.quizTijd ?? 15}"></label>
       </section>
       <section>
         <h2><span>Slot</span></h2>
@@ -761,7 +694,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   function invoer(e) {
     const el = e.target, veld = el.dataset.veld;
     if (el.tagName === 'TEXTAREA') groei(el);
-    if (el.id === 'zoek') { zoekterm = el.value; paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei); vulPlaatjes(); return; }
+    if (el.id === 'zoek') { zoekterm = el.value; herteken(); return; }
     if (el.id === 'importbestand' && e.type === 'change') return importeer(el.files[0]);
     if (!veld) return;
     const sec = el.closest('[data-ronde]'), lo = el.closest('[data-lootje]');
@@ -778,11 +711,11 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       if (veld === 'dubbel') { if (e.type !== 'change') return; r.dubbel = el.checked; bewaar(); return; }
       if (veld === 'stenen') {
         if (e.type !== 'change') return;
-        r.stenen = +el.value;
-        // de bestaande teksten schuiven mee: 1-6 wordt 2-7 (en terug); de rest blijft leeg om in te vullen
-        const oud = r.acties || {}, schuif = r.stenen === 2 ? 1 : -1; r.acties = {};
-        ogenVan(r).forEach(o => r.acties[o] = oud[o - schuif] ?? '');
-        bewaar(); return toonTab('rondes');
+        // van twee stenen naar één vervallen de acties bij 8 t/m 12: dan eerst vragen. De keuzelijst springt terug en er komt een knop naast
+        if (+el.value === 2 || ![8, 9, 10, 11, 12].some(o => r.acties?.[o])) return zetStenen(r, +el.value);
+        el.value = 2;
+        if (!sec.querySelector('[data-doe=stenen-een]')) el.insertAdjacentHTML('afterend', '<button type="button" class="inst-knop gevaar" data-doe="stenen-een">Naar 1 steen: worp 8 t/m 12 vervalt</button>');
+        return;
       }
       if (veld === 'soort') {
         if (e.type !== 'change') return;
@@ -798,48 +731,24 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       else r[veld] = el.value;
     } else if (lo) {
       const l = S.lootjes[+lo.dataset.lootje];
-      if (veld === 'winstL' || veld === 'verliesL') { const k = veld === 'winstL' ? 'winst' : 'verlies'; if (el.value.trim()) l[k] = naarOpslag(el.value); else delete l[k]; }
-      else if (veld === 'video') {
-        l.video = el.value.trim();
-        lo.querySelector('.video-status').textContent = !l.video || window.youtubeUit(l.video) ? '' : 'geen geldige YouTube-link';
-        lo.querySelector('[data-doe=video-toon]').classList.toggle('heeft', !!l.video);
-      }
-      else if (veld === 'aan') { l.aan = el.checked; lo.classList.toggle('uit', !l.aan); tellers(); }
-      else if (veld === 'optie') { l.vraag.opties[+el.dataset.i] = el.value; }
-      else if (veld === 'goed') { if (el.checked) l.vraag.goed = +el.value; }
-      else if (veld === 'winst' || veld === 'verlies') { l.vraag[veld] = el.value; }
-      else if (veld === 'plaatje') {
-        if (e.type !== 'change' || !el.files[0]) return;
-        const oud = l.plaatje, i = +lo.dataset.lootje;
-        window.__plaatjes.bewaar(el.files[0]).then(id => { l.plaatje = id; bewaar(); if (oud) window.__plaatjes.weg(oud); herteken(i); })
-          .catch(() => alert('Dit plaatje kan ik niet lezen.'));
-        return;
-      }
-      else if (['energie', 'wie', 'vanaf', 'loopt', 'groot'].includes(veld)) {
-        if (e.type !== 'change') return;
-        l[veld] = veld === 'groot' ? el.checked : veld === 'vanaf' ? +el.value : el.value;
-        lo.querySelector('.codes-knop').textContent = codesKort(l); bewaar(); return;
-      }
-      else if (veld === 'minispel') {
-        if (e.type !== 'change') return;
-        if (el.value) { l.minispel = el.value; delete l.vraag; } else delete l.minispel;
-        bewaar(); herteken(+lo.dataset.lootje); return;
-      }
-      else if (veld === 'timer') { const n = parseInt(el.value, 10); if (n > 0) l.timer = n; else delete l.timer; }
+      if (veld === 'aan') { l.aan = el.checked; lo.classList.toggle('uit', !l.aan); tellers(); }
       else l.tekst = naarOpslag(el.value);
     } else if (veld === 'slot') S.slot = el.value;
-    else if (veld === 'jokers') S.jokers = el.checked;
     else if (veld === 'dubbelAan') S.dubbelAan = el.checked;
-    else if (veld === 'stem') S.stem = el.checked;
-    else if (veld === 'commentaar') { S.commentaar = S.commentaar || JSON.parse(JSON.stringify(window.COMMENTAAR_STANDAARD)); S.commentaar[el.dataset.soort] = el.value.split('\n').map(z => z.trim()).filter(Boolean); }
     else if (veld === 'quizTijd') { const n = parseInt(el.value, 10); S.quizTijd = n >= 0 ? n : 15; }
     bewaar();
   }
+  function zetStenen(r, n) {   // de bestaande teksten schuiven mee: 1-6 wordt 2-7 (en terug); de rest blijft leeg om in te vullen
+    const oud = r.acties || {}, schuif = n === 2 ? 1 : -1; r.stenen = n; r.acties = {};
+    ogenVan(r).forEach(o => r.acties[o] = oud[o - schuif] ?? '');
+    delete r.kort;   // de korte namen hoorden bij de oude nummers; de worplijst leidt ze weer af uit de acties (korteActie)
+    bewaar(); toonTab('rondes');
+  }
   function nieuwLootje(teksten) {   // lege regel onderaan (of een geplakte lijst) en de cursor erin
-    S.lootjes = S.lootjes.filter(l => l.tekst.trim());                // geen lege regels laten slingeren
+    S.lootjes = S.lootjes.filter(l => !leeg(l));                // geen lege regels laten slingeren
     (teksten || ['']).forEach(tekst => S.lootjes.push({ tekst, aan: true }));
     zoekterm = ''; const z = paneel.querySelector('#zoek'); if (z) z.value = '';
-    paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei); vulPlaatjes(); tellers();
+    herteken(); tellers();
     const laatste = [...paneel.querySelectorAll('#lijst textarea[data-veld=tekst]')].pop();
     laatste.placeholder = 'Typ een opdracht'; laatste.focus(); laatste.scrollIntoView({ block: 'center' });
     if (teksten) bewaar();
@@ -847,7 +756,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   // ---------- wizard: stap voor stap naar een nieuwe kaart (Daniel, 28 nov) ----------
   // 'Opdracht toevoegen' opent deze wizard. Stap 1 kiest de soort; daarna alleen de vragen die bij die soort horen; de laatste
   // stap laat zien hoe het in het spel klinkt. Daarna staat de kaart in de lijst en is hij daar ook nog direct te bewerken.
-  const PAKTEKST = 'Pak een cadeau van de stapel en maak het open. Is de stapel op? Pak er dan een af van iemand anders.';
   const SPELTEKST = { pepernoten: 'Pepernotenjacht! {naam}, help de Sint pepernoten eten voordat de spookjes hem pakken.', pong: 'Pepernotenpong! {naam} speelt tegen {iemand}. Wie het eerst vijf punten heeft, wint.' };
   function wizard(bewerk = -1) {   // bewerk = index van een bestaande kaart; dan begint hij ingevuld bij stap 2
     if (paneel.querySelector('.wiz')) return;
@@ -865,7 +773,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       verlies: [['Er gebeurt niets', '', ''], ['Een cadeau weggeven', '', ''], ['Een cadeau terugleggen op de stapel', 'Leg een cadeau terug op de stapel.', 'Alleen in ronde 1. Daarna is er geen stapel meer en gebeurt er niets.']],
     };
     const AAN = [['links', 'de linkerbuur'], ['rechts', 'de rechterbuur'], ['iemand', 'iemand anders']];
-    const loon = i => (S.rondes[i]?.beloning || '').trim().replace(/^(gedaan|gelukt)\?\s*/i, '');   // wat de ronde zelf oplevert
+    const loon = i => (S.rondes[i]?.beloning || '').trim().replace(/^(heb je de opdracht gedaan|gedaan|gelukt)\?\s*/i, '').replace(/^(\S+) dan /i, '$1 ');   // wat de ronde zelf oplevert, zonder de aanhef (zelfde regel als rondeLoon in spel.js)
     const perRonde = () => S.rondes.map((r, i) => loon(i) ? `${r.titel}: ${loon(i)}` : '').filter(Boolean);
     w.keuze = { winst: 0, verlies: 0 }; w.aan = 'links';   // voorgekozen: het cadeau van de ronde, en geen straf
     if (oud) {   // bestaande kaart: alles overnemen, ook welke voorbeeldkeuze erbij past
@@ -885,7 +793,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       ['wie', 'Met wie?', [['solo', 'de speler alleen'], ['duo', 'met z\'n tweeën'], ['groep', 'de hele groep']]],
       ['vanaf', 'Vanaf welke ronde?', [[1, 'al in ronde 1'], [2, 'pas vanaf ronde 2']]],
       ['energie', 'Hoe druk is het?', [['rustig', 'rustig'], ['middel', 'gewoon'], ['wild', 'wild']]],
-      ['loopt', 'Duurt het langer dan de beurt?', [['', 'nee'], ['beurt', 'tot de volgende beurt'], ['lang', 'tot het einde van het spel']]],
+      ['loopt', 'Duurt het langer dan de beurt?', [['', 'nee'], ['beurt', 'tot de volgende beurt']]],   // 'tot het einde van het spel' biedt het venster niet meer aan (Daniel, 29 nov)
       ['groot', 'Is het een hoogtepunt?', [[false, 'nee'], [true, 'ja, niet meteen aan het begin']]],
     ];
     const vak = (id, waarde, ph, rijen, hint = '') => `<div class="naamvak"><div class="naamlaag" aria-hidden="true"></div><textarea rows="${rijen}" data-w="${id}" placeholder="${ph}"${hint ? ` data-hint="${hint}"` : ''}>${esc(naarBeeld(waarde))}</textarea><div class="klinkt"></div></div>`;
@@ -904,7 +812,9 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     function mag(naam) {   // mag je door naar de volgende stap?
       if (naam === 'soort' && !w.soort) return 'Kies eerst wat voor kaart het wordt.';
       if (naam === 'tekst' && !w.tekst.replace(/\{naam\}/g, '').replace(/[\s,]/g, '')) return w.soort === 'vraag' ? 'Typ eerst de vraag.' : 'Typ eerst wat de speler moet doen.';
-      if (naam === 'antwoorden') { const vol = w.opties.map(o => o.trim()); if (vol.filter(Boolean).length < 2) return 'Vul minstens twee antwoorden in.'; if (!vol[w.goed]) return 'Kies welk antwoord goed is.'; }
+      if (naam === 'antwoorden') { const vol = w.opties.map(o => o.trim()); if (vol.filter(Boolean).length < 2) return 'Vul minstens twee antwoorden in.';
+        if (new Set(vol.filter(Boolean).map(o => o.toLowerCase())).size < vol.filter(Boolean).length) return 'Twee antwoorden zijn hetzelfde.';
+        if (!vol[w.goed]) return 'Kies welk antwoord goed is.'; }
       return '';
     }
     function teken() {
@@ -934,10 +844,13 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         const c = w.codes || (w.codes = window.lootjeCodes(concept()));
         const rij = (veld, kop, opties, nu) => `<div class="wiz-rij"><span class="wiz-rij-kop">${kop}</span><span class="wiz-aan">${opties.map(([v, t]) => `<button type="button" class="${String(nu) === String(v) ? 'aan' : ''}" data-code="${veld}" data-waarde="${v}">${t}</button>`).join('')}</span></div>`;
         const klok = [[0, 'geen klok'], [30, '30 seconden'], [60, '1 minuut'], [120, '2 minuten']];
-        if (w.timer && !klok.some(k => k[0] === w.timer)) klok.push([w.timer, w.timer + ' seconden']);
+        // zelf het aantal seconden kiezen (Daniel, 29 nov): het vak staat achter de vaste keuzes en kleurt mee als het gebruikt wordt
+        const eigen = w.timer && !klok.some(k => k[0] === w.timer);
+        const klokRij = rij('timer', 'Loopt er een klok?', klok, w.timer).replace(/<\/span><\/div>$/,
+          `<label class="wiz-sec${eigen ? ' aan' : ''}">of <input type="number" min="5" max="900" step="5" inputmode="numeric" data-wtimer value="${eigen ? w.timer : ''}" placeholder="aantal"> seconden</label></span></div>`);
         midden = `<h3>Nog een paar dingen</h3><p>Dit is al ingevuld. Pas aan wat niet klopt, of klik meteen op Volgende.</p>
-          ${w.soort === 'vraag' || w.soort === 'spel' ? '' : rij('timer', 'Loopt er een klok?', klok, w.timer)}
-          ${MEER.map(([veld, kop, opties]) => rij(veld, kop, opties, c[veld])).join('')}`;
+          ${w.soort === 'vraag' || w.soort === 'spel' ? '' : klokRij}
+          ${MEER.map(([veld, kop, opties]) => rij(veld, kop, veld === 'loopt' && c.loopt === 'lang' ? [...opties, ['lang', 'nog langer (zoals tien minuten)']] : opties, c[veld])).join('')}`;
       }
       else if (naam === 'spel') midden = `<h3>Welk spelletje?</h3><div class="wiz-keuzes">
         ${kies('pepernoten', 'Pepernotenjacht', 'Eén speler eet pepernoten en ontwijkt de spookjes.')}${kies('pong', 'Pepernotenpong', 'Twee spelers tegen elkaar.')}</div>`;
@@ -967,6 +880,12 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       nieuwePlaatjes.filter(id => !bewaard || id !== w.plaatje).forEach(id => window.__plaatjes?.weg(id));
       el.remove();
     }
+    el.addEventListener('input', e => {   // eigen aantal seconden voor de klok
+      const v = e.target.closest('[data-wtimer]'); if (!v) return;
+      const n = Math.min(900, Math.max(0, parseInt(v.value, 10) || 0)); w.timer = n;
+      el.querySelectorAll('[data-code="timer"]').forEach(b => b.classList.toggle('aan', !n ? b.dataset.waarde === '0' : +b.dataset.waarde === n));
+      v.closest('.wiz-sec').classList.toggle('aan', n > 0 && ![30, 60, 120].includes(n));
+    });
     el.addEventListener('change', e => {
       if (!e.target.matches('[data-wbestand]') || !e.target.files[0]) return;
       lees();
@@ -1009,11 +928,11 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       const c = w.codes || window.lootjeCodes(concept());
       ['energie', 'wie', 'vanaf', 'loopt', 'groot'].forEach(k => { l[k] = c[k]; });
       if (oud?.plaatje && oud.plaatje !== l.plaatje) window.__plaatjes?.weg(oud.plaatje);
-      if (oud) S.lootjes[bewerk] = l; else { S.lootjes = S.lootjes.filter(x => x.tekst.trim()); S.lootjes.push(l); }
+      if (oud) S.lootjes[bewerk] = l; else { S.lootjes = S.lootjes.filter(x => !leeg(x)); S.lootjes.push(l); }
       bewaar();
       const waar = oud ? bewerk : S.lootjes.length - 1;
       sluit(true); toonTab('lootjes'); wilNieuw = false;
-      setTimeout(() => paneel.querySelector(`#lijst [data-lootje="${waar}"]`)?.scrollIntoView({ block: 'center' }), 80);      setTimeout(() => [...paneel.querySelectorAll('#lijst .lootje')].pop()?.scrollIntoView({ block: 'center' }), 80);
+      setTimeout(() => paneel.querySelector(`#lijst [data-lootje="${waar}"]`)?.scrollIntoView({ block: 'center' }), 80);
     });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); sluit(); } if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); el.querySelector('[data-wiz=verder], [data-wiz=klaar]')?.click(); } }, true);
     teken();
@@ -1027,22 +946,14 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 
   function klik(e) {
     const t = e.target.closest('[data-tab]'); if (t) return toonTab(t.dataset.tab);
+    const rg = e.target.closest('[data-regie]')?.dataset.regie;   // hoofdstuk 'Het spel'
+    if (rg === 'volgendeRonde') { sluit(); setTimeout(() => window.__regieDoe?.('volgendeRonde'), 60); return; }
+    if (rg) { window.__regieDoe?.(rg); return toonTab('spel'); }
     const doe = e.target.closest('[data-doe]')?.dataset.doe; if (!doe) return;
     const sec = e.target.closest('[data-ronde]'), lo = e.target.closest('[data-lootje]');
     if (doe === 'klaar') return sluit();
-    if (doe === 'leer') {
-      const k = e.target.closest('[data-knop]').dataset.knop, vak = paneel.querySelector('#knop-' + k);
-      vak.innerHTML = '<span style="color:#e2bf62">Druk nu op de knop of pad...</span>';
-      window.__bediening.leer().then(x => {
-        S.bediening = S.bediening || {}; S.bediening[k] = { sig: x.sig, naam: x.naam };
-        bewaar(); if (paneel && tab === 'bediening') toonTab('bediening');
-      });
-    }
-    if (doe === 'midi-aan') { window.__bediening.start(); setTimeout(() => paneel && toonTab('bediening'), 800); }
-        if (doe === 'wis-knop') {
-      const k = e.target.closest('[data-knop]').dataset.knop;
-      if (S.bediening) delete S.bediening[k]; bewaar(); toonTab('bediening');
-    }
+    if (doe === 'nieuwe-code') { if (zeker(e.target.closest('[data-doe]'), 'Zeker? De telefoon moet opnieuw scannen')) window.__afstand?.nieuweCode(); return; }
+    if (doe === 'stenen-een') { if (zeker(e.target.closest('[data-doe]'))) zetStenen(S.rondes[+sec.dataset.ronde], 1); return; }
     if (doe === 'ronde-erbij') {
       S.rondes.push({ titel: `Ronde ${S.rondes.length + 1}`, naam: 'Nieuwe ronde', uitleg: '', dobbel: true,
         acties: { 1: '', 2: '', 3: '', 4: '', 5: 'lootje', 6: '' } });
@@ -1087,30 +998,14 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     }
     if (doe === 'opbergen') {
       const [l] = S.lootjes.splice(+lo.dataset.lootje, 1); delete l.lief;   // opgeborgen telt niet mee voor de tien
-      if (l.tekst.trim()) S.archiefLootjes = [l, ...(S.archiefLootjes || [])];   // bovenaan de plank, dan vind je hem terug
+      if (!leeg(l)) S.archiefLootjes = [l, ...(S.archiefLootjes || [])];   // bovenaan de plank, dan vind je hem terug
       bewaar(); return toonTab('lootjes');
     }
-    if (doe === 'codes-toon') { const i = +lo.dataset.lootje; codesOpen.has(i) ? codesOpen.delete(i) : codesOpen.add(i); herteken(i); return; }
     if (doe === 'toon-in-spel') {   // menu dicht en dit lootje meteen laten voorlezen
       const i = +lo.dataset.lootje, tekst = S.lootjes[i].tekst;
       bijSluiten = null; sluit();
       const j = S.lootjes.findIndex(l => l.tekst === tekst);   // index kan verschuiven als lege regels zijn opgeruimd
       return window.__spel?.toonLootje(j);
-    }
-    if (doe === 'video-toon') {   // linkveld tonen of (als het leeg is) weer verbergen
-      const l = S.lootjes[+lo.dataset.lootje];
-      if (l.video === undefined) l.video = ''; else if (!l.video) delete l.video;
-      paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei); vulPlaatjes();
-      paneel.querySelector(`[data-lootje="${lo.dataset.lootje}"] input[data-veld=video]`)?.focus();
-      return;
-    }
-    if (doe === 'video-test') {
-      const l = S.lootjes[+lo.dataset.lootje], y = window.youtubeUit(l.video), proef = lo.querySelector('.video-proef');
-      if (proef.firstChild) { proef.innerHTML = ''; return; }
-      if (!y) { lo.querySelector('.video-status').textContent = 'geen geldige YouTube-link'; return; }
-      proef.innerHTML = `<iframe src="${window.youtubeEmbed(y)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        <p class="inst-uitleg" style="margin:.4rem 0 0">Speelt hij hier af, dan werkt hij ook in het spel. Zie je "Video niet beschikbaar", dan staat insluiten uit: kies een andere video. Klik nog eens op Test om te stoppen.</p>`;
-      return;
     }
     if (doe === 'kaart-bewerk') return wizard(+lo.dataset.lootje);   // Daniel, 28 nov: de uitklap (Meer) was onbegrijpelijk; alles via de wizard
     if (doe === 'sorteer') {   // op soort; binnen een soort blijft de volgorde zoals hij was
@@ -1119,35 +1014,14 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       S.lootjes = S.lootjes.map((l, i) => [l, i]).sort((a, b) => soort(a[0]) - soort(b[0]) || a[1] - b[1]).map(x => x[0]);
       bewaar(); herteken(); return;
     }
-    if (doe === 'minispel-toon') {   // aan/uit: deze opdracht wordt Pepernotenjacht
-      const i = +lo.dataset.lootje, l = S.lootjes[i];
-      if (!l.minispel) { l.minispel = 'pepernoten'; delete l.vraag; } else if (l.minispel === 'pepernoten') l.minispel = 'pong'; else delete l.minispel;
-      bewaar(); herteken(i); return;
-    }
-    if (doe === 'vraag-toon') {
-      const i = +lo.dataset.lootje, l = S.lootjes[i];
-      if (!l.vraag) l.vraag = { opties: ['', '', '', ''], goed: 0, winst: '', verlies: '' };
-      bewaar(); herteken(i, 'input[data-veld=optie]'); return;
-    }
-    if (doe === 'vraag-weg') {
-      const i = +lo.dataset.lootje, l = S.lootjes[i];
-      if (!zeker(e.target.closest('[data-doe]'), 'Zeker? Vraag weg')) return;
-      delete l.vraag; if (l.plaatje) { window.__plaatjes.weg(l.plaatje); delete l.plaatje; }
-      bewaar(); herteken(i); return;
-    }
-    if (doe === 'plaatje-kies') { lo.querySelector('input[data-veld=plaatje]').click(); return; }
-    if (doe === 'plaatje-weg') {
-      const i = +lo.dataset.lootje, l = S.lootjes[i];
-      window.__plaatjes.weg(l.plaatje); delete l.plaatje; bewaar(); herteken(i); return;
-    }
     if (doe === 'lootje-weg') {
       const i = +lo.dataset.lootje;
-      if (S.lootjes[i].tekst.trim() && !zeker(e.target.closest('[data-doe]'), 'Voorgoed weg?')) return;
+      if (!leeg(S.lootjes[i]) && !zeker(e.target.closest('[data-doe]'), 'Voorgoed weg?')) return;
       const [weg] = S.lootjes.splice(i, 1); if (weg.plaatje) window.__plaatjes?.weg(weg.plaatje); bewaar();
-      paneel.querySelector('#lijst').innerHTML = lijstHtml(); paneel.querySelectorAll('#lijst textarea').forEach(groei); vulPlaatjes(); tellers();
+      herteken(); tellers();
     }
     if (doe === 'export') { exporteer(); return; }
-    if (doe === 'import') paneel.querySelector('#importbestand').click();
+    if (doe === 'import') { if (zeker(e.target.closest('[data-doe]'), 'Zeker? Dit vervangt alles')) paneel.querySelector('#importbestand').click(); return; }
     if (doe === 'standaard') {
       if (!zeker(e.target.closest('[data-doe]'), 'Zeker? Je wijzigingen gaan verloren')) return;
       vervang(JSON.parse(JSON.stringify(STANDAARD))); localStorage.removeItem(SLEUTEL); toonTab(tab); melding('Hersteld');
@@ -1170,8 +1044,9 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       if (!Array.isArray(d.rondes) || !Array.isArray(d.lootjes)) throw 0;
       if (d.plaatjes && window.__plaatjes) await window.__plaatjes.zetAlle(d.plaatjes);
       delete d.plaatjes;
-      vervang(d); bewaar(); toonTab(tab); melding('Geïmporteerd');
-    } catch { alert('Dit bestand kan ik niet lezen.'); }
+      const o = werkBij(normaal(d)); delete o.bijgewerkt;   // zelfde bijwerkstap als bij het laden: een ouder bestand krijgt wat er sindsdien bij kwam
+      vervang(o); bewaar(); toonTab(tab); melding('Geïmporteerd');
+    } catch { melding('Dit bestand kan ik niet lezen.', 4000); }
   }
 
   addEventListener('keydown', e => {
@@ -1190,6 +1065,5 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (regels.length < 2) return;
     e.preventDefault(); nieuwLootje(regels);
   });
-  addEventListener('bediening-status', () => { if (paneel && tab === 'bediening') toonTab('bediening'); });
   window.__instellingen = { open, bewaar, get isOpen() { return !!paneel; } };
 })();

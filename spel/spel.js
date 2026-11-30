@@ -14,6 +14,7 @@
   const spelEl = document.getElementById('spel');
   const dobbelEl = document.getElementById('dobbel');
   const wacht = ms => new Promise(r => setTimeout(r, ms));
+  const wachtOpRust = async () => { for (let n = 0; sint.toestand !== 'rust' && n < 150; n++) await wacht(100); };   // hooguit 15 s: een video die niet laadt mag het spel niet vastzetten
   const OPSLAG = 'cadeauspel-sint-v1', CONCEPT = 'cadeauspel-sint-namen';
 
   // ---------- spelstand (blijft bewaard als je de pagina herlaadt) ----------
@@ -27,7 +28,7 @@
   // {iemand}: per beurt één willekeurige andere speler, door de Sint aangewezen
   let iemand = null;
   function kiesIemand() { const n = stand.spelers.length; iemand = n < 2 ? speler() : speler(1 + Math.floor(Math.random() * (n - 1))); }
-  const vul = t => t.replace(/\{naam\}/g, speler()).replace(/\{links\}/g, speler(1)).replace(/\{rechts\}/g, speler(-1))
+  const vul = t => t.replace(/\{naam\}/g, () => speler()).replace(/\{links\}/g, () => speler(1)).replace(/\{rechts\}/g, () => speler(-1))   // als functie: een naam met $& of $' erin blijft letterlijk
                     .replace(/\{iemand\}/g, () => iemand || (kiesIemand(), iemand));
   // ---------- de Sint zegt iets (zie COMMENTAAR in instellingen); elke zin één keer per avond ----------
   // tekst uit de balk hardop (geen lip-sync nodig, Daniel 26 nov); wacht tot het getal is uitgesproken
@@ -61,7 +62,7 @@
     const z = vrij[Math.floor(Math.random() * vrij.length)];
     g[soort] = [...(g[soort] || []), z]; if (stand) bewaar();
     const getal = extra.getal != null ? GETALWOORD[extra.getal] || String(extra.getal) : '';
-    return window.__sint.zeg(vul(z).replace(/\{winnaar\}/g, extra.winnaar || '').replace(/\{getal\}/g, getal)
+    return window.__sint.zeg(vul(z).replace(/\{winnaar\}/g, () => extra.winnaar || '').replace(/\{getal\}/g, getal)
       .replace(/\{Getal\}/g, getal.charAt(0).toUpperCase() + getal.slice(1))
       .replace(/(één|Één|een|Een) ogen/g, '$1 oog'), opties);   // bij 1: 'één oog', nooit 'één ogen' (Daniel, 29 nov)
   }
@@ -104,7 +105,9 @@
     return p;
   }
   function kiesSlim(nu) {
-    const past = nu.filter(t => window.lootjeCodes(bronVan(t) || t).vanaf <= (stand.ronde || 0) + 1), kies = past.length ? past : nu;
+    const code = t => window.lootjeCodes(bronVan(t) || t), past = nu.filter(t => code(t).vanaf <= (stand.ronde || 0) + 1);
+    const kort = ronde()?.eenKeer ? (past.length ? past : nu).filter(t => !code(t).loopt) : [];   // iedereen gooit nog één keer: geen opdracht 'tot je volgende beurt', die beurt komt niet meer
+    const kies = kort.length ? kort : past.length ? past : nu;
     let beste = null, hoogste = -Infinity;
     kies.forEach(t => { const p = scoor(t); if (p > hoogste) { hoogste = p; beste = t; } });
     return beste;
@@ -121,6 +124,7 @@
     }
     let nu = actief().filter(t => !(stand.gehad || []).includes(t));   // al voorgelezen: niet nog eens
     if (!nu.length && actief().length) { stand.gehad = []; stand.stapel = null; nu = actief(); }   // boek uit: opnieuw beginnen
+    if (!nu.length) laatsteVideo = laatsteBron = null;   // anders komen de antwoorden of het spelletje van de vorige kaart erbij
     if (!nu.length) return 'Er staan geen opdrachten in het Grote Boek. Vertel iets wat niemand van je weet.';
     const t = kiesSlim(nu);   // volgorde volgens de eigenschapscodes (zie kiesSlim)
     stand.gehad = [...(stand.gehad || []), t];
@@ -142,20 +146,22 @@
   }
 
   // ---------- schermlagen ----------
-  let huidig = null, hoofdKnop = null;
+  let huidig = null, hoofdKnop = null, hoofdSinds = 0;
+  const NET_ERBIJ = 450;   // ms dat een nieuwe laag nog niet reageert: de tweede klik van een dubbelklik raakt anders de knop die op dezelfde plek verschijnt
   let quiz = null;   // lopende meerkeuzevraag, voor de telefoon: { opties, duur, loopt }
   async function toon(html, klasse) {
     const oud = huidig;
-    if (oud) { oud.classList.remove('in'); setTimeout(() => oud.remove(), 700); }
+    if (oud) { oud.classList.remove('in'); oud.style.pointerEvents = 'none'; setTimeout(() => oud.remove(), 700); }   // een laag die weggaat is niet meer klikbaar
     const el = document.createElement('div');
     el.className = 'laag-ui ' + klasse; el.innerHTML = html;
+    el.style.pointerEvents = 'none'; setTimeout(() => { el.style.pointerEvents = ''; }, NET_ERBIJ);
     if (klasse === 'sluier') regie.classList.remove('zicht');   // menubalk weg op beginscherm en ronde-intro
     spelEl.append(el); huidig = el;
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-    hoofdKnop = el.querySelector('.knop.hoofd');
+    hoofdKnop = el.querySelector('.knop.hoofd'); hoofdSinds = performance.now();
     return el;
   }
-  function weg() { if (huidig) { const o = huidig; o.classList.remove('in'); setTimeout(() => o.remove(), 700); huidig = null; hoofdKnop = null; } }
+  function weg() { if (huidig) { const o = huidig; o.classList.remove('in'); o.style.pointerEvents = 'none'; setTimeout(() => o.remove(), 700); huidig = null; hoofdKnop = null; } }
 
   // ---------- regie (spelleider) + klok ----------
   const regie = document.createElement('div');
@@ -170,7 +176,7 @@
     const r = document.getElementById('podium').getBoundingClientRect();
     if (e.clientY - r.top < r.height * 0.1) toonRegie();
   });
-  addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.target.closest?.('input, textarea, select') && !window.__instellingen?.isOpen) toonRegie(); });
+  addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.target.closest?.('input, textarea, select') && !window.__instellingen?.isOpen) { if (document.documentElement.classList.contains('boekmenu') && stand?.ronde != null) regieDoe('boek'); else toonRegie(); } });
   const volumeHtml = () => `<label class="vol" title="Volume muziek">Muziek <input type="range" min="0" max="100" data-vol="muziek" value="${window.__muziek?.niveau ?? 50}"></label>
         ${S.stem === false ? '' : `<label class="vol" title="Volume van de Sint">Sint <input type="range" min="0" max="100" data-vol="sint" value="${Math.round((window.__sint?.stemVolume ?? .7) * 100)}"></label>`}`;
   function tekenRegie() {
@@ -178,28 +184,43 @@
     const r = ronde(), laatste = stand.ronde === S.rondes.length - 1;
     regie.innerHTML = `<div>${esc(r.titel)} &middot; ${esc(r.naam)}</div>
       <div class="rechts">
+        <button class="boekje" data-doe="boek" title="Het Grote Boek openen" aria-label="Het Grote Boek openen"></button>
         <button class="knop stil" data-doe="volgendeRonde">${laatste ? 'Einde spel' : (stand.ronde === 0 && !ronde()?.timerMinuten ? 'Cadeaus op: naar ' : 'Naar ') + esc(S.rondes[stand.ronde + 1].titel.toLowerCase())}</button>
         ${volumeHtml()}
         <button class="knop stil" data-doe="muziek">${window.__muziek?.aan === false ? 'Muziek aan' : 'Muziek uit'}</button>
+        <button class="knop stil${window.__afstand?.status === 'weg' ? ' telefoon-weg' : ''}" data-doe="telefoon">${{ aan: 'Telefoon verbonden', weg: 'Telefoon weg' }[window.__afstand?.status] || 'Telefoon koppelen'}</button>
         <button class="knop stil" data-doe="instellingen">Instellingen</button>
         <button class="knop stil" data-doe="handleiding">Hoe werkt het?</button>
       </div>`;
   }
+  addEventListener('afstand-status', () => tekenRegie());   // de knop Telefoon laat zien of de telefoon er is
   regie.addEventListener('input', e => {   // volumeregelaars
     const v = +e.target.value;
     if (e.target.dataset.vol === 'muziek' && window.__muziek) { window.__muziek.niveau = v; if (window.__eindLied) window.__eindLied.volume = eindVolume(); }
     if (e.target.dataset.vol === 'sint' && window.__sint) window.__sint.stemVolume = v / 100;
   });
-  regie.addEventListener('click', async e => {
-    const doe = e.target.closest('[data-doe]')?.dataset.doe;
+  regie.addEventListener('click', e => { const k = e.target.closest('[data-doe]'); if (k) regieDoe(k.dataset.doe, k); });
+  // boekmenu (Daniel, 29 nov: niets digitaals meer): het menu bovenin is een klein boekje; wat erin stond staat in het
+  // hoofdstuk 'Het spel' van het Grote Boek (instellingen.js htmlSpel), dat via deze twee haken werkt
+  window.__regieInfo = () => {
+    if (!stand || stand.ronde == null) return null;
+    const r = ronde(), laatste = stand.ronde === S.rondes.length - 1;
+    return { titel: `${r.titel} · ${r.naam}`, laatste, muziekAan: window.__muziek?.aan !== false, niveau: window.__muziek?.niveau ?? 50,
+      volgende: laatste ? 'Het spel afsluiten' : (stand.ronde === 0 && !r?.timerMinuten ? 'Cadeaus op: naar ' : 'Naar ') + S.rondes[stand.ronde + 1].titel.toLowerCase() };
+  };
+  window.__regieDoe = doe => regieDoe(doe);
+  async function regieDoe(doe, knop) {
+    if (doe === 'boek') return window.__instellingen.open(naInstellingen, 'spel');
     if (doe === 'volgendeRonde') {
-      if (!(await zekerRonde())) return;
-      naarRonde(stand.ronde + 1);
+      const doel = stand.ronde + 1;   // nu vastleggen: loopt de klok af terwijl het venster openstaat, dan sloeg 'ja' een ronde over
+      if (document.querySelector('.waarschuw') || !(await zekerRonde()) || stand.ronde !== doel - 1) return;
+      naarRonde(doel);
     }
     if (doe === 'instellingen') window.__instellingen.open(naInstellingen);
+    if (doe === 'telefoon') window.__afstand?.toon();
     if (doe === 'handleiding') window.__handleiding?.();
-    if (doe === 'muziek' && window.__muziek) { window.__muziek.zet(!window.__muziek.aan); e.target.closest('[data-doe]').textContent = window.__muziek.aan ? 'Muziek uit' : 'Muziek aan'; }
-  });
+    if (doe === 'muziek' && window.__muziek) { window.__muziek.zet(!window.__muziek.aan); if (knop) knop.textContent = window.__muziek.aan ? 'Muziek uit' : 'Muziek aan'; }
+  }
 
   // Waarschuwing voor de knop 'naar de volgende ronde' (Daniel, 29 nov): een venster met een vraag die bij de ronde past.
   // Knop 'Nog niet', Escape of naast het venster klikken = blijven waar je bent.
@@ -231,6 +252,7 @@
     tekenRegie();
   }
   let tijdOm = false, wachtOpGooi = false;
+  let afbreek = 0;   // telt op bij ruimOp(): een worp of opdracht die nog onderweg was, vervalt dan
   let proefKlok = null;
   setInterval(() => {
     const eind = stand?.klokEind || proefKlok;      // proefKlok: alleen om de klok te bekijken (__spel.klokProef)
@@ -275,11 +297,12 @@
     const metJoker = new Set(concept?.namen?.some(Boolean) ? concept.jokers : eerder?.jokerRecht || []);
     // Opzetten als wizard (Daniel, 28 nov): namen invullen en meteen beginnen kan altijd; wie wil, loopt de stappen door.
     // De stappenbalk bovenaan springt naar elke stap. Alles staat al goed ingesteld, de stappen nodigen uit om te kiezen.
+    const kanVerder = eerder?.ronde != null && !eerder.af;   // een spel dat af is, bied je niet meer aan
     const STAPPEN = [['namen', 'Spelers'],
       ['cadeaus', 'Cadeautjes'], ...(window.__afstand ? [['telefoon', 'Afstandsbediening']] : []), ['klaar', 'Klaar']];
     const KOP = {
       namen: ['Wie spelen er mee?', 'Vul de namen in zoals jullie aan tafel zitten, met de klok mee, de jongste eerst. Sleep aan het nummer om te verschuiven.'],
-      cadeaus: ['Hoeveel cadeautjes?', 'Iedereen neemt ingepakte cadeautjes mee. Hoeveel hangt af van met hoeveel jullie zijn.'], telefoon: ['Een telefoon als afstandsbediening?', ''], klaar: ['Alles klaar', ''],
+      cadeaus: ['Hoeveel cadeautjes?', 'Iedereen neemt ingepakte cadeautjes mee. Hoeveel hangt af van met hoeveel jullie zijn.'], telefoon: ['Telefoon als afstandsbediening', ''], klaar: ['Alles klaar', ''],
     };
     const el = toon(`<div class="kaart namen-kaart opzet" data-stap="namen">
         <div class="boventitel">Sinterklaasspel</div>
@@ -292,9 +315,10 @@
         <div class="knoppen">
           <button class="knop stil" id="vorige">Vorige</button>
           <button class="knop stil" id="volgende">Volgende</button>
-          <button class="knop hoofd" id="begin">Begin het spel</button>
+          ${kanVerder ? '<button class="knop hoofd" id="verder">Verder met het vorige spel</button>' : ''}
+          <button class="knop ${kanVerder ? 'stil' : 'hoofd'}" id="begin">Begin het spel</button>
         </div>
-        <div class="opzet-links">${eerder?.ronde != null ? '<button type="button" class="hand-link" id="verder">Verder met het vorige spel</button>' : ''}<button type="button" class="hand-link" id="hand">Hoe werkt het?</button><button type="button" class="hand-link" id="inst">Instellingen</button></div>
+        <div class="opzet-links"><button type="button" class="hand-link" id="hand">Hoe werkt het?</button><button type="button" class="hand-link" id="inst">Instellingen</button></div>
       </div>`, 'sluier');
     el.then(el => {
       const lijst = el.querySelector('#namen');
@@ -324,9 +348,11 @@
       const onthoud = () => { try { localStorage.setItem(CONCEPT, JSON.stringify({
         namen: [...lijst.querySelectorAll('input.naam')].map(i => i.value.trim()),
         jokers: [...lijst.querySelectorAll('.naam-rij')].filter(r => r.querySelector('.joker.aan')).map(r => r.querySelector('input').value.trim()).filter(Boolean) })); } catch {} };
-      lijst.addEventListener('input', onthoud);
+      // altijd één lege rij onderaan, en minstens twee rijen: zo is zichtbaar waar de volgende speler komt (Enter was de enige manier)
+      const zorgLeeg = () => { while (lijst.children.length < 2 || lijst.lastElementChild.querySelector('.naam').value.trim()) rij(); };
+      lijst.addEventListener('input', () => { zorgLeeg(); onthoud(); });
       lijst.addEventListener('click', e => { if (e.target.closest('.joker')) setTimeout(onthoud, 0); });
-      namen.forEach(n => rij(n));
+      namen.filter(Boolean).forEach(n => rij(n)); zorgLeeg();
       // volgorde veranderen: rij slepen aan het nummer, of Alt + pijl omhoog/omlaag in een naam
       lijst.addEventListener('pointerdown', e => {
         const greep = e.target.closest('.nr'); if (!greep) return;
@@ -339,7 +365,7 @@
           rijen.indexOf(r) < rijen.indexOf(doel) ? doel.after(r) : lijst.insertBefore(r, doel);
           nummer();
         };
-        const los = () => { r.classList.remove('sleept'); lijst.classList.remove('slepen'); removeEventListener('pointermove', beweeg); removeEventListener('pointerup', los); removeEventListener('pointercancel', los); };
+        const los = () => { zorgLeeg(); r.classList.remove('sleept'); lijst.classList.remove('slepen'); removeEventListener('pointermove', beweeg); removeEventListener('pointerup', los); removeEventListener('pointercancel', los); };
         addEventListener('pointermove', beweeg); addEventListener('pointerup', los); addEventListener('pointercancel', los);
       });
       lijst.addEventListener('keydown', e => {
@@ -348,7 +374,7 @@
           const r = e.target.closest('.naam-rij');
           if (e.key === 'ArrowUp' && r.previousElementSibling) lijst.insertBefore(r, r.previousElementSibling);
           if (e.key === 'ArrowDown' && r.nextElementSibling) lijst.insertBefore(r.nextElementSibling, r);
-          nummer(); e.target.focus(); return;
+          nummer(); zorgLeeg(); e.target.focus(); return;
         }
         if (e.key !== 'Enter' || !e.target.matches('input')) return;
         e.preventDefault(); e.stopPropagation();
@@ -359,16 +385,21 @@
       });
       lijst.addEventListener('focusout', () => setTimeout(() => {   // lege rijen opruimen (min. 2 houden)
         const rijen = [...lijst.querySelectorAll('.naam-rij')];
-        rijen.forEach(r => { const inp = r.querySelector('input');
+        rijen.slice(0, -1).forEach(r => { const inp = r.querySelector('input');   // de lege rij onderaan blijft
           if (!inp.value.trim() && document.activeElement !== inp && lijst.children.length > 2) r.remove(); });
-        nummer();
+        zorgLeeg(); nummer();
       }, 0));
       setTimeout(() => lijst.querySelector('input').focus(), 300);
-      el.querySelector('#begin').addEventListener('click', () => {
-        const spelers = [...lijst.querySelectorAll('input.naam')].map(i => i.value.trim()).filter(Boolean);
-        if (spelers.length < 2) { naarStap('namen'); el.querySelector('#melding').textContent = 'Er zijn minstens twee spelers nodig.'; return; }
+      el.querySelector('#begin').addEventListener('click', e => {
+        const spelers = spelersNu(), knop = e.currentTarget, meld = t => { naarStap('namen'); el.querySelector('#melding').textContent = t; };
+        if (spelers.length < 2) return meld('Er zijn minstens twee spelers nodig.');
+        if (new Set(spelers.map(s => s.toLocaleLowerCase())).size < spelers.length) return meld('Twee spelers heten hetzelfde. Zet er een letter achter.');
+        // er ligt nog een spel: eerst 'Zeker?', en bevestigen kan alleen met een echte klik (e.detail > 0), zodat Enter het vorige spel nooit per ongeluk wist
+        if (kanVerder && ((knop.dataset.zeker && e.detail === 0) || !zeker(knop, 'Zeker? Het vorige spel vervalt'))) return;
         stand = { spelers, jokerRecht: jokerNamen(), ronde: null, beurt: 0, stapel: null, klokEind: null, begon: Date.now() };   // begon: o.a. voor het lieveheersbeestje
-        bewaar(); naarRonde(0);
+        bewaar();
+        const sec = aftelSeconden();
+        if (sec > 0) aftellen(sec, () => naarRonde(0)); else naarRonde(0);
       });
       el.querySelector('#inst').addEventListener('click', () => window.__instellingen.open());
       el.querySelector('#hand').addEventListener('click', () => window.__handleiding?.());
@@ -379,7 +410,7 @@
         // nieuwe volgorde (of namen) overnemen; wie aan de beurt was blijft aan de beurt
         const nu = eerder.spelers[eerder.beurt % eerder.spelers.length];
         const spelers = [...lijst.querySelectorAll('input.naam')].map(i => i.value.trim()).filter(Boolean);
-        stand = eerder;
+        stand = eerder; tijdOm = !!stand.om; stand.ronde = Math.min(stand.ronde, S.rondes.length - 1);   // de klok was al om; of de ronde is intussen uit de instellingen gehaald
         if (spelers.length >= 2) { stand.spelers = spelers; stand.beurt = Math.max(0, spelers.indexOf(nu)); }
         stand.jokerRecht = jokerNamen(); bewaar(); tekenRegie(); beurt();
       });
@@ -391,16 +422,26 @@
         const n = spelersNu().length;
         if (k === 'cadeaus') return `<table class="stap-tabel">   <!-- Daniel, 28 nov: geen uitkomst op basis van half ingevulde namen, gewoon de vuistregel -->
             ${[['2 tot 4 spelers', 5], ['5 tot 7 spelers', 4], ['8 spelers of meer', 3]].map(([wie, n]) => `<tr><th>${wie}</th><td>${n} cadeautjes per persoon</td></tr>`).join('')}</table>`;
-        if (k === 'telefoon') return `<p class="stap-tekst">De dobbelstenen rollen altijd hier op het scherm. Met een telefoon als afstandsbediening hoeft niemand naar de computer: vasthouden om te schudden, loslaten om te gooien.</p>
-          <div class="knoppen"><button type="button" class="knop stil" data-open="afstand">${window.__afstand?.verbonden ? 'Telefoon is verbonden' : 'Telefoon koppelen'}</button></div>
-          <p class="stap-klein">Niet nodig? Dan gooi je met de spatiebalk.</p>`;
+        if (k === 'telefoon') return `<div class="afstand-vak stap-telefoon"></div>`;   // QR meteen in beeld (Daniel, 29 nov: de tekst met losse knop was rommelig)
         if (k === 'klaar') return `<dl class="stap-overzicht">
             <dt>Spelers</dt><dd>${n >= 2 ? spelersNu().map(esc).join(', ') : '<i>nog geen twee namen</i>'}</dd>
             ${n >= 2 ? `<dt>Cadeautjes</dt><dd>${perPersoon(n)} per persoon, samen ${n * perPersoon(n)}</dd>` : ''}
             ${window.__afstand?.verbonden ? '<dt>Afstandsbediening</dt><dd>telefoon verbonden</dd>' : ''}</dl>
-          <p class="stap-klein">Zelf opdrachten bedenken of aanpassen? Dat kan bij <button type="button" class="tekst-link" data-open="inst">Instellingen</button>, onder Sint zegt.</p>`;
+          <div class="klok-invoer aftel-invoer" data-soort="${aftelInstelling().soort}">Het spel begint
+            <select id="aftel-soort">${[['meteen', 'meteen'], ['na', 'na'], ['om', 'om']].map(([w, t]) => `<option value="${w}"${aftelInstelling().soort === w ? ' selected' : ''}>${t}</option>`).join('')}</select>
+            <span class="alleen-na"><input type="number" id="aftel" min="1" max="180" value="${aftelInstelling().min}"> minuten</span>
+            <span class="alleen-om"><input type="time" id="aftel-om" value="${aftelInstelling().om}"> uur</span></div>
+          <p class="stap-klein">Bij aftellen komt er een grote klok in beeld.</p>
+          <p class="stap-klein">Eigen opdrachten maak je bij <button type="button" class="tekst-link" data-open="inst">Instellingen</button>.</p>`;
         return '';
       }
+      const aftelBewaar = e => {
+        if (!['aftel', 'aftel-om', 'aftel-soort'].includes(e.target.id)) return;
+        const v = el.querySelector('.aftel-invoer');
+        const i = { soort: v.querySelector('#aftel-soort').value, min: Math.max(1, Math.min(180, Math.round(+v.querySelector('#aftel').value || 1))), om: v.querySelector('#aftel-om').value || '' };
+        v.dataset.soort = i.soort; try { localStorage.setItem(AFTEL, JSON.stringify(i)); } catch {}
+      };
+      el.addEventListener('input', aftelBewaar); el.addEventListener('change', aftelBewaar);
       function naarStap(k) {
         stapNu = k; const i = STAPPEN.findIndex(s => s[0] === k), volgende = STAPPEN[i + 1];
         el.dataset.stap = k; el.querySelector('#melding').textContent = '';
@@ -410,13 +451,16 @@
         lijst.classList.toggle('met-stem', S.stem !== false && k === 'namen');   // uitspraak subtiel bij de namen (Daniel, 28 nov), geen eigen stap
         lijst.classList.toggle('geen-jokers', k !== 'jokers');
         el.querySelector('#stap-blok').innerHTML = blok(k);
+        const tv = el.querySelector('.stap-telefoon'); if (tv) window.__afstand?.vulIn(tv, false, true);
         el.querySelectorAll('.stappen [data-naar]').forEach((b, j) => { b.classList.toggle('nu', j === i); b.classList.toggle('gedaan', j < i); });
         // weinig knoppen tegelijk (Daniel, 28 nov): eerste stap Volgende + Begin; daartussen Vorige + Volgende; laatste Vorige + Begin.
         // Verder spelen, Handleiding en Instellingen staan alleen op de eerste stap.
         const eerste = i === 0, laatste = !volgende;
         el.querySelector('#vorige').hidden = eerste;
         const v = el.querySelector('#volgende'); v.hidden = laatste; v.classList.toggle('hoofd', !eerste); v.classList.toggle('stil', eerste);
-        el.querySelector('#begin').hidden = !eerste && !laatste;
+        const b = el.querySelector('#begin'), vk = el.querySelector('#verder'); b.hidden = !eerste && !laatste; if (vk) vk.hidden = !eerste;
+        b.classList.toggle('hoofd', !vk || laatste); b.classList.toggle('stil', !!vk && !laatste);
+        if (huidig === el) hoofdKnop = eerste ? vk || b : laatste ? b : v;   // Enter volgt de hoofdknop van deze stap (was altijd 'Begin het spel', ook waar die verborgen is)
         el.querySelector('.opzet-links').hidden = !eerste;
         if (k === 'namen') setTimeout(() => lijst.querySelector('input')?.focus(), 50);
       }
@@ -436,14 +480,15 @@
 
   // ---------- 2. ronde-intro ----------
   function ruimOp() {   // lopende worp of open boek netjes afbreken (bij ronde wisselen)
-    dobbelt = false; dobbelEl.classList.remove('aan'); sintOpzij(false); sint.kijkTerug(); dobbelEl.blur(); window.focus();
-    stopKaraoke();
+    dobbelt = false; wachtOpGooi = false; afbreek++; clearTimeout(schudMax); clearTimeout(noodTimer);   // wachtOpGooi uit: anders haalde spatie of de telefoon het ronde-intro weg en begon de ronde zonder klok
+    dobbelEl.classList.remove('aan'); sintOpzij(false); sint.kijkTerug(); dobbelEl.blur(); window.focus();
+    stopKaraoke(); stopMinispel(); tikLus.stop(); stoelStop();
     if (sint.toestand === 'lezen') sint.sluiten();
   }
   async function naarRonde(i) {
     ruimOp();
     if (i >= S.rondes.length) return einde();
-    stand.ronde = i; stand.beurt = 0; stand.richting = 1; stand.slaOver = false; stand.klokEind = null; stand.gedaan = 0; tijdOm = false; bewaar(); tekenRegie();
+    stand.ronde = i; stand.beurt = 0; stand.richting = 1; stand.slaOver = false; stand.klokEind = null; stand.om = false; stand.timerMinuten = null; stand.gedaan = 0; tijdOm = false; bewaar(); tekenRegie();
     const r = ronde();
     window.__geluid?.speel('ronde');
     const el = await toon(`<div class="kaart">
@@ -465,9 +510,14 @@
   }
 
   // ---------- 3. een beurt ----------
+  function stenenWeg() { if (dobbelt) return; dobbelEl.classList.remove('aan'); sintOpzij(false); }
   async function beurt() {
+    stenenWeg();   // de stenen van de vorige worp gaan pas nu weg
     if (tijdOm) return einde();
     const r = ronde();
+    if (stand.ronde === S.rondes.length - 1) eindKlaar();
+    // vangnet: een ronde met klok waar de klok niet loopt (bv. 'Verder' na herladen op het introscherm) krijgt hem alsnog
+    if (r.timerMinuten && !stand.klokEind) { stand.klokEind = Date.now() + (stand.timerMinuten || r.timerMinuten) * 60000; bewaar(); }
     if (!r.dobbel) {
       const el = await toon(`<div class="wie">${esc(speler())}</div>
         <div class="actie">${esc(vul(r.beurt))}</div>
@@ -501,14 +551,21 @@
     p.classList.remove('gooit');
     maskerTimer = setTimeout(() => p.classList.remove('masker'), (sint.BOEK?.zoomDuur || 1400) + 100);
   }
-  let schudTimer = null, schudt = false, kijkTimer = null, naOpElkaar = false;
+  let schudTimer = null, schudt = false, kijkTimer = null, naOpElkaar = false, schudMax = null, noodTimer = null;
   let ingeschoven = true, wilSchudden = false, inschuifTimer = null;   // gooien kan pas als de stenen helemaal in beeld staan
   function begin() { if (!dobbelt || schudt) return;
     if (!ingeschoven) { wilSchudden = true; return; }               // nog vastgehouden als ze binnen zijn: dan begint het schudden
-    schudt = true;
+    schudt = true; clearTimeout(schudMax); schudMax = setTimeout(laatLos, 8000);   // komt het loslaten (van de telefoon) nooit aan, dan gooit hij na 8 s zelf
     if (naOpElkaar) { naOpElkaar = false; sint.kijkLinks(); }   // na de schrik weer naar de stenen kijken
     D()?.startGeluid(); D()?.startSchud(); }
-  function laatLos() { clearTimeout(schudTimer); wilSchudden = false; if (schudt) { schudt = false; D()?.loslaten(); } }
+  function laatLos() { clearTimeout(schudTimer); clearTimeout(schudMax); wilSchudden = false; if (schudt) { schudt = false; D()?.loslaten(); clearTimeout(noodTimer); noodTimer = setTimeout(noodworp, 15000); } }
+  // noodworp: start de dobbelsteenpagina niet, of komt er 15 s na het loslaten geen uitslag, dan trekt het spel zelf de ogen
+  // en gaat het verder langs dezelfde weg als een echte worp (een echte uitslag die daarna nog komt, telt niet meer: dobbelt is uit)
+  function noodworp() {
+    if (!dobbelt) return;
+    const ogen = Array.from({ length: ronde().stenen === 2 ? 2 : 1 }, () => 1 + Math.floor(Math.random() * 6));
+    worp({ totaal: ogen.reduce((a, b) => a + b), ogen });
+  }
   // de gooi-uitleg alleen in de eerste ronde van een nieuw spel, tot iedereen één keer gegooid heeft
   const gooiUitleg = () => '';   // uitleg over schudden en gooien staat niet meer in beeld (Daniel, 24 nov)
   // worplijst op de boekenkast: wat je in deze ronde allemaal kunt gooien (alleen in beeld als de Sint opzij schuift)
@@ -526,6 +583,7 @@
   async function dobbelen(vasthouden = false) {
     if (dobbelt) return;
     if (tijdOm) return einde();
+    sint.haast(dobbelEl, document.querySelector('.kamer'));
     vulWorplijst();
     dobbelt = true; wachtOpGooi = false; naOpElkaar = false;
     ingeschoven = false; wilSchudden = false;
@@ -546,6 +604,38 @@
     weg(); await wacht(750); if (!dobbelt) return;
     await toon(`<span class="padje gooi"></span>${esc(speler())} gooit${gooiUitleg()}`, 'label-boven');
     dobbelEl.classList.add('aan');
+    if (!D()) { clearTimeout(noodTimer); noodTimer = setTimeout(() => { if (!D()) noodworp(); }, 4000); }   // 4 s: een dobbelsteen die nog laadt krijgt eerst de kans
+  }
+  // een worp: van de dobbelsteenpagina, of de noodworp
+  async function worp(detail) {
+    if (!dobbelt) return;
+    dobbelt = false; schudt = false; clearTimeout(noodTimer);
+    const mijn = afbreek, ogen = detail.totaal; laatsteOgen = detail.ogen;
+    markeerWorp(ogen);                         // het gegooide getal licht op in de worplijst
+    window.__geluid?.speel('getal');
+    sintZeg('worp', { getal: ogen });          // de Sint zegt het getal, elke keer anders
+    stand.worpen = (stand.worpen || 0) + 1;    // beurten tellen (spreiding van lievelingsopdrachten en grote nummers)
+    if (!(stand.gegooid || []).includes(speler())) stand.gegooid = [...(stand.gegooid || []), speler()];   // wie al eens gooide (uitleg op de telefoon alleen de eerste keer)
+    if (D()) D().slot = true;                  // één worp per beurt: niet meteen nog eens gooien
+    const boekt = ['lootje', 'lootje-samen', 'vraag', 'pong'].includes(ronde().acties[ogen]);   // deze worp leidt naar het boek
+    if (boekt) sint.boekStraks?.();   // zo meteen het boek: niet gaan rondkijken, klaarzitten
+    sint.kijkTerug();                          // de Sint kijkt al terug naar de spelers terwijl iedereen de uitslag ziet
+    // Daniel (29 nov): de stenen verdwenen te vroeg. Gewone uitslag: ze blijven liggen tot de volgende beurt (stenenWeg in beurt());
+    // naar het boek: iets langer laten liggen, dan schuift de Sint terug naar het midden.
+    await wacht(boekt ? 2800 : 1900);
+    if (mijn !== afbreek) return;   // intussen is de ronde gewisseld: deze uitslag vervalt
+    if (boekt) stenenWeg();
+    if (boekt) {   // het deuntje van het boek klinkt zodra de camera weer bij de Sint in het midden is; de muziek is dan net uitgefade (Daniel, 28 nov)
+      const terug = sint.BOEK?.zoomDuur || 1400;                       // zo lang doet de camera erover
+      // De muziek gaat nu al uit en blijft uit tot het boek weer dicht is: eerst het deuntje, dan de lus onder het boek
+      // (geluid.js). Eerder kwam ze na het deuntje even terug, vlak voordat het boek open lag (Daniel hoorde dat).
+      window.__muziek?.boek?.(true);
+      setTimeout(() => window.__geluid?.speel('boek'), terug);
+      setTimeout(() => { if (!window.__geluid?.lus?.aan && sint.toestand === 'rust') window.__muziek?.boek?.(false); }, 25000);   // vangnet: ging het boek toch niet open, dan komt de muziek terug
+    }
+    dobbelEl.blur(); window.focus();           // toetsen weer naar het spel
+    await wacht(500);
+    if (mijn === afbreek) uitkomst(ogen);
   }
   dobbelEl.addEventListener('load', () => {
     // Enter in de dobbelsteen (als die focus heeft) telt ook voor het spel
@@ -553,56 +643,32 @@
     // stenen bleven op elkaar liggen: worp telt niet, zelfde speler gooit opnieuw
     dobbelEl.contentWindow.addEventListener('opnieuw', () => {
       if (!dobbelt) return;
-      schudt = false;
+      schudt = false; clearTimeout(noodTimer);
       sint.kijkTerug(); sint.reageer('tuit'); naOpElkaar = true;   // schrikgezichtje: de stenen blijven op elkaar liggen
       const l = huidig?.classList.contains('label-boven') ? huidig : null;
       if (l) l.innerHTML = `<span class="padje gooi"></span>Op elkaar! ${esc(speler())}, gooi opnieuw${gooiUitleg()}`;
     });
-    dobbelEl.contentWindow.addEventListener('worp', async e => {
-      if (!dobbelt) return;
-      dobbelt = false; schudt = false;
-      const ogen = e.detail.totaal; laatsteOgen = e.detail.ogen;
-      markeerWorp(ogen);                         // het gegooide getal licht op in de worplijst
-      window.__geluid?.speel('getal');
-      sintZeg('worp', { getal: ogen });          // de Sint zegt het getal, elke keer anders
-      stand.worpen = (stand.worpen || 0) + 1;    // beurten tellen (spreiding van lievelingsopdrachten en grote nummers)
-      if (!(stand.gegooid || []).includes(speler())) stand.gegooid = [...(stand.gegooid || []), speler()];   // wie al eens gooide (uitleg op de telefoon alleen de eerste keer)
-      if (D()) D().slot = true;                  // één worp per beurt: niet meteen nog eens gooien
-      const boekt = ['lootje', 'lootje-samen', 'vraag', 'pong'].includes(ronde().acties[ogen]);   // deze worp leidt naar het boek
-      if (boekt) sint.boekStraks?.();   // zo meteen het boek: niet gaan rondkijken, klaarzitten
-      sint.kijkTerug();                          // de Sint kijkt al terug naar de spelers terwijl iedereen de uitslag ziet
-      await wacht(1900);
-      dobbelEl.classList.remove('aan'); sintOpzij(false);
-      if (boekt) {   // het deuntje van het boek klinkt zodra de camera weer bij de Sint in het midden is; de muziek is dan net uitgefade (Daniel, 28 nov)
-        const terug = sint.BOEK?.zoomDuur || 1400;                       // zo lang doet de camera erover
-        // De muziek gaat nu al uit en blijft uit tot het boek weer dicht is: eerst het deuntje, dan de lus onder het boek
-        // (geluid.js). Eerder kwam ze na het deuntje even terug, vlak voordat het boek open lag (Daniel hoorde dat).
-        window.__muziek?.boek?.(true);
-        setTimeout(() => window.__geluid?.speel('boek'), terug);
-        setTimeout(() => { if (!window.__geluid?.lus?.aan && sint.toestand === 'rust') window.__muziek?.boek?.(false); }, 25000);   // vangnet: ging het boek toch niet open, dan komt de muziek terug
-      }
-      dobbelEl.blur(); window.focus();           // toetsen weer naar het spel
-      await wacht(500);
-      uitkomst(ogen);
-    });
+    dobbelEl.contentWindow.addEventListener('worp', e => worp(e.detail));
   });
   // spatie in het hoofdvenster doorgeven aan de dobbelsteen
   // drukeffect: het padvierkantje op het scherm reageert als je de pad (of toets) indrukt
   const flits = el => { if (!el) return; el.classList.remove('druk'); void el.offsetWidth; el.classList.add('druk'); setTimeout(() => el.classList.remove('druk'), 500); };
   const gooiIn = v => document.body.classList.toggle('gooi-in', v);   // roze vierkantje blijft ingedrukt zolang je vasthoudt
   addEventListener('keydown', toets);
+  const klikHoofd = () => { if (!hoofdKnop || performance.now() - hoofdSinds < NET_ERBIJ) return; flits(hoofdKnop); hoofdKnop.click(); };   // Enter, pad en telefoon: zelfde wachttijd als de muis
   function toets(e) {
-    if (window.__instellingen?.isOpen || e.target.closest?.('input, textarea, select')) return;
+    if (window.__instellingen?.isOpen || document.querySelector('.waarschuw') || e.target.closest?.('input, textarea, select')) return;   // .waarschuw: Enter hoort bij dat venster, niet bij het spel eronder
+    if (e.key === 'Escape' && minispelEl) return minispelEl.querySelector('.knop')?.click();   // Sla over (vraagt zelf 'Zeker?')
     const pijl = { ArrowUp: 'op', ArrowDown: 'neer', ArrowLeft: 'links', ArrowRight: 'rechts' }[e.code];
     if (minispelEl && !hoofdKnop && minispelSoort === 'pong') { const k = PONG_TOETS[e.code]; if (k) { e.preventDefault(); if (!e.repeat) naarPong(k, true); return; } }
     else if (minispelEl && !hoofdKnop && pijl) { e.preventDefault(); return naarMinispel(pijl); }
     if (e.code === 'Space' && !e.repeat && (dobbelt || wachtOpGooi)) { e.preventDefault(); gooiIn(true); flits(hoofdKnop); if (!dobbelt) dobbelen(); begin(); }
-    else if (e.key === 'Enter' && hoofdKnop && !dobbelt) { e.preventDefault(); flits(hoofdKnop); hoofdKnop.click(); }
+    else if (e.key === 'Enter' && hoofdKnop && !dobbelt) { e.preventDefault(); if (!e.repeat) klikHoofd(); }
   }
   addEventListener('keyup', e => { if (minispelSoort === 'pong' && PONG_TOETS[e.code]) return naarPong(PONG_TOETS[e.code], false); if (e.code === 'Space') { gooiIn(false); laatLos(); } });
   // ---------- pad / afstandsbediening (ingesteld onder Instellingen > Bediening) ----------
   window.__bediening?.luister(x => {
-    if (window.__instellingen?.isOpen) return;
+    if (window.__instellingen?.isOpen || document.querySelector('.waarschuw')) return;
     const b = S.bediening || {};
     const A = x.sig.startsWith('afstand:') ? x.sig.slice(8) : null;   // knop op de telefoon
     const is = n => (b[n] && x.sig === b[n].sig) || A === n;
@@ -620,11 +686,12 @@
       if (d) naarMinispel(d);
       return;
     }
+    if (A === 'muziek') { if (x.in && stoel.actief) stoelKnop(); return; }   // stoelendans: muziek aan/pauze (alleen op de telefoon)
     if (is('gooi')) {
       if (!x.in) { gooiIn(false); return laatLos(); }
       if (dobbelt || wachtOpGooi) { gooiIn(true); flits(hoofdKnop); if (!dobbelt) dobbelen(); begin(); }
-      else if (hoofdKnop) { flits(hoofdKnop); hoofdKnop.click(); }   // tikken = Volgende / verder
-    } else if (is('volgende') && x.in && hoofdKnop && !dobbelt) { flits(hoofdKnop); hoofdKnop.click(); }
+      else klikHoofd();   // tikken = Volgende / verder
+    } else if (is('volgende') && x.in && !dobbelt) klikHoofd();
     else if (x.in) {   // meerkeuze: pads voor antwoord A t/m D
       const i = [0, 1, 2, 3].find(n => is('antwoord-' + n));
       const k = i !== undefined && huidig?.querySelector(`[data-a="${i}"]`);
@@ -641,6 +708,55 @@
   const somHtml = () => laatsteOgen.length > 1
     ? `<div class="som">${isDubbel() ? 'Dubbel! &nbsp;' : ''}${laatsteOgen.join(' + ')}</div>` : '';
   const verderTekst = () => isDubbel() ? `${esc(speler())} gooit nog een keer` : 'Volgende';
+
+  // ---------- stoelendans: muziekknop (Daniel, 29 nov) ----------
+  // Bij de stoelendans-worp krijgt de afstandsbediening (niet het grote scherm, Daniel 29 nov) een muziekknop: eerste druk = het nummer begint (strakke lus), nog eens = pauze,
+  // nog eens = verder waar het was. Bij Volgende stopt het. Web Audio, zodat de lus zonder gaatje doorloopt (een <audio loop>
+  // hapert op de naad). De achtergrondmuziek duikt zolang de stoelendans speelt.
+  const STOEL_MUZIEK = window.__thema === 'kerst' ? null : 'geluid/stoelendans.mp3';   // kerst: eigen nummer volgt (Daniel maakt het)
+  const isStoelendans = t => /^(Stoelendans|Arrenslee)!/.test(t || '');
+  const stoel = { ctx: null, buf: null, bron: null, gain: null, start: 0, pos: 0, lusIn: 0, lusUit: 0, speelt: false, actief: false, bezig: false };
+  async function stoelLaad() {
+    if (stoel.buf || !STOEL_MUZIEK) return stoel.buf;
+    stoel.ctx = stoel.ctx || new AudioContext();
+    const b = await stoel.ctx.decodeAudioData(await (await fetch(STOEL_MUZIEK)).arrayBuffer());
+    // stilte die de mp3-codering aan begin en eind toevoegt, valt buiten de lus
+    const d = b.getChannelData(0), drempel = 1e-3;
+    let i = 0; while (i < d.length && Math.abs(d[i]) < drempel) i++;
+    let j = d.length - 1; while (j > i && Math.abs(d[j]) < drempel) j--;
+    stoel.lusIn = i / b.sampleRate; stoel.lusUit = (j + 1) / b.sampleRate;
+    return (stoel.buf = b);
+  }
+  const stoelVolume = () => Math.min(1.2, .7 * (window.__muziek?.niveau ?? 50) / 50);
+  const stoelLabel = () => stoel.speelt ? 'Pauze' : stoel.pos > 0 ? 'Verder dansen' : 'Muziek';
+  async function stoelSpeel() {
+    if (!(await stoelLaad())) return;
+    if (stoel.ctx.state === 'suspended') await stoel.ctx.resume();
+    if (!stoel.actief) return;   // tijdens het laden al op Volgende gedrukt
+    const lengte = stoel.lusUit - stoel.lusIn;
+    stoel.gain = stoel.ctx.createGain(); stoel.gain.gain.value = stoelVolume(); stoel.gain.connect(stoel.ctx.destination);
+    const s = stoel.ctx.createBufferSource(); s.buffer = stoel.buf; s.loop = true; s.loopStart = stoel.lusIn; s.loopEnd = stoel.lusUit;
+    s.connect(stoel.gain); s.start(0, stoel.lusIn + (stoel.pos % lengte));
+    stoel.bron = s; stoel.start = stoel.ctx.currentTime - stoel.pos; stoel.speelt = true;
+    window.__muziek?.duik(true);
+  }
+  function stoelPauze() {
+    if (!stoel.speelt) return;
+    stoel.pos = stoel.ctx.currentTime - stoel.start;
+    // heel kort uitfaden, anders klikt het
+    const g = stoel.gain, s = stoel.bron, nu = stoel.ctx.currentTime;
+    g.gain.setValueAtTime(g.gain.value, nu); g.gain.linearRampToValueAtTime(0, nu + .06); s.stop(nu + .07);
+    stoel.bron = null; stoel.speelt = false;
+  }
+  function stoelStop() {   // bij Volgende: helemaal klaar, de volgende stoelendans begint weer vooraan
+    const was = stoel.speelt || stoel.pos > 0;
+    stoelPauze(); stoel.pos = 0; stoel.actief = false;
+    if (was) window.__muziek?.duik(false);
+  }
+  async function stoelKnop() {   // één tegelijk: twee keer drukken terwijl het nummer nog laadt gaf twee lussen, waarvan er één niet meer te stoppen was
+    if (stoel.bezig) return; stoel.bezig = true;
+    try { if (stoel.speelt) stoelPauze(); else await stoelSpeel(); } catch {} finally { stoel.bezig = false; }
+  }
 
   async function uitkomst(ogen) {
     kiesIemand();
@@ -666,6 +782,7 @@
       <div class="actie">${esc(actieTekst)}</div>
       <div class="knoppen"><button class="knop hoofd">${verderTekst()}</button></div>`, 'balk');
     el.querySelector('.hoofd').addEventListener('click', volgende);
+    if (isStoelendans(actieTekst) && STOEL_MUZIEK) { stoel.actief = true; stoelLaad().catch(() => {}); }   // de muziekknop zit op de afstandsbediening
   }
 
   const LEESTIJD = 0;   // vervallen (27 nov): het boek gaat meteen open; was   // ms dat de balk "Eens kijken wat hier staat voor..." minstens in beeld is voordat het boek opengaat
@@ -674,17 +791,26 @@
     // de tekst staat bovenin, zodat het boek onderin vrij blijft: de Sint slaat het meteen open, er is geen wachttijd meer om te lezen
     await toon(`${ogen} &middot; Het Grote Boek<small>Eens kijken wat hier staat voor ${samen ? `${esc(naam)} en ${esc(iemand)}` : esc(naam)}&hellip;</small>`, 'label-boven label-boek');
     zegHardop(`Eens kijken wat hier staat voor ${samen ? `${naam} en ${iemand}` : naam}…`);
-    while (sint.toestand !== 'rust') await wacht(50);
+    const mijn = afbreek;
+    await wachtOpRust();
+    if (mijn !== afbreek) return;   // intussen is de ronde gewisseld
     const tekst = trekLootje(soort), extra = await boekExtra(laatsteBron);
     // de regel bovenin blijft staan tot de camera het boek in duikt
-    const kijk = setInterval(() => { if (sint.toestand === 'lezen' || document.getElementById('podium').classList.contains('ingezoomd')) { weg(); clearInterval(kijk); } }, 60);
-    await sint.lees(tekst, { wie: samen ? `voor ${naam} en ${iemand}, samen` : 'voor ' + naam, ...extra });
+    const kijk = setInterval(() => { if (sint.toestand === 'lezen' || document.getElementById('podium').classList.contains('ingezoomd')) { if (mijn === afbreek) weg(); clearInterval(kijk); } }, 60);
+    const gelezen = await sint.lees(tekst, { wie: samen ? `voor ${naam} en ${iemand}, samen` : 'voor ' + naam, ...extra });
     clearInterval(kijk);
+    if (mijn !== afbreek) return sint.sluiten();   // ronde gewisseld terwijl het boek openging: weer dicht, het introscherm blijft staan
     // beloning: opdracht zonder cadeau erin levert (per ronde instelbaar) toch iets op; niet bij vragen, die hebben winst/verlies
     const bel = ronde()?.beloning?.trim();
     const minispel = laatsteBron?.minispel || null;
-    const beloning = gevolgen(laatsteBron, bel && !extra.vraag && !minispel && !/cadeau|kado|pakje/i.test(tekst) ? samenLoon(hoofdletter(vul(bel)), samen) : '', extra.vraag || minispel);
+    const beloning = gevolgen(laatsteBron, bel && !extra.vraag && !minispel && !(window.lootjeCodes(laatsteBron || tekst).vanaf >= 2 && /cadeau|kado|pakje/i.test(tekst)) ? samenLoon(hoofdletter(vul(bel)), samen) : '', extra.vraag || minispel);
+    if (gelezen === false) return inBalk(extra.kop || sint.BOEK.kop, tekst + (extra.vraag ? ' ' + extra.vraag.opties.filter(a => a.trim()).join(' / ') : '') + (beloning ? ' ' + beloning.replace(/\n/g, ' ') : ''), verderTekst(), volgende);
     await naLezen(laatsteVideo, async () => { await wacht(1800); volgende(); }, naam, extra.vraag, beloning, minispel, laatsteBron?.timer || 0);
+  }
+  // nooduitgang: het boek kon niet open (de figuur zit vast in een video die niet laadt). Dan de tekst in de balk, zodat het spel doorloopt.
+  async function inBalk(kop, tekst, knop, daarna) {
+    const el = await toon(`<div class="wie">${esc(kop)}</div><div class="actie">${esc(tekst)}</div><div class="knoppen"><button class="knop hoofd">${knop}</button></div>`, 'balk');
+    el.querySelector('.hoofd').addEventListener('click', daarna, { once: true });
   }
   // Wat een opdracht oplevert (Daniel, 28 nov): bij elke opdracht kan in Instellingen staan wat je wint als je hem doet en
   // wat er gebeurt als je hem niet doet of verliest. Staat er niets, dan geldt de beloning van de ronde (rondeTekst), zoals het
@@ -705,7 +831,8 @@
   // knoppen na het voorlezen: (karaoke starten of overslaan,) daarna verder
   async function naLezen(videoBron, daarna, jokerVan, vraag, beloning = '', minispel = null, timer = 0) {
     const bel = beloning ? `<span class="vraag-uitslag">${esc(beloning).replace(/\n/g, '<br>')}</span>` : '';
-    const klaar = async () => { stopKaraoke(); weg(); sint.sluiten(); daarna(); };
+    let af = false;   // één keer: een dubbelklik op Volgende sloeg een speler over
+    const klaar = async () => { if (af) return; af = true; stopKaraoke(); weg(); sint.sluiten(); daarna(); };
     // joker: iedereen mag één keer per avond een opdracht weigeren
     const magJoker = false && jokerVan &&   // joker geschrapt (Daniel, 28 nov: in het spel een beetje flauw); code blijft voor als hij terugkomt
        (stand.jokerRecht || []).includes(jokerVan) && !(stand.jokers || {})[jokerVan];
@@ -729,14 +856,13 @@
         let kop, gevolg;
         if (pong) {
           const w = uit.winnaar === 'links' ? ik : tegen, v = uit.winnaar === 'links' ? tegen : ik;
-          kop = `${w} wint, ${Math.max(...uit.stand)} tegen ${Math.min(...uit.stand)}!`;
-          gevolg = PONG_GEVOLG.replace(/\{winnaar\}/g, w).replace(/\{verliezer\}/g, v);
-          sintZeg('pongEinde', { winnaar: w });
-          sint.reageer('knik');
+          kop = uit.overgeslagen ? 'Overgeslagen.' : `${w} wint, ${Math.max(...uit.stand)} tegen ${Math.min(...uit.stand)}!`;
+          gevolg = PONG_GEVOLG.replace(/\{winnaar\}/g, () => w).replace(/\{verliezer\}/g, () => v);
+          if (!uit.overgeslagen) { sintZeg('pongEinde', { winnaar: w }); sint.reageer('knik'); }
         } else {
           gevolg = uit.gewonnen ? MINISPEL_WINST : MINISPEL_VERLIES;
-          sintZeg(uit.gewonnen ? 'jachtWin' : 'jachtVerlies');
-          kop = uit.gewonnen ? `Gewonnen! ${uit.gegeten} pepernoten.` : `Helaas, ${uit.gegeten} van de ${uit.doel}.`;
+          if (!uit.overgeslagen) sintZeg(uit.gewonnen ? 'jachtWin' : 'jachtVerlies');
+          kop = uit.overgeslagen ? 'Overgeslagen.' : uit.gewonnen ? `Gewonnen! ${uit.gegeten} pepernoten.` : `Helaas, ${uit.gegeten} van de ${uit.doel}.`;
           if (uit.gewonnen) sint.reageer('knik');
         }
         const e2 = await toon(`<span class="vraag-uitslag"><b>${esc(kop)}</b> ${esc(hoofdletter(vul(gevolg)))}</span><button class="knop hoofd">${verderTekst()}</button>`, 'verder-boek');
@@ -805,7 +931,7 @@
         let gestopt = false, vorige = timer;
         const klok = setInterval(() => tik(), 100);
         const tik = () => {
-          if (gestopt) return clearInterval(klok);
+          if (gestopt || huidig !== e2) return clearInterval(klok);   // ook als de ronde intussen gewisseld is
           const rest = Math.max(0, Math.ceil((eind - performance.now()) / 1000));
           if (rest !== vorige) { vorige = rest; vak.textContent = tijdTekst(rest); if (rest > 0 && rest <= dringt) tikLus.snel(); if (rest === 10 && timer >= 20) sintZeg('timerTien'); }
           if (rest <= 0) { clearInterval(klok); tikLus.stop(); vak.textContent = 'Tijd!'; sintZeg('timerOm'); vak.classList.add('om'); tikLus.buzzer(); if (bel) vak.insertAdjacentHTML('afterend', bel); }
@@ -819,6 +945,51 @@
     koppelJoker(el);
     el.querySelector('.hoofd').addEventListener('click', klaar);
   }
+  // ---------- aftellen voordat het spel begint (Daniel, 29 nov) ----------
+  // In de stap Klaar stel je minuten in (0 = meteen). Grote klok in beeld, tikken aan/uit (onthouden), in de laatste minuut
+  // komt de snelle tik erbij, bij nul de buzzer en dan begint ronde 1. 'Nu beginnen' slaat de rest over.
+  const AFTEL = 'cadeauspel-sint-aftel', AFTEL_GELUID = AFTEL + '-geluid';
+  // instelling: { soort: 'meteen' | 'na' | 'om', min: minuten, om: 'UU:MM' } (29 nov: Daniel wilde ook een vaste begintijd)
+  function aftelInstelling() {
+    let i = null; try { i = JSON.parse(localStorage.getItem(AFTEL)); } catch {}
+    if (typeof i === 'number') i = { soort: i > 0 ? 'na' : 'meteen', min: i };   // eerste versie bewaarde alleen minuten
+    const om = /^\d\d:\d\d$/.test(i?.om || '') ? i.om : '';   // 'om' zonder ingevulde tijd telt als meteen
+    return { soort: i?.soort === 'na' || (i?.soort === 'om' && om) ? i.soort : 'meteen', min: Math.max(1, Math.min(180, Math.round(+i?.min || 10))), om };
+  }
+  function aftelSeconden() {   // 0 = meteen beginnen; een tijd die vandaag al voorbij is ook
+    const i = aftelInstelling();
+    if (i.soort === 'na') return i.min * 60;
+    if (i.soort === 'om' && i.om) { const [u, m] = i.om.split(':').map(Number), d = new Date(); d.setHours(u, m, 0, 0); return Math.max(0, Math.round((d - Date.now()) / 1000)); }
+    return 0;
+  }
+  const aftelTekst = n => { const u = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, s2 = String(n % 60).padStart(2, '0'); return u ? `${u}:${String(m).padStart(2, '0')}:${s2}` : `${m}:${s2}`; };
+  async function aftellen(sec, daarna) {
+    let geluid = true; try { geluid = localStorage.getItem(AFTEL_GELUID) !== 'uit'; } catch {}
+    const eind = Date.now() + sec * 1000;
+    const om = aftelInstelling().soort === 'om' ? aftelInstelling().om : '';
+    const el = await toon(`<div class="kaart aftel-kaart"><div class="boventitel">${om ? `Het spel begint om ${om}` : 'Het spel begint over'}</div>
+        <div class="aftel-klok" id="aftel-klok">${aftelTekst(sec)}</div>
+        <div class="knoppen"><button class="knop stil" id="aftel-geluid">${geluid ? 'Geluid uit' : 'Geluid aan'}</button><button class="knop hoofd" id="aftel-nu">Nu beginnen</button></div></div>`, 'sluier');
+    const klokEl = el.querySelector('#aftel-klok');
+    let klaar = false, vorige = -1, laatsteMinuut = false;
+    const rest = () => Math.max(0, Math.ceil((eind - Date.now()) / 1000));
+    const tikAan = () => { tikLus.start().then(() => { if (laatsteMinuut) tikLus.snel(); }); };
+    if (geluid) tikAan();
+    const stop = () => { if (klaar) return; klaar = true; clearInterval(t); tikLus.stop(); weg(); daarna(); };
+    const t = setInterval(() => {
+      const r = rest(); if (r === vorige) return; vorige = r;
+      klokEl.textContent = aftelTekst(r);
+      if (r <= 60 && !laatsteMinuut) { laatsteMinuut = true; klokEl.classList.add('dringt'); if (geluid) tikLus.snel(); }
+      if (r <= 0) { if (geluid) tikLus.buzzer(); stop(); }
+    }, 200);
+    el.querySelector('#aftel-geluid').addEventListener('click', e => {
+      geluid = !geluid; try { localStorage.setItem(AFTEL_GELUID, geluid ? 'aan' : 'uit'); } catch {}
+      e.target.textContent = geluid ? 'Geluid uit' : 'Geluid aan';
+      if (geluid) tikAan(); else tikLus.stop();
+    });
+    el.querySelector('#aftel-nu').addEventListener('click', () => { if (!zeker(el.querySelector('#aftel-nu'), 'Zeker? Nu beginnen')) return; stop(); });
+  }
+
   // tikken bij de mini-timer (Daniels geluiden): de langzame tik loopt mee met de seconden; als de tijd dringt komt de
   // snelle tik er bovenop. Allebei lussen van 2 s via Web Audio (naadloos, en precies tegelijk gestart).
   const tikLus = (() => {
@@ -828,7 +999,7 @@
       if (!bufs) bufs = await Promise.all(['geluid/langzame-tik.mp3', 'geluid/snelle-tik.mp3', 'geluid/buzzer.mp3'].map(f => fetch(f).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))));
       if (ctx.state === 'suspended') await ctx.resume();
     };
-    laad().catch(() => {});   // alvast laden
+    sint.straks(() => { laad().catch(() => {}); });   // alvast laden, achteraan in de rij (index.html)
     const bron = (buf, gain) => { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = buf; b.loop = true; b.loopStart = 0; b.loopEnd = 2; g.gain.value = gain; b.connect(g); g.connect(ctx.destination); return { b, g }; };
     return {
       async start() {
@@ -865,7 +1036,7 @@
     window.__muziek?.boek?.(true); window.__geluid?.speel('boek');   // proefweergave: geen camerabeweging, dus meteen (muziek blijft uit tot het boek dicht is)
     await toon(`<div class="wie">Het Grote Boek</div><div class="actie">Eens kijken wat hier staat voor ${esc(naam)}&hellip;</div>`, 'balk');
     const weghalen = setInterval(() => { if (sint.toestand === 'openen') { weg(); clearInterval(weghalen); } }, 100);
-    for (let n = 0; sint.toestand !== 'rust' && n < 60; n++) await wacht(200);
+    await wachtOpRust();
     const extra = await boekExtra(l);
     await sint.lees(tekst, { wie: 'voor ' + naam, ...extra });
     await naLezen(l.video ? window.youtubeUit(l.video) : null, async () => {
@@ -918,22 +1089,25 @@
   function speelMinispel(soort, extra = {}) {
     stopMinispel(); minispelSoort = soort; minispelWie = extra;
     minispelEl = document.createElement('div'); minispelEl.className = 'minispel';
-    minispelEl.innerHTML = `<iframe src="minispel/${soort}.html?${new URLSearchParams(extra)}" allow="autoplay"></iframe>`;
+    minispelEl.innerHTML = `<iframe src="minispel/${soort}.html?${new URLSearchParams(extra)}" allow="autoplay"></iframe><button class="knop stil" style="position:absolute; right:1.5cqw; bottom:1.5cqw; font-size:1.1cqw; padding:.4cqw 1.2cqw; opacity:.6">Sla over</button>`;
     window.__muziek?.duik(true);                 // achtergrondmuziek stil: het spelletje heeft zijn eigen liedje
     document.getElementById('podium').append(minispelEl);
     requestAnimationFrame(() => minispelEl?.classList.add('in'));
-    const f = minispelEl.querySelector('iframe');
+    const f = minispelEl.querySelector('iframe'), over = minispelEl.querySelector('.knop');
     return new Promise(klaar => {
       f.addEventListener('load', () => {
         f.contentWindow.postMessage({ type: 'start' }, '*'); f.focus();
+        f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') over.click(); });   // de toetsen gaan naar het spelletje: Escape daar ook opvangen
         sintZeg(soort === 'pong' ? 'pongStart' : 'jachtStart');
       });
       const punt = e => { if (e.source !== f.contentWindow || e.data?.type !== 'pong-punt') return;
         if (!minispelEl) return removeEventListener('message', punt);
         if (Math.random() < .45) sintZeg('pongPunt', {}, { alsVrij: true }); };   // niet bij elk punt
       if (soort === 'pong') addEventListener('message', punt);
-      const bij = e => { if (e.source === f.contentWindow && e.data?.type === soort + '-klaar') { removeEventListener('message', bij); setTimeout(() => klaar(e.data), 2200); } };
+      const bij = e => { if (e.source === f.contentWindow && e.data?.type === soort + '-klaar') { removeEventListener('message', bij); over.remove(); setTimeout(() => klaar(e.data), 2200); } };
       addEventListener('message', bij);
+      // uitweg als het spelletje niet laadt of nooit klaar meldt: telt als verloren. Bewust geen hoofdknop, zodat Enter, spatie en de telefoon er niet bij komen.
+      over.addEventListener('click', () => { if (!zeker(over, 'Zeker? Sla over')) return; removeEventListener('message', bij); stopMinispel(); klaar({ overgeslagen: true }); });
     });
   }
   function stopMinispel() { minispelSoort = null; if (minispelEl) window.__muziek?.duik(false); if (minispelEl) { const m = minispelEl; minispelEl = null; m.classList.remove('in'); setTimeout(() => m.remove(), 700); } }
@@ -949,6 +1123,7 @@
   }
 
   function volgende() {
+    stoelStop();
     spraakBeurt++;
     const nogEens = isDubbel();
     if (!nogEens && ronde()?.eenKeer) {   // finale: iedereen gooit één keer, daarna het einde
@@ -967,7 +1142,7 @@
 
   // ---------- einde ----------
   async function einde() {
-    ruimOp(); wachtOpGooi = false; stand.klokEind = null; bewaar(); weg();
+    ruimOp(); stand.klokEind = null; stand.om = true; bewaar(); weg();   // om: onthouden dat de tijd om is, voor 'Verder' na herladen
     if (stand.ronde != null && stand.ronde < S.rondes.length - 1) {   // klok om, maar de laatste ronde komt nog
       const om = ronde()?.tijdOm?.trim();
       if (om) {   // de tafel krijgt de tijd om het uit te voeren; daarna verder met de knop
@@ -978,15 +1153,16 @@
       }
       await toon(`<div class="wie">De tijd is om</div><div class="actie">Maar het Grote Boek is nog niet dicht&hellip;</div>`, 'balk');
       await zegHardop('De tijd is om. Maar het Grote Boek is nog niet dicht…');
-      await wacht(1200);
+      await wacht(S.stem === false ? 3500 : 1200);   // zonder stem moet de tekst gelezen kunnen worden
       return naarRonde(stand.ronde + 1);
     }
     regie.innerHTML = `<div></div><div class="rechts">${volumeHtml()}</div>`;   // alleen de volumeregelaars blijven
-    while (sint.toestand !== 'rust') await wacht(200);
-    await sint.lees(S.slot, { kop: 'Einde', wie: 'voor iedereen' });
+    await wachtOpRust();
+    const naarFilm = async () => { weg(); sint.sluiten(); await wacht(2600); eindfilm(); };
+    if (await sint.lees(S.slot, { kop: 'Einde', wie: 'voor iedereen' }) === false) return inBalk('Einde', S.slot, 'Sluit het Grote Boek', naarFilm);
     while (window.__sint?.praat) await wacht(200);   // slotwoord laten uitspreken
     const el = await toon(`<button class="knop hoofd">Sluit het Grote Boek</button>`, 'verder-boek');
-    el.querySelector('.hoofd').addEventListener('click', async () => { weg(); sint.sluiten(); await wacht(2600); eindfilm(); });
+    el.querySelector('.hoofd').addEventListener('click', naarFilm, { once: true });
   }
   // de Sint op de berg kapotte cadeaus, camera trekt terug; muziek: S.eindMuziek (voorlopig het eigen muziekje van de uitnodiging); laatste beeld blijft staan
   let eindNiveau0 = null;   // stand van de muziekregelaar toen de film begon: het eindlied start op 0,85 en schuift daarna naar verhouding mee
@@ -1077,43 +1253,98 @@
   }
   window.__schokProef = () => { const f = document.querySelector('.eindfilm'); if (f) schokgolf(f); };   // testen
   const eindVolume = () => { const n = window.__muziek?.niveau ?? 50; if (eindNiveau0 == null) eindNiveau0 = Math.max(1, n); return Math.min(1, .85 * Math.max(0, n) / eindNiveau0); };
-  function eindfilm() {
-    window.__muziek?.duik(true);
-    const f = document.createElement('div'); f.className = 'eindfilm';
-    f.innerHTML = `<video src="video/eind.mp4" playsinline muted preload="auto"></video>
-      <video class="boem" src="video/eind-boem.mp4" playsinline muted preload="auto"></video>
-      <video class="golf" src="video/eind-golf.mp4" playsinline muted preload="auto"></video>
-      <video class="lus" src="video/eind-lus.mp4" playsinline muted loop preload="auto"></video><div class="eind-tekst">${esc(S.eindTekst || 'Fijne pakjesavond')}<span class="jaar">${new Date().getFullYear()}</span></div>`;
+  // Eindscène (29 nov, Daniels idee): het beeld glitcht, de kamer blijkt een goedkoop groen doek, dat doek valt en de figuur zit
+  // aan het strand; een hand schuift een cocktail aan, hij slurpt. Daarna een rustige lus met de eindtekst.
+  // Bestanden: img/eind-doek.jpg (eerste beeld van de film), video/eind-strand.mp4 (doek valt + cocktail), video/eind-strand-lus.mp4
+  // (laatste 3 s heen en terug, begint op het laatste beeld van de film). Bron: assets/sint-eind/.
+  const EIND = { glitch: 1500, doekStil: 900 };   // ms glitch, ms stilstaand doek voordat het valt
+  function glitchGeluid(duur) {   // korte kraak- en zoembursts (Web Audio, niets te laden)
+    try {
+      const ctx = new AudioContext(), uit = ctx.createGain(); uit.gain.value = .18 * (window.__muziek?.niveau ?? 50) / 50; uit.connect(ctx.destination);
+      const ruis = ctx.createBuffer(1, ctx.sampleRate * duur / 1000, ctx.sampleRate), d = ruis.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() < .5 ? (Math.random() * 2 - 1) : 0;
+      const n = ctx.createBufferSource(); n.buffer = ruis;
+      const g = ctx.createGain(); n.connect(g); g.connect(uit);
+      const zoem = ctx.createOscillator(), zg = ctx.createGain(); zoem.type = 'square'; zoem.frequency.value = 60; zoem.connect(zg); zg.connect(uit);
+      const t = ctx.currentTime;
+      g.gain.setValueAtTime(0, t); zg.gain.setValueAtTime(0, t);
+      for (let x = 0; x < duur / 1000; x += .06 + Math.random() * .1) {   // aan-uit, steeds vaker
+        const aan = Math.random() < .35 + .5 * x / (duur / 1000);
+        g.gain.setValueAtTime(aan ? .6 : 0, t + x); zg.gain.setValueAtTime(aan && Math.random() < .5 ? .25 : 0, t + x);
+        zoem.frequency.setValueAtTime(40 + Math.random() * 120, t + x);
+      }
+      g.gain.setValueAtTime(0, t + duur / 1000); zg.gain.setValueAtTime(0, t + duur / 1000);
+      n.start(t); zoem.start(t); zoem.stop(t + duur / 1000 + .05);
+      setTimeout(() => ctx.close(), duur + 500);
+    } catch {}
+  }
+  // Alleen de achtergrond glitcht (Daniel, 29 nov: de Sint zelf mag niet mee storen). img/eind-kamer-achter.png en
+  // img/eind-doek-achter.png zijn de kamer en het groene doek zonder de Sint (masker uit het groene doek, iets ruimer rond hem).
+  // Die schuiven en flitsen in stroken over de levende video; de Sint eronder blijft staan. Op het eind het hele doekbeeld.
+  function glitch(f, duur) {
+    return new Promise(klaar => {
+      const kamer = f.querySelector('img.kamer-achter'), doekA = f.querySelector('img.doek-achter');
+      const t0 = performance.now();
+      glitchGeluid(duur);
+      const stroken = x => {   // 1 tot 4 horizontale stroken; hoe later, hoe breder
+        const b = []; for (let i = 0, n = 1 + Math.floor(Math.random() * 4); i < n; i++) { const y = Math.random() * 100, h = 3 + Math.random() * (15 + 55 * x); b.push(`0% ${y}%, 100% ${y}%, 100% ${y + h}%, 0% ${y + h}%`); }
+        return `polygon(${b.join(', ')})`;
+      };
+      const stap = () => {
+        const x = (performance.now() - t0) / duur;
+        if (x >= 1) {
+          [kamer, doekA].forEach(el => { el.style.cssText = ''; });
+          doekA.style.opacity = 1; f.classList.add('doek-staat'); return klaar();
+        }
+        // de kamer achter hem verspringt
+        const kamerAan = Math.random() < .7 - .4 * x;
+        kamer.style.opacity = kamerAan ? 1 : 0;
+        kamer.style.transform = `translateX(${(Math.random() - .5) * 5}%)`;
+        kamer.style.clipPath = Math.random() < .5 ? stroken(x) : 'none';
+        kamer.style.filter = Math.random() < .5 ? `hue-rotate(${Math.random() * 120 - 60}deg) saturate(1.8) contrast(1.3)` : '';
+        // het groene doek komt steeds vaker en breder door
+        const doekAan = Math.random() < .2 + .75 * x;
+        doekA.style.opacity = doekAan ? 1 : 0;
+        doekA.style.transform = `translateX(${(Math.random() - .5) * 3 * (1 - x)}%)`;
+        doekA.style.clipPath = Math.random() < x * .7 ? 'none' : stroken(x);
+        setTimeout(stap, 40 + Math.random() * 70);
+      };
+      stap();
+    });
+  }
+  // Alvast klaarzetten zodra de laatste ronde begint: bij de start pas ophalen (19 MB in één keer) liet de glitch zonder zijn beelden lopen
+  // en de film haperen. De twee achtergronden zijn verliesloos WebP (zelfde pixels als de PNG's ernaast, ruim 40% kleiner).
+  let eindDoos = null;
+  function eindKlaar() {
+    if (eindDoos) return eindDoos;
+    const f = eindDoos = document.createElement('div'); f.className = 'eindfilm strand';
+    f.innerHTML = `<img class="doek" data-src="img/eind-doek.jpg" alt=""><img class="kamer-achter" data-src="img/eind-kamer-achter.webp" alt=""><img class="doek-achter" data-src="img/eind-doek-achter.webp" alt="">
+      <video class="film" data-src="video/eind-strand.mp4" playsinline muted preload="auto"></video>
+      <video class="lus" data-src="video/eind-strand-lus.mp4" playsinline muted loop preload="auto"></video>
+      <div class="eind-tekst">${esc(S.eindTekst || 'Fijne pakjesavond')}<span class="jaar">${new Date().getFullYear()}</span></div>`;
+    sint.straks(...f.querySelectorAll('[data-src]'));   // achteraan in de rij: na alles wat het spel zelf nodig heeft
+    return f;
+  }
+  async function eindfilm() {
+    if (eindDoos?.isConnected) return;   // nooit twee films (en twee eindliederen) over elkaar
+    if (stand) { stand.af = true; bewaar(); }   // het spel is af: 'Verder met het vorige spel' wordt niet meer aangeboden
+    const f = eindKlaar(); sint.haast(...f.querySelectorAll('[data-src]'));
     document.getElementById('podium').append(f);
+    const film = f.querySelector('video.film'), lus = f.querySelector('video.lus');
+    window.__muziek?.duik(true);
+    await glitch(f, EIND.glitch);
+    await wacht(EIND.doekStil);
+    f.querySelector('img.doek-achter').style.opacity = 0;   // de Sint van het doekbeeld neemt het over (zelfde houding)
     eindNiveau0 = null; eindVolume();
-    const v = f.querySelector('video'), lied = new Audio(S.eindMuziek || '../audio/grote-boek.mp3');
+    const lied = new Audio(S.eindMuziek || '../audio/grote-boek.mp3');
     lied.volume = 0; lied.play().catch(() => {});
     const t0 = performance.now(); const op = () => { const x = Math.min(1, (performance.now() - t0) / 1500); lied.volume = eindVolume() * x; if (x < 1) requestAnimationFrame(op); }; op();
-    requestAnimationFrame(() => f.classList.add('in'));
-    v.play().catch(() => {});
-    // uitzoom -> (als hij er is) de paddenstoelwolk in de verte, mega traag -> eindeloze lus. Elke clip begint op het laatste
-    // beeld van de vorige, dus de wissels zijn naadloos. De tekst komt op als de wolk al een tijdje groeit.
-    const lus = f.querySelector('video.lus'), boem = f.querySelector('video.boem');
-    const naarLus = () => { f.classList.add('klaar'); lus.currentTime = 0; lus.play().then(() => lus.classList.add('aan')).catch(() => {}); };
-    v.addEventListener('ended', () => {
-      if (boem.readyState >= 2 && !boem.error) {
-        boem.currentTime = 0;
-        boem.play().then(() => boem.classList.add('aan')).catch(naarLus);   // tekst komt pas na de klap (schokgolf)
-        const golf = f.querySelector('video.golf');
-        if (golf.readyState >= 2 && !golf.error) {   // Kling-schokgolf na de wolk; mijn code doet alleen de klap
-          boem.addEventListener('ended', () => {
-            golf.currentTime = 0; golf.muted = false; golf.volume = Math.min(1, eindVolume() * 1.1);   // Daniel: het geluid van de Kling-clip mag mee
-            golf.play().then(() => golf.classList.add('aan')).catch(() => { golf.muted = true; golf.play().then(() => golf.classList.add('aan')).catch(() => schokgolf(f)); });
-            const bijKlap = () => { if (golf.currentTime >= golf.duration - SCHOK.golfKlap) { golf.removeEventListener('timeupdate', bijKlap); schokgolf(f, true); } };
-            golf.addEventListener('timeupdate', bijKlap);
-          }, { once: true });
-        } else {   // geen Kling-golf: de golf en de rommel uit code
-          const bijKlap = () => { if (boem.currentTime >= SCHOK.start) { boem.removeEventListener('timeupdate', bijKlap); schokgolf(f); } };
-          boem.addEventListener('timeupdate', bijKlap);
-        }
-      } else naarLus();   // geen ontploffing (nog): meteen de lus
-    });
     window.__eindLied = lied;
+    film.play().then(() => film.classList.add('aan')).catch(() => film.classList.add('aan'));
+    film.addEventListener('ended', () => {
+      lus.currentTime = 0;
+      lus.play().then(() => { lus.classList.add('aan'); f.classList.add('klaar'); }).catch(() => f.classList.add('klaar'));
+    });
   }
 
   // ---------- afstandsbediening: het spel meldt in welke stand het staat, de telefoon toont de knoppen die nu iets doen ----------
@@ -1124,7 +1355,7 @@
     if (document.getElementById('opening')) return { modus: 'wacht', tekst: 'Open eerst het boek op het grote scherm' };
     if (huidig?.classList.contains('namen-scherm') || huidig?.querySelector('#namen')) return { modus: 'wacht', tekst: 'Vul de namen in op het grote scherm' };
     if (stand && (dobbelt || wachtOpGooi)) return { modus: 'gooi', wie: speler(), uitleg: !(stand.gegooid || []).includes(speler()) };
-    if (hoofdKnop) return { modus: 'knop', tekst: hoofdKnop.textContent.trim() };
+    if (hoofdKnop) return { modus: 'knop', tekst: hoofdKnop.textContent.trim(), ...(stoel.actief ? { muziek: stoelLabel(), speelt: stoel.speelt } : {}) };
     return { modus: 'wacht', tekst: '' };
   }
   let vorigeStaat = '';
@@ -1135,6 +1366,8 @@
   if (location.hash === '#eindscene') {   // los bekijken: index.html#eindscene (geluid mag pas na een klik)
     toon(`<button class="knop hoofd">Speel de eindscène</button>`, 'balk').then(el => el.querySelector('.hoofd').addEventListener('click', () => { weg(); eindfilm(); }));
   } else if (location.hash !== '#boek') namenScherm();
+  // los bekijken (koperen menu, 29 nov): #inst-lootjes, #inst-rondes, #inst-bediening, #inst-algemeen opent Instellingen op dat tabblad; #inst-wizard ook het kaartvenster
+  { const m = location.hash.match(/^#inst-(\w+)/); if (m) setTimeout(() => { window.__instellingen.open(null); setTimeout(() => document.querySelector(`[data-tab="${m[1] === 'wizard' ? 'lootjes' : m[1]}"]`)?.click(), 150); if (m[1] === 'wizard') setTimeout(() => document.querySelector('[data-doe="kaart-bewerk"]')?.click(), 400); }, 300); }
   // zinnen zonder naam alvast laten inspreken (op de achtergrond, één voor één; de server bewaart ze)
   setTimeout(async () => {
     if (STEM_ZUINIG || S.stem === false || !navigator.onLine) return;

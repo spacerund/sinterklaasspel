@@ -259,6 +259,18 @@
     color: rgba(243,230,200,.45); cursor: pointer; padding: 0 .2cqw; flex: none; }
   .namen.met-stem .naam-rij .luister:hover { color: var(--goud); }
   .klok-invoer { margin-top: 1.6cqw; font-size: 2cqw; font-style: italic; }
+  /* aftellen voordat het spel begint (spel.js, aftellen) */
+  .aftel-invoer { margin-top: 2cqw; display: flex; align-items: baseline; justify-content: center; gap: .6cqw; flex-wrap: wrap; }
+  .aftel-invoer select, .aftel-invoer input[type=time] { font: inherit; font-style: normal; font-size: 2cqw; color: #f3e6c8; background: transparent;
+    border: 0; border-bottom: 1px solid rgba(226,191,98,.45); padding: .2cqw .4cqw; color-scheme: dark; }
+  .aftel-invoer select option { background: #1a0806; }
+  .aftel-invoer input[type=time] { width: auto; }
+  .aftel-invoer .alleen-na, .aftel-invoer .alleen-om { display: none; }
+  .aftel-invoer[data-soort=na] .alleen-na, .aftel-invoer[data-soort=om] .alleen-om { display: inline; }
+  .aftel-kaart { text-align: center; }
+  .aftel-klok { font: 400 12cqw/1 "IM Fell English", Georgia, serif; color: var(--goud); font-variant-numeric: tabular-nums; margin: 1.5cqw 0 2.5cqw;
+    text-shadow: 0 0 2cqw rgba(0,0,0,.6); transition: color .6s; }
+  .aftel-klok.dringt { color: #e8644f; }
   .klok-invoer input { width: 5cqw; text-align: center; flex: none; margin: 0 .6cqw; }
 
   .knoppen { display: flex; flex-wrap: wrap; gap: 1.4cqw; justify-content: center; margin-top: 2.4cqw; }
@@ -383,6 +395,16 @@
   .eindfilm video, .eindfilm canvas.schok { transition: filter 3.2s cubic-bezier(.3,0,.6,1), opacity 3.2s ease-in; }
   .eindfilm.weg video { filter: blur(2.2cqw) brightness(0); }
   .eindfilm.weg canvas.schok { filter: blur(1.2cqw); opacity: 0; }
+  /* eindscène strand (spel.js, eindfilm): geen zwarte fade, het doek glitcht over de kamer heen */
+  .eindfilm.strand { opacity: 1; background: transparent; transition: none; }
+  .eindfilm.strand img.doek { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .eindfilm.strand img.kamer-achter, .eindfilm.strand img.doek-achter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; z-index: 1; }
+  .eindfilm.strand.doek-staat img.doek { opacity: 1; }
+  .eindfilm.strand video { opacity: 0; transition: opacity .05s linear; }
+  .eindfilm.strand video.aan { opacity: 1; }
+  .eindfilm.strand .glitch { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; mix-blend-mode: screen;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 2px, transparent 2px 5px), linear-gradient(90deg, rgba(255,0,80,.18), rgba(0,255,200,.12)); background-size: 100% 300%, 100% 100%; }
+  .eindfilm.strand .eind-tekst { left: 71%; right: 0; top: 3%; font-size: 4.4cqw; letter-spacing: .02em; line-height: 1.05; white-space: normal; }   /* in de lucht rechts van de staf, niet over gezicht of staf (Daniel, 29 nov) */
   .eindfilm .eind-tekst .jaar { display: block; font-size: .62em; letter-spacing: .3em; margin-top: .2em; }
   /* karaoke: een oude beeldbuis-tv (img/tv.jpg, ChatGPT) met de YouTube-video in het scherm */
   .karaoke { position: absolute; inset: 0; z-index: 9; background: #050201 url(img/tv.jpg) center / cover; opacity: 0; transition: opacity 1.2s ease; }
@@ -408,6 +430,7 @@
   .regie.zicht { pointer-events: auto; }
   .regie.zicht { opacity: 1; }
   .regie .knop { font-size: 1.1cqw; padding: .4cqw 1.2cqw; }
+  .regie .knop.telefoon-weg { border-color: #e0503a; color: #f3c1b5; }   /* de telefoon is weggevallen: opnieuw koppelen via deze knop */
   .regie .knop.zeker { background: #a3161b; color: #fff; border-color: #a3161b; }
   .regie .rechts { display: flex; gap: .8cqw; align-items: center; }
   /* waarschuwing bij 'naar de volgende ronde' (spel.js, zekerRonde) */
@@ -425,6 +448,10 @@
   .klok.aan { opacity: 1; }
   .klok.bijna, .klok.om { color: #ff6a4a; }
 </style>
+<script>/* register-proef: ?register */ if (/[?&]register\b/.test(location.search)) document.documentElement.classList.add('register');</script>
+<link href="koper.css" rel="stylesheet">
+<script>/* Instellingen = het Grote Boek (standaard sinds 29 nov, Daniel). ?koper = het oude koperen menu */ if (!/[?&]koper\b/.test(location.search)) document.documentElement.classList.add('boekmenu', 'register');</script>
+<link href="boek.css" rel="stylesheet">   <!-- achterkant als koperen machine (29 nov) -->
 </head>
 <body>
 <!-- Slot tot het spel af is (Daniel, 29 nov, bij de lancering): bezoekers zien 'opent binnenkort'. Lokaal altijd open.
@@ -463,7 +490,7 @@
 </div>
 <script>
   if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 && !/[?&]telefoon=1/.test(location.search)) {
-    const o = document.getElementById('op-telefoon'); o.hidden = false; o.style.display = 'flex';
+    const o = document.getElementById('op-telefoon'); o.hidden = false; o.style.display = 'flex'; window.__opTelefoon = true;
     document.documentElement.style.overflow = 'hidden';
   }
 </script>
@@ -489,11 +516,12 @@
     const o = document.getElementById('opening'), knop = document.getElementById('opening-knop');
     if (location.hash) { o.remove(); return; }   // testlinks (#boek, #eindscene) slaan het over
     window.__opening = true;
-    const a = new Audio('../audio/grote-boek.mp3'); a.loop = true; a.volume = .8; a.preload = 'auto';
+    const a = new Audio('../audio/grote-boek.mp3'); a.loop = true; a.volume = .8; a.preload = 'none';   // 3,4 MB: pas ophalen als het echt gaat klinken
     const door = () => { if (o.classList.contains('weg')) return; o.classList.add('weg'); window.__opening = false;
       const t0 = performance.now(), v0 = a.volume; const uit = () => { const k = Math.min(1, (performance.now() - t0) / 1200); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(uit); else { a.pause(); o.remove(); } }; uit(); };
     o.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === knop) door(); else if (e.target.id === 'opening-hand') window.__handleiding(); else if (a.paused) a.play().catch(() => {}); }, true);
-    addEventListener('keydown', e => { if (!window.__opening || document.querySelector('.hand-paneel')) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Enter' || e.key === ' ') door(); else if (a.paused) a.play().catch(() => {}); }, true);
+    // sneltoetsen van de browser (herladen, volledig scherm) met rust laten
+    addEventListener('keydown', e => { if (!window.__opening || document.querySelector('.hand-paneel') || e.metaKey || e.ctrlKey || e.altKey || /^F\d+$/.test(e.key)) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Enter' || e.key === ' ') door(); else if (a.paused) a.play().catch(() => {}); }, true);
   })();
 </script>
 <script>
@@ -502,15 +530,15 @@
   window.__thema = 'sint';
 </script>
 <div class="podium" id="podium">
-  <video class="laag" id="rondkijken" src="video/rust-rondkijken.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="open" src="video/boek-open.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="dicht" src="video/boek-dicht.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="kijk" data-src="video/kijken.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="knik" src="video/gezicht-knik.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="tuit" src="video/gezicht-tuit.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="rol" src="video/gezicht-rol.mp4" muted playsinline preload="auto"></video>
-  <video class="laag" id="slaap" data-src="video/slapen.mp4" muted playsinline preload="auto"></video>
-  <video class="laag voor" id="loop" src="video/rust-loop.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="rondkijken" data-src="video/rust-rondkijken.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="open" data-src="video/boek-open.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="dicht" data-src="video/boek-dicht.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="kijk" data-src="video/kijken.mp4" data-heel muted playsinline preload="auto"></video>
+  <video class="laag" id="knik" data-src="video/gezicht-knik.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="tuit" data-src="video/gezicht-tuit.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="rol" data-src="video/gezicht-rol.mp4" muted playsinline preload="auto"></video>
+  <video class="laag" id="slaap" data-src="video/slapen.mp4" data-heel muted playsinline preload="auto"></video>
+  <video class="laag voor" id="loop" data-src="video/rust-loop.mp4" muted playsinline preload="auto"></video>
   <div class="laag kaarsen" id="kaarsen" aria-hidden="true"></div>
   <div class="worplijst" id="worplijst" aria-hidden="true"></div>
 
@@ -528,7 +556,7 @@
       </div>
     </div></div>
   </div>
-  <img class="kamer" src="img/kamer.jpg" alt="">
+  <img class="kamer" data-src="img/kamer.jpg" alt="">
   <iframe class="dobbel" id="dobbel" data-src="dobbelsteen.html?ingebed&doorzichtig" allowtransparency="true" title="Dobbelsteen"></iframe>
   <div class="spel" id="spel"></div>
 </div>
@@ -623,11 +651,28 @@
     });
   }
   bouwBoek();
-  // dobbelsteen altijd vers laden (anders toont de browser soms een oude versie uit zijn geheugen)
-  { const d = $('dobbel'); d.src = d.dataset.src + '&v=' + Date.now(); }
-  // kijkclip vers én helemaal in het geheugen laden: de lokale server kan niet 'spoelen' in een video,
-  // waardoor de sprong terug naar het ademstuk bij 0 uitkwam (hij draaide dan steeds opnieuw in)
-  ['kijk', 'slaap'].forEach(id => fetch($(id).dataset.src, { cache: 'no-store' }).then(r => r.blob()).then(b => { $(id).src = URL.createObjectURL(b); }));
+  // ---------- laden in volgorde (30 nov) ----------
+  // Alles tegelijk ophalen (ruim 24 MB) liet het eerste beeld en de dobbelsteen op de rest wachten. Daarom één ding tegelijk, in de
+  // volgorde waarin het spel het nodig heeft, en pas als het openingsscherm er staat. Achter het slot of de telefoonmelding laadt niets.
+  // Elk element heeft zijn adres in data-src. data-heel (kijken, slapen) = als geheel in het geheugen: die clips springen om de paar
+  // seconden terug naar hun ademstuk en dat mag nooit op het netwerk wachten (dan draaide hij steeds opnieuw in).
+  const rij = ['#loop', '.kamer', '#dobbel', '#open', '#dicht', '.bureau-handen video', '#knik', '#tuit', '#rol', '#rondkijken', '#kijk', '#slaap'];
+  const magLaden = !window.__opSlot && !window.__opTelefoon;
+  let rijLoopt = false, rijOpen = false;
+  const haal = el => el._binnen ||= el.dataset.heel != null   // begint (één keer) met ophalen; de belofte is klaar als het binnen is
+    ? fetch(el.dataset.src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { el.src = URL.createObjectURL(b); }, () => { el.src = el.dataset.src; })
+    : new Promise(r => { ['canplaythrough', 'load', 'error'].forEach(t => el.addEventListener(t, r, { once: true })); setTimeout(r, 20000); el.src = el.dataset.src; });   // 20 s: één traag bestand houdt de rest niet op
+  async function rijDoor() {
+    if (rijLoopt || !rijOpen) return; rijLoopt = true;
+    while (rij.length) {
+      const x = rij.shift();   // een selector (alles wat er dan is), een element, of een functie
+      for (const el of typeof x === 'string' ? document.querySelectorAll(x) : [x]) await (typeof el === 'function' ? el() : haal(el));
+    }
+    rijLoopt = false;
+  }
+  function straks(...wat) { rij.push(...wat); rijDoor(); }                 // achteraan in de rij
+  function haast(...els) { if (magLaden) els.forEach(el => haal(el)); }    // nu nodig: meteen, buiten de rij om
+  addEventListener('load', () => { rijOpen = magLaden; rijDoor(); });      // 'load' = het openingsscherm staat er, met zijn beeld en letters
   // podium op hele pixels (16:9, zo groot mogelijk); halve pixels gaven een lichte rand
   function maatPodium() {
     const b = Math.floor(Math.min(innerWidth, innerHeight * 16 / 9)), h = Math.floor(b * 9 / 16);
@@ -642,7 +687,7 @@
   // boekStraks(): er komt zo een opdracht. Tot die er is gaat de Sint niet rondkijken of slapen, en houdt hij het instapmoment vast:
   // de eerste seconde van de ademloop speelt vertraagd (hij zit even stil), elders in de loop ademt hij iets sneller door naar het eind.
   let boekKomt = 0;
-  function boekStraks(ms = 12000) { boekKomt = performance.now() + ms; actie(); }
+  function boekStraks(ms = 12000) { boekKomt = performance.now() + ms; haast(open, dicht); actie(); }
   setInterval(() => {
     let tempo = 1;
     if (toestand === 'rust' && (loop.classList.contains('voor') || loop.classList.contains('komt')) && (wachtrij || performance.now() < boekKomt)) {
@@ -659,13 +704,13 @@
   function kies() { return 2 + Math.floor(Math.random() * 3); }
 
   function voorgrond(v) { alle.forEach(x => x.classList.toggle('voor', x === v)); }
-  function speel(v) { v.currentTime = 0; voorgrond(v); return v.play().catch(() => {}); }
+  function speel(v) { haast(v); v.currentTime = 0; voorgrond(v); return v.play().catch(() => {}); }
   const wacht = ms => new Promise(r => setTimeout(r, ms));
 
   // rust-motor
   // zachte overgang van de ene clip naar de andere (los van de schuif-transitie)
   function vloeiNaar(v, ms = 300) {
-    v.currentTime = 0; v.classList.add('komt'); v.style.zIndex = 3; v.play().catch(() => {});
+    haast(v); v.currentTime = 0; v.classList.add('komt'); v.style.zIndex = 3; v.play().catch(() => {});
     v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' });
     setTimeout(() => { alle.forEach(x => { if (x !== v && x.classList.contains('voor')) x.pause(); }); voorgrond(v); v.style.zIndex = ''; v.classList.remove('komt'); }, ms + 20);
   }
@@ -679,7 +724,7 @@
     // alleen vanuit de rustloop (recht vooruit kijkend), en niet als hij opzij geschoven staat bij de stenen
     if (performance.now() - laatsteActie > SLAAP_NA && slaap.readyState >= 2 && !podium.classList.contains('gooit')) return slapen();
     teller++;
-    if (teller >= volgende) {
+    if (teller >= volgende && TUSSENDOOR.every(v => v.readyState >= 2)) {   // nog niet binnen: dan ademt hij gewoon door
       teller = 0; volgende = kies();
       let keuze = TUSSENDOOR.filter(v => v !== vorigeTussendoor);
       if (!keuze.length) keuze = TUSSENDOOR;      // maar één clip over: die mag ook twee keer achter elkaar (anders bevriest hij)
@@ -700,6 +745,7 @@
   function reageer(naam) {
     const v = REACTIES[naam]; if (!v) return;
     actie();
+    if (v.readyState < 2) return haast(v);   // clip nog niet binnen: deze keer geen reactie
     if (toestand === 'rust' && !wachtrij) return speelReactie(v);
     reactieWacht = v; reactieWachtTot = performance.now() + 12000;   // bv. nog aan het terugkijken van de stenen: zo meteen
   }
@@ -779,6 +825,7 @@
     if (toestand === 'kijken') { kijkUit = false; return; }          // kijkt al: blijven kijken
     stopReactie(); reactieWacht = null;
     if (toestand !== 'rust') return;                                    // niet tijdens het boek
+    if (kijk.readyState < 2) return haast(kijk);                                    // clip (nog) niet geladen: blijven zitten, anders komt hij nooit meer uit 'kijken'
     toestand = 'kijken'; kijkUit = false;
     kijk.currentTime = 0; kijk.play().catch(() => {});
     // overvloeien met een losse animatie: de schuif-transitie van de video blijft ongemoeid (anders springt hij opzij)
@@ -869,8 +916,8 @@
       setTimeout(() => { alle.forEach(x => { if (x !== open) x.pause(); }); voorgrond(open); open.style.zIndex = ''; }, 470);
     } else await speel(open);
     // niet wachten op het einde: zodra het boek open ligt (de rest is handen schikken) duikt de camera erin
-    await new Promise(r => { const t = setInterval(() => { open.playbackRate = open.currentTime < BOEK.openVoor ? BOEK.openVoorTempo : BOEK.openTempo;
-      if (open.ended || open.currentTime >= BOEK.openKlaar) { clearInterval(t); r(); } }, 30); });
+    await new Promise(r => { const t0 = performance.now(), t = setInterval(() => { open.playbackRate = open.currentTime < BOEK.openVoor ? BOEK.openVoorTempo : BOEK.openTempo;
+      if (open.ended || open.currentTime >= BOEK.openKlaar || performance.now() - t0 > 12000) { clearInterval(t); r(); } }, 30); });   // 12 s: laadt de clip niet, dan toch het boek in
     // camera duikt de video in, het boek komt eruit naar voren (video blijft op het laatste beeld)
     podium.classList.add('ingezoomd');
     boek.classList.add('zichtbaar');
@@ -900,7 +947,7 @@
     await speel(dicht);
     { const t = setInterval(() => { if (dicht.ended || toestand !== 'sluiten') return clearInterval(t);          // de klap op het beeld van de dichtvallende kaft
         if (dicht.currentTime >= BOEK.dichtKlap) { clearInterval(t); window.__geluid?.speel('dicht'); } }, 20); }
-    await new Promise(r => dicht.addEventListener('ended', r, { once: true }));
+    await Promise.race([new Promise(r => dicht.addEventListener('ended', r, { once: true })), wacht(12000)]);   // laadt de clip niet, dan toch terug naar rust
     toestand = 'rust'; teller = 0;
     if (reactieWacht && performance.now() < reactieWachtTot) return speelReactie(reactieWacht);
     reactieWacht = null;
@@ -1007,7 +1054,7 @@
   window.__sint = { BOEK, bouwBoek, reageer, onthul, zeg,
     get stemVolume() { return STEM_VOLUME; },
     set stemVolume(v) { STEM_VOLUME = Math.max(0, Math.min(1, v)); try { localStorage.setItem('cadeauspel-sint-stemvolume', STEM_VOLUME); } catch {}
-      [stemNu, zegNu].forEach(a => { if (a) a.volume = STEM_VOLUME; }); }, get praat() { return [zegNu, stemNu].some(a => a && !a.paused && !a.ended); }, get stemmenTegelijk() { return [...stemmen].filter(a => !a.paused && !a.ended).length; }, kijkLinks, kijkTerug, lees, boekStraks, sluiten, slapen, wordWakker, get toestand() { return toestand; }, loop, rond, open, dicht, kijk };
+      [stemNu, zegNu].forEach(a => { if (a) a.volume = STEM_VOLUME; }); }, get praat() { return [zegNu, stemNu].some(a => a && !a.paused && !a.ended); }, get stemmenTegelijk() { return [...stemmen].filter(a => !a.paused && !a.ended).length; }, kijkLinks, kijkTerug, lees, boekStraks, straks, haast, sluiten, slapen, wordWakker, get toestand() { return toestand; }, loop, rond, open, dicht, kijk };
 </script>
 <script src="thema/sint.js"></script>
 <script src="plaatjes.js"></script>
@@ -1018,6 +1065,7 @@
 <script src="bediening.js"></script>
 <script src="lib/qr.js"></script>
 <script src="luik.js"></script>
+<script src="boek.js"></script>
 <script src="brievenbus.js"></script>
 <script src="afstand.js"></script>
 <script src="instellingen.js"></script>

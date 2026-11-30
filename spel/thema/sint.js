@@ -22,7 +22,7 @@
 
   window.SPEL = {
     thema: 'sint',
-    versie: 7,
+    versie: 8,
     stem: false,        // de stem van de Sint zit nog niet in de publieke versie (keuze volgt)
     volwassen: false,   // volwassenenpakket: voorlopig geschrapt, wordt niet gebruikt
     jokers: false,      // joker geschrapt (Daniel, 28 nov); wordt niet meer gebruikt
@@ -107,8 +107,75 @@
       pong: '{winnaar}, pak een cadeau af van {verliezer}. Heeft {verliezer} er geen? Pak er dan een van de stapel en maak het open.',
     },
 
-    // De lijst 'Sint zegt' is leeg (Daniel, 28 nov): eerst de vormgeving van de kaartjes opbouwen, de inhoud komt als laatste.
-    // Alle opdrachten van vóór die dag staan in assets/archief/opdrachten-sint-2026-11-28.js (en .json).
-    lootjes: [],
+    // Standaardset 'Sint zegt' voor volwassenen (Daniel koos ze op 29 nov in de artifact 'Sint zegt: kiezen').
+    // Kinderversie volgt eventueel later. Oude opdrachten: assets/archief/ (cadeauspel).
+    lootjes: [
+      // ---------- minispellen en karaoke ----------
+      {tekst: "Pepernotenpong! {naam} speelt tegen {iemand}. Wie het eerst vijf punten heeft, wint.", aan: true, minispel: "pong"},
+      {tekst: "Pepernotenjacht! {naam}, help de Sint pepernoten eten voordat de spookjes hem pakken.", aan: true, minispel: "pepernoten"},
+      {tekst: "All we want for Christmas is {naam} singing this song.", aan: true, video: "https://www.youtube.com/watch?v=l3iEnBThkIc", wie: "solo"},
+
+      // ---------- zingen en optreden ----------
+      {tekst: "Zing \"Sinterklaas Kapoentje\" alsof je de zanger van een heavymetalband bent.", aan: true, energie: "wild", vanaf: 1},
+      {tekst: "Zing \"Zie ginds komt de stoomboot\" met een zelfverzonnen tekst over {iemand}.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "{naam}, je bent een countrylinedanceleraar. Leer ons in één minuut een dansje.", aan: true, energie: "wild", groot: true, vanaf: 1, wie: "groep"},
+      {tekst: "Verzin ter plekke een Sinterklaasgedicht van acht regels over {iemand}.", aan: true, energie: "middel", vanaf: 1},
+
+      // ---------- toneel en uitbeelden ----------
+      {tekst: "Lees de hand van {iemand} en voorspel het komende jaar. Hoe specifieker, hoe beter.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "Breng hectisch live verslag uit voor het journaal over een uit de hand gelopen sinterklaasspel.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "Je krijgt een belangrijk telefoontje van de Kerstman. Hij is boos. Wij horen alleen jouw kant.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "Ga de discussie aan: je weet zeker dat de aarde plat is. {iemand} is het niet met je eens.", aan: true, energie: "middel", timer: 60, vanaf: 1},
+      {tekst: "Speel met {iemand} een beroemde filmscène na. De tafel raadt welke film het is.", aan: true, energie: "middel", timer: 60, vanaf: 1},
+      {tekst: "Spreek je voornemen voor volgend jaar uit, in de stijl van een zweverige goeroe.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "Vertel een verzonnen achtergrondverhaal over een cadeau op tafel, alsof je archeoloog bent.", aan: true, energie: "middel", vanaf: 1},
+      {tekst: "Je bent een baby die voor het eerst een cadeau uitpakt. Laat zien hoe dat gaat.", aan: true, energie: "wild", vanaf: 1},
+      {tekst: "De familiefoto. {naam}, jij bent de fotograaf: je hebt één minuut om de meest ongemakkelijke familiefoto aller tijden te maken.", aan: true, energie: "wild", groot: true, vanaf: 1},
+      {tekst: "Catwalk! Loop een modeshow door de kamer met een cadeau op je hoofd. De tafel geeft een cijfer.", aan: true, energie: "wild", groot: true, vanaf: 1},
+
+      // ---------- vertellen en bekennen ----------
+      {tekst: "Vertel een gênante jeugdherinnering.", aan: true, energie: "rustig", vanaf: 1},
+      {tekst: "Vertel over je meest recente aankoop waar je spijt van hebt.", aan: true, energie: "rustig", vanaf: 1},
+      {tekst: "Vertel over het slechtste cadeau dat je ooit kreeg. En van wie.", aan: true, energie: "rustig", vanaf: 1},
+      {tekst: "Hoe kwam jij erachter hoe het zat met Sinterklaas?", aan: true, energie: "rustig", vanaf: 1},
+      {tekst: "De leugenaar. Vertel drie bijzondere dingen die je hebt meegemaakt, één ervan is verzonnen. De tafel stemt tegelijk. Van iedereen die erin trapt, pak je een cadeau af.", aan: true, energie: "rustig", groot: true, vanaf: 2},
+      {tekst: "Vertel een mop. Lacht er niemand, dan vertel je er nog een.", aan: true, energie: "rustig", vanaf: 1},
+      {tekst: "Stel een gênante vraag aan {iemand}. Geen antwoord? Dan geeft {iemand} jou een cadeau.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Geef wie de minste cadeaus heeft een paar complimenten, zo overdreven dat het pijn doet.", aan: true, energie: "rustig", vanaf: 1},
+
+      // ---------- tot je volgende beurt ----------
+      {tekst: "Operaster. Alles wat je zegt tot je volgende beurt, zing je.", aan: true, energie: "middel", vanaf: 1, loopt: "beurt"},
+      {tekst: "Praat met een accent tot je weer aan de beurt bent.", aan: true, energie: "rustig", vanaf: 1, loopt: "beurt"},
+      {tekst: "Niet praten tot je weer aan de beurt bent. Wie jou aan het praten krijgt, pakt een cadeau van je af.", aan: true, energie: "rustig", vanaf: 2, loopt: "beurt"},
+      {tekst: "Steel in de komende tien minuten ongemerkt een cadeau van iemand. Word je betrapt, dan geef je er twee terug.", aan: true, energie: "rustig", vanaf: 2, loopt: "lang"},
+
+      // ---------- met de telefoon ----------
+      {tekst: "Stuur iemand in je chats een voicebericht als Sinterklaas. Zonder uitleg.", aan: true, energie: "middel", vanaf: 1},
+
+      // ---------- lijf en handigheid ----------
+      {tekst: "Doe zeven push-ups met een cadeau op je rug. Valt het, dan begin je opnieuw.", aan: true, energie: "wild", vanaf: 1},
+      {tekst: "Teken in één minuut een portret van {iemand}. De tafel raadt wie het is.", aan: true, energie: "middel", timer: 60, vanaf: 1},
+      {tekst: "Doe een goocheltruc met een cadeau. Hij hoeft niet te lukken.", aan: true, energie: "middel", vanaf: 1},
+
+      // ---------- cadeaus schuiven ----------
+      {tekst: "Geef een cadeau aan degene die het zieligst kijkt. Iedereen mag zijn best doen.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Verwissel twee cadeaus van twee andere spelers. Niemand mag protesteren.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Houd een pleidooi waarom jij een cadeau van {iemand} verdient. De tafel stemt: genoeg duimen omhoog en het is van jou.", aan: true, energie: "rustig", timer: 60, vanaf: 2},
+      {tekst: "Zet een cadeau op je hoofd en pak een cadeau af van {iemand}. Valt het cadeau van je hoofd? Dan geef je er twee aan {links}.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Ruil je grootste cadeau met het kleinste cadeau dat er is.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Ruil een cadeau met degene die het laatst jarig was.", aan: true, energie: "rustig", vanaf: 2},
+      {tekst: "Iedereen met iets roods aan geeft een cadeau door naar links.", aan: true, energie: "rustig", vanaf: 2},
+
+      // ---------- quizvragen ----------
+      vraag("In welk land ligt Myra nu?", ["Griekenland", "Italië", "Turkije", "Spanje"], 2),
+      vraag("Van welke Nederlandse stad is Sint-Nicolaas de beschermheilige?", ["Amsterdam", "Utrecht", "Den Haag", "Maastricht"], 0),
+      vraag("Op welke datum is de naamdag van Sint-Nicolaas?", ["5 december", "6 december", "11 november", "25 december"], 1),
+      vraag("Hoeveel ogen hebben twee tegenover elkaar liggende kanten van een dobbelsteen samen?", ["6", "7", "8", "Dat verschilt"], 1),
+      vraag("Welk dier poept in de vorm van kubusjes?", ["Koala", "Wombat", "Luiaard", "Alpaca"], 1),
+      vraag("Hoeveel harten heeft een octopus?", ["1", "2", "3", "8"], 2),
+      vraag("Welk land heeft de eenhoorn als nationaal dier?", ["IJsland", "Schotland", "Noorwegen", "Ierland"], 1),
+      vraag("Wat is de hoofdstad van Australië?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2),
+      vraag("Hoeveel toetsen heeft een gewone piano?", ["76", "88", "92", "100"], 1),
+    ],
   };
 })();

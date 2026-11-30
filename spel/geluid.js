@@ -13,6 +13,8 @@
     boek:       { bestand: 'geluid/jingle-hoor-wie-klopt-daar.mp3', volume: .18, muziek: true }, // de camera is na de worp terug bij de Sint (aangeroepen in spel.js, na de worp)
     getal:      { bestand: 'geluid/jingle-dobbelgetal.mp3', volume: .07, muziek: 'blijft' },          // de stenen liggen stil en het gegooide getal licht op (zachte opname, daarom harder)
     dicht:      { bestand: 'geluid/boek-dicht.mp3', volume: .14 },                   // de kaft valt dicht (aangeroepen in index.html, op BOEK.dichtKlap)
+    blad:       { bestand: 'geluid/blad.mp3', volume: .075, muziek: 'blijft' },        // een bladzijde omslaan in het Grote Boek (Daniel, 29 nov; boek.js)
+    hoofdstuk:  { bestand: 'geluid/hoofdstuk.mp3', volume: .075, muziek: 'blijft' },   // naar een ander hoofdstuk bladeren (meer bladzijden tegelijk)
     // nog zonder geluid (namen staan klaar, het spel roept ze al aan of gaat dat doen):
     dubbel: null, pak: null, geef: null, steel: null, goed: null, fout: null, winst: null, verlies: null, slot: null,
   };
@@ -62,10 +64,13 @@
   const lusDoel = () => LUS.volume * Math.max(0, Math.min(2, (window.__muziek?.niveau ?? 50) / 50));
   function lusVolume() { const n = lusDoel(); if (!lgain || Math.abs(n - doel) < .0005) return; doel = n;
     const t = lctx.currentTime; lgain.gain.cancelScheduledValues(t); lgain.gain.setValueAtTime(lgain.gain.value, t); lgain.gain.linearRampToValueAtTime(n, t + .2); }
+  let boekOpen = false;
   async function lus(v) {
-    v = !!v && aan && window.__muziek?.aan !== false;   // de knop Muziek in het menu geldt ook voor deze lus
+    // de gewone muziek zwijgt zolang het boek open is. Dat hangt aan het boek, niet aan deze lus: stond de muziek uit, dan liep
+    // de lus nooit, hoorde de gewone muziek nooit dat het boek weer dicht was en bleef ze stil nadat je haar weer aanzette.
+    v = !!v; if (v !== boekOpen) { boekOpen = v; window.__muziek?.boek?.(v); }
+    v = v && aan && window.__muziek?.aan !== false;   // de knop Muziek in het menu geldt ook voor deze lus
     if (v === lusAan) { if (v) lusVolume(); return; } lusAan = v;
-    window.__muziek?.boek?.(v);                                   // de gewone muziek zwijgt zolang het boek open is
     if (v) {
       if (!(await lusKlaar()) || !lusAan) return;
       if (lctx.state === 'suspended') await lctx.resume();

@@ -118,6 +118,12 @@
   button.juweel.groot { width: min(62vw, 40dvh); }
   .j-b.groot { --uit: url(img/juweel-b-uit-groot.webp); --aan: url(img/juweel-b-aan-groot.webp); }
   .bij.groot { font: 400 clamp(1.7rem, 8.4vw, 2.4rem) "IM Fell English SC", Georgia, serif; font-style: normal; letter-spacing: .1em; opacity: 1; color: #e2bf62; }
+  .met-muziek { gap: 14px; } .met-muziek button.juweel.groot { width: min(58vw, 34dvh); }
+  .volgrij { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 2vh; }
+  .volgrij button.juweel { width: min(24vw, 13dvh); }
+  .volgrij .bij { font-size: clamp(1rem, 4.4vw, 1.25rem); }
+  .j-c.groot { --uit: url(img/juweel-c-uit-groot.webp); --aan: url(img/juweel-c-aan-groot.webp); }
+  button.juweel.speelt { --licht: 1; animation: vlam3 1.37s linear infinite; }
   .kruis { aspect-ratio: 1; width: min(100%, 62dvh); flex: none; margin: auto; gap: 6px; }
   .kruis button.juweel { width: 100%; }
   .pongknoppen { place-items: center; align-content: center; gap: 22px; }
@@ -133,19 +139,30 @@
   .knoppen, button.gooi, button.juweel, button.keuze, button.keuze b { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
   button.gooi, button.juweel, button.keuze b { background: none !important; filter: none !important; --licht: 0; transition: --licht .5s ease-out; }
   button.gooi::before, button.gooi::after, button.juweel::before, button.juweel::after, button.keuze b::before, button.keuze b::after { display: none !important; }
+  /* platte, kleine versie van dezelfde knopfoto (112 px, in de pagina zelf): staat er meteen, ook terwijl de grote foto nog laadt
+     of de telefoon hem nog uitpakt (Daniel, 29 nov) */
+  .j-g { --terug: url(data:image/webp;base64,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) center / 100% 100% no-repeat; }
+  .j-a { --terug: url(data:image/webp;base64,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) center / 100% 100% no-repeat; }
+  .j-b { --terug: url(data:image/webp;base64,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) center / 100% 100% no-repeat; }
+  .j-c { --terug: url(data:image/webp;base64,UklGRhQOAABXRUJQVlA4WAoAAAAQAAAAbwAAbwAAQUxQSP4DAAABoETb1iFJey9QtrNWrTYy27aVq4ddNWrbtm3b7tFv2zbbtjvKlaisiO8bpCIjvjePiAkAyyupBc069Rnkdg/u09npSFcRQdhSYlH/2cc+v/hAq/b6/X6/t6b04eWvTi0YXC9ZFpBcWLLvt1KDm8oq/j46vJ6CIlEaTf1UM3hMWfk385yqIDCr5E2NcQuyio9G5aP90LHgYi23bOD6mgaSvbDepqfc4tq+ZmijgmUPDW559nxLPbRJfPFlg9uS3RmfZAd0vRPgttW/6oyWi5/8hHE7a4uTLVZ0oZbbvO6Dpmgh7HKRcfvfGYSWUUe/4kKsmhtvEXVpFRekd0eCJRJ36lyY7Ey6BZIP13GBGq9lxSzxsM6Fyl7LiJG6s44L1jiXGBN1qc6Fy3YnxABHV3EB+xZI5nV+xYVcPRTNKrrIBX3fZVL8BSYq/mmqKTi5lgtbXyWZ4XrCBV7e04T4d5jI+E+p0ZUEuND1mRiN4zIX/MMmUeAyQ3RsvxRZvQdc+FqbiKRNhvjYKTkSxxNOYKUzAlzAKOC7pHBZFzmJD+qFK6mlQZ+BoZQ3OZE/JIRqpFHh6RRqGqOCbcAg+VNO5t/xQYUaHZ6WQSWMDjYTAaR9nNDXFIDE3yi5nQlQVEqJvzVAf4MSPhxgNiNlO+IxTup7kvI5Lf+kpF6k5X5+wQNaylzNNFo83TtV0+If0sdLS2DYID8tdSPcxOhjyBk7mJoRfby0BIo719DidztLafH2dDykpbxl2mVaHjjUr2n5PxVP0fKRjAsYKXsQBpPCxgDUq6Ak0B4g+W9K7mcDyEcpeUcFgOGMkIUIAPXL6fC1BwBQvqHjUmIQzmNk7MAgcFZQ4esFIdWPqPgjKRSMCtBgLMIw+ddpeNoEwuJqRsJRORw00CjwtIMIpX1MfOw1JRJo9lx8ld0gYtzCRMfOyJFBvTuie9EaosTxutjYcikaSPpKbP9mQfSdNJFVu8FEXFwnLmOXbAYkvy+un7PB3KZ3RPW8E5g9qEpMvuFoGs7xiiiwSQbzE3YY4mFnUyCWCWcM0bAP0yG26a8xsbAvCyDWWa8ZImFfFkLsM84xcbAPC8CKibt9ogicTQdrJiyoFoNvcwpYVRp6TwQvhitgXXR9qtvN+LkTgqVTV5Xbq3pXNlhd6vmTbh/jX7cMNkyd8ZDZg71YngX2xCb7NWaDyjOtJbCt1OZUpdW8r3WTwdayc9cD3TrG06PtFLC9VG/GDx5mCd8fi5rIIERM6LT+bw+Lke/Sjp5JCOLE+JazXr/tZ+awwP13F7ZPRBAtKpmthm9/75/7ZR5/QNd1PeD3lD/4/6M9Y9pnqQiiRik539V9yLARY8aOKHb3bOlIlREsDlZQOCDwCQAA0CcAnQEqcABwAD6ZPphIJaOioTG3HACwEwlmAL9rplAkpC3tz6PxbS9IH9w3cnmY87LTsJB/xa9LojVTg8P8V/Wea+k+niO9z+3eod0tWtCDKfzxqFr4KwXYtSY3bDvD/tmK9rL0YiSErOxqQZg29qEuJYgV8A11y+KtkTk9c7rBJ7H/ED1N62bB6gaUqK5JRan2qeDRcO9bnvyolItbWHdrheBm1djRJr7KHlmJQzffu4gCZd03VGxFmEnzd4QN1aOCO8UKHYKtBGikkMBat4No0MN6cPY4qOqUwvpXe2ETyhUGy9PKgKAFsWNuhq9vfvyCO2f1Vh4Y2SSJDf6QVcO84RsiY0xswG2XGwJN+AhGHR9ET7U/Lu+dtOn/LQRs3kP0STnaD1Bfsf/yRMmqIImJgHyXZfpKlV+qZ5IDllMN4BeRDikIAP79tOmxF36pEaZmkbJBzZ3Dp3rQFLYr5fh5rRu/0g+Gtt/y2K20myo0TowaXmdg4zHjSUcdnctZsvGjoLQQ8RYfci77iD2QkenEmxuzqzPn13btKe1tq2ZRFguRAHLSJCQQnvbb9WtoV4zO32eWMox/IDfMy4alxpwCEt4TkQuYeH8KaUr3rM2bDytQfAIUf7N8jYrI4Tll14zn9baxogUfNTn2HZzrSJJ56MOtAyh7/n/l/mV3IvNnnmBfnE4GOhjUvQiguhJ2p+nBWctu7ta/SFVJsVxBo49Y3ha//tCNF2b1Lo0OPBshFCPx8QiFRRAhouDOSzN3cf5me9rAl4dVEtb6/vNrHyDhBplqrOyvM9jeX3KrYboNigxQgM1NhO6QBLYqPWNWTiwpJoWeuUW5GSk6m9oxPHrTB7Jv/sMmdewp7K6zYDyMKO8ng76iea9cItz2mYC4/U6UeHoQCt+oBexfHDKdvZvhjmV+SGJyvaaNQ/ToyrrBzrOMUYWyzl1o+lpV4K4cgwT91jvklvPQqO80aX1eSSND8r+CSVQaq6gcCLiGptjRdYZUD77g1UiqYlA0KWvWucNra95Fr4T7awrM3m7kXDYpmttg4Kcbuvez3CMQQOrNg6I6vzJbToYVTy4OyUXW7ddwQxrTrzCVpgRPDCFcN5HGkdtU893Z3v2iQu6Z4usN8PIo2OccYrxlT4UNOGhMUYA4Kw7Ta3SkU1Cd6vfWEy3VybwVvDaT164hNzmAAAI0EEvPQQvyLYIs8MP3kT6kH2WNSVBiH65p28Y6++ztEsTvsJldqS3SyKqShfu4Jyh/8aHap1pxcENX/Aapdwm6WiUFyklDGkh1Qk8HwPHOk9JIMNgKJ/Let7aLAyrPOGcs0ae9RNcjPOEb8P7+gzE4QATABjydtd9Ozez4CiUmjrMwffyQF/39YmYcu/cMzevRBh2IIFSZsDuUp4emqISIKFrfbY/Fnmu2zf8s/UZKWkrxk+kKJGOtUyqrby42j+CTs/cVcjZZKgN71jHP7a4D1TNMPl8Cgy/XT+SHHsMtjIGTgBE85gzcdn2sQTVL+L59VcL+5gtPgBQmlPcWZCqsQDS9Jh1hTfw195KSjlpOTHuLM9/5ZcbSKmI2p271n9AWARHZoda26kVTR04ASXlxNKqni846qOym1plQjMQU8tDNwMRK2WV5eH3lvpZEI/sj9sQi4qi1W3YzdHcc+y+pLxyLyCga6BG1gryduPE8pOUHpypi/paIdTodd1SsXn/KGAXWF2a507Sk5LLblwbiB61PUdIov7gy2GMtvJWgrUGG7INz3Q2wJe44rSefQQocgTgxQinzFaYy589L+Ml+7cahiLiwgkKuTTy3u/kScqLSHoRMG93xicfAO5pzHuSCg4/EXkOMuoGxYlFDNV0zHMxpBDWP4hO18phmhIOUD0TGHvkXQcY2mLE1PvLxV7G5l/QD0Gf54DbZSi7CQMZfLMnki+MG1hMeXhGtjY15dzCGsJzrDG9YBp7sQpbBSlwpoebbp2FVGRUURZFGTPfko2q/UbXspO3NLI2o0AG9gNwYyYjXWx611q7OVszGk0Pt9J03+YuZ9wisPNppvy6tfGSYSKc2dLa1dhynkvW+14J1hCV0G4MfdCttU7LG4GX/qNSA9Isjyd3OM5LNRnyPvDdjmP1C5JqJBOP2fcqReUlW3kvAYXeRoEt0oDxT+0bD/ZZtp2RD/YH/yIQG3djw5SR6V+TmdUu6O83wENkYe8kRF2K9pevzLj7HNS0403BnvLOCG9kVQ8uUIGnNsdeOmyAJSqwrnsi1GEvMjCLt+Iqlm39CFd5uoZEnvCvyJ/UBJ9QTQPcaH/UATGJcHwPpmNKbcEUtgcv7mikHbfWXNaFzXOVBwCpOXMXBGIVlsZLcIaGNt4BOlh2cuoUXBsCgbHFTwPxQ7L36QQfPAp3mu47ms+gb5WISicsIA0Cc5wNnTrxAC5b7ebk4S0UmVsHtt3ezBT8jEliD0MNaJKaPySwzDwzsn4QwNSBIUp//y0Ks845vKauyitq/qwrPy4GWd1bd9XElo7uyxHRWmncSedyNFoXeUQTDk+FbPavJZl06tpXB8IZGJcNLDikvW3r7yZixkHdCYraX67zRI1zrq0rId90fUmeNuAe/j/uXPfmBreKJW2PaLFfV1flKkSetNJXrScCmKxQv1EXk/Tw6AQMh5VQuzxhGvX67kr+kLsTuyQ8HrW9MH9fg2kQBRRwsv1bC4ZIOO4YVGS0wsXa0RA9IBvgw6xpIgargY+H/UpGMeoN/JG3TE44H/KMqgfqXrcq/VJ+/s5RO48B1bNl4ZxuotnZ8XCDPZ0TgAnXFKesD5Ia2vcU73UEYYByzsEtwyAsRnKwJWoZ8vqCr1fTJm8L/B6mwA4x7WRypqu/Z2CqvfaI39gM6hqAhprylNCM2/gPhJJS4cEfC8o7MyEpxsJfGjmY8JLTygdZ9PulyOnf70iSc/G9g6CFFKXkP+Dz6rMS65ELo5JQnt31WgqzMNjk+2ah2fyK2Vu861htXZsxcYh5IRzVp75N9sXpgh+jYWc6zTziWsfyYNVYg2bT/cxpuRvtf202qw7UE2iGM3YvpjhJATq5bn//abaKeDoo9H0wOWGsVYg7JVY9TpOOtCixG0+ASYqmoesHm7wXzQInL9wDIBAzp0uF5Ux4HV7cCUJxAIMtB++/P/aAnskW+ncEJIUS9PPUdOSTJyOjTbS/njar0BTOr8qBfiSGxWlsF1Jne5LWZusYl4SIyoYfFLDs9qVLSUPNyCXKXwqoXtfZ5hHz0vGXCGxTykQYX2VY1EF8dq3ws40IDRygPchvCXAIFSE3Z9Hlv5BPAfpjDvBFHEvrxnJKBDtyJ2n11Y8GyXTg6NIq/5PhBgQKf/6ZelAO+O6Q5n6q1CASO6N2feD7wpgD//qsH//ixgWISdCAA) center / 100% 100% no-repeat; }
+  .j-d { --terug: url(data:image/webp;base64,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) center / 100% 100% no-repeat; }
   .j-g { --uit: url(img/gooiknop-uit.webp); --aan: url(img/gooiknop-aan.webp); --gloed: rgba(255,70,20,.6); }
   .bol { position: absolute; inset: 0; container-type: inline-size; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; pointer-events: none; }
   .bol > * { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .bol .sch { inset: -5%; border-radius: 50%; background: radial-gradient(circle, rgba(0,0,0,.78) 50%, rgba(0,0,0,0) 69%); transform: translate(2.5%, 5%) translateZ(.2cqw); }
   .bol .gl { inset: -20%; border-radius: 50%; background: radial-gradient(circle, var(--gloed), transparent 66%); opacity: calc(var(--licht) * .75); transform: translateZ(.4cqw); }
-  .bol .s { inset: 0; border-radius: 50%; background: var(--uit) center / 100% 100% no-repeat;
+  .bol .s { inset: 0; border-radius: 50%; background: var(--uit) center / 100% 100% no-repeat, var(--terug, transparent);
     transform: translateZ(calc(var(--z) * 1cqw)); clip-path: circle(calc(var(--r) * 1%) at 50.4% 50%); }
   .bol .s::before { content: ""; position: absolute; inset: 0; background: var(--aan) center / 100% 100% no-repeat; opacity: var(--licht); }
-  .bol .s::after { content: ""; position: absolute; inset: 0; background: #050100; opacity: var(--dim); }                  /* meedonkeren met de plaat */
+  .bol .s::after { content: ""; position: absolute; inset: 0; background: #050100; opacity: var(--dim); }
+  /* Tijdens het draaien om het andere plakje (eerst vier: dan zweefde het glas los van de rand) (Daniel, 29 nov: 'bij het wegdraaien werd hij zwart'): met alle plakjes van twee
+     platen tegelijk (tot ~70 lagen per knop) raakt de telefoon zijn beeldgeheugen kwijt en tekent hij de knop zwart. */
+  .laag.komt .bol .s:not(.k), .laag.gaat .bol .s:not(.k) { display: none; }                  /* meedonkeren met de plaat */
   .laag .regel, .laag .bij, .laag .wacht, .laag button.keuze span, .bol em, .laag .klokbalk, .laag .zijde { filter: brightness(calc(1 - var(--dim))); }
   .bol em { inset: 0; display: grid; place-items: center; font-style: normal; transform: translateZ(13cqw); }
   button.gooi.in, button.juweel.in, button.keuze.in b, button.keuze.gekozen b { --licht: 1; transition: --licht .06s; animation: vlam3 1.37s linear infinite; }
   button.gooi.flits { --licht: 1; transition: none; }
+  button.gooi.klank, button.gooi.klank.in, button.gooi.klank.flits, button.juweel.klank, button.juweel.klank.in { animation: none; transition: none; }   /* het geluid stuurt het licht (lichtLus) */
   @keyframes vlam3 { 0% { --licht: .82; } 7% { --licht: .95; } 13% { --licht: .70; } 19% { --licht: .92; } 28% { --licht: .85; } 34% { --licht: 1; } 41% { --licht: .62; }
     47% { --licht: .9; } 58% { --licht: .78; } 63% { --licht: .97; } 72% { --licht: .68; } 79% { --licht: .93; } 88% { --licht: .8; } 94% { --licht: .98; } 100% { --licht: .82; } }
   .antw.gekozen button.keuze:not(.gekozen) { opacity: 1; } .antw.gekozen button.keuze:not(.gekozen) span { opacity: .4; transition: opacity .3s; }
@@ -160,6 +177,12 @@
   .zijde button { padding: .7em .2em; }
   .wacht.bezet { flex-direction: column; gap: 1.6em; } .wacht.bezet button { padding: .7em 1.2em; font-style: normal; opacity: 1; }
   .wacht { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font: italic clamp(1.6rem, 7vw, 2.1rem)/1.3 "IM Fell English", Georgia, serif; opacity: .9; padding: 0 .6em; }
+  #storing { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(7,2,1,.88); }
+  #storing[hidden] { display: none; }
+  #storing > div { max-width: 22rem; padding: 22px 22px 18px; text-align: center; background: #1a0605; border: 1px solid #c9a24a; border-top: 4px solid #e0503a; box-shadow: 0 12px 40px #000; }
+  #storing b { display: block; margin-bottom: 8px; font: 400 1.5rem "IM Fell English SC", Georgia, serif; letter-spacing: .08em; color: #e2bf62; }
+  #storing p { margin: 0 0 10px; } #storing p.klein { font-size: .9rem; opacity: .8; }
+  #storing button { margin-top: 8px; padding: .55em 1.3em; font-size: 1.2rem; }
 </style>
 </head>
 <body>
@@ -176,25 +199,121 @@
   let lijnAan = false;   // de kop met het verbindingsblokje staat op elke plaat van de trommel
   const kop = () => `<header><span class="stip${lijnAan ? ' aan' : ''}"></span></header>`;
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  if (!/^[A-Z]{4}$/.test(code)) { plaat.innerHTML = '<div class="laag">' + kop() + '<div class="wacht">Deze link klopt niet. Scan de code op het grote scherm opnieuw.</div></div>'; return; }
+  // het geheim van de kamer (s in de link, zie afstand.js): het spel luistert alleen naar een telefoon die het meestuurt.
+  // Een link zonder geheim (gescand vóór 30 nov 2026) werkt dus niet meer: dat zeggen we meteen, in plaats van knoppen die niets doen.
+  const geheim = vraagstuk.get('s') || '';
+  if (!/^[A-Z]{4}$/.test(code) || (!/^[a-z0-9]{10}$/.test(geheim) && !vraagstuk.get('demo'))) { plaat.innerHTML = '<div class="laag">' + kop() + '<div class="wacht">Deze link klopt niet. Scan de code op het grote scherm opnieuw.</div></div>'; return; }
 
   // kanaal naar het spel (nu: het doorgeefluik van tools/server.py op het eigen netwerk; later ook een online kanaal)
   // kenmerk van deze telefoon: het spel laat maar één telefoon tegelijk de dobbelsteen zijn (zie afstand.js)
   let id = null; try { id = localStorage.getItem('cadeauspel-tel-id'); } catch {}
   if (!/^[a-z0-9]{10}$/.test(id || '')) { id = [...Array(10)].map(() => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join(''); try { localStorage.setItem('cadeauspel-tel-id', id); } catch {} }
   // Twee wegen, de link zegt welke: l=1 = het online doorgeefluik (luik.js, werkt op elk netwerk); anders het servertje thuis.
-  let stuur;
-  const verbonden = aan => { lijnAan = aan; plaat.querySelectorAll('.stip').forEach(x => x.classList.toggle('aan', aan)); if (aan) stuur('hallo', true); if (aan && !staat) teken({ modus: 'wacht', tekst: 'Verbonden. Kijk naar het grote scherm.' }); };
+  let stuur, lijnSinds = 0, spelGezien = 0, lijnWegSinds = Date.now();
+  // elk bericht van het spel (ook de hartslag: het spel stuurt elke 6 s zijn stand) = het spel is er nog
+  // een stand met een ander geheim is van een ander spel dat toevallig dezelfde code heeft: telt niet, ook niet als 'het spel is er nog'
+  const vanSpel = m => { if (m.s !== geheim) return; spelGezien = Date.now(); storing(); if (m.t === 'staat') teken(m); };
+  const verbonden = aan => {
+    lijnAan = aan; plaat.querySelectorAll('.stip').forEach(x => x.classList.toggle('aan', aan));
+    if (aan) { lijnSinds = Date.now(); stuur('hallo', true); } else if (!lijnWegSinds) lijnWegSinds = Date.now();
+    if (aan) lijnWegSinds = 0;
+    if (aan && !staat) teken({ modus: 'wacht', tekst: 'Verbonden. Kijk naar het grote scherm.' });
+    storing();
+  };
   if (new URLSearchParams(location.search).get('l') === '1' && window.__luik?.adres) {
-    const lijn = window.__luik.verbind(code, 'telefoon', m => { if (m.t === 'staat') teken(m); }, verbonden);
-    stuur = (rol, ingedrukt) => lijn.stuur({ t: 'knop', rol, in: ingedrukt, id });
+    const lijn = window.__luik.verbind(code, 'telefoon', vanSpel, verbonden);
+    stuur = (rol, ingedrukt) => lijn.stuur({ t: 'knop', rol, in: ingedrukt, id, s: geheim });
   } else {
-    stuur = (rol, ingedrukt) => fetch(`/kamer/${code}/stuur?naar=spel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: 'knop', rol, in: ingedrukt, id }) }).catch(() => {});
-    const es = new EventSource(`/kamer/${code}/luister?rol=telefoon`);
-    es.onopen = () => verbonden(true);
-    es.onerror = () => verbonden(false);
-    es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'staat') teken(m); } catch {} };
+    stuur = (rol, ingedrukt) => fetch(`/kamer/${code}/stuur?naar=spel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: 'knop', rol, in: ingedrukt, id, s: geheim }) }).catch(() => {});
+    // EventSource herstelt zelf een korte onderbreking; is hij echt dicht (servertje weg, telefoon sliep), dan zelf opnieuw
+    // Eén tegelijk (zoals in luik.js): open() doet niets zolang er een loopt, en er is hooguit één wachttimer.
+    let es = null, timer = null;
+    const open = () => {
+      clearTimeout(timer);
+      if (es && es.readyState < 2) return;
+      es = new EventSource(`/kamer/${code}/luister?rol=telefoon`);
+      es.onopen = () => verbonden(true);
+      es.onerror = () => { verbonden(false); if (es.readyState === 2) timer = setTimeout(open, 2000); };
+      es.onmessage = e => { try { vanSpel(JSON.parse(e.data)); } catch {} };
+    };
+    open();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) open(); });
   }
+  // hartslag van de telefoon: het spel weet zo dat deze telefoon er nog is (en ziet het als hij wegvalt)
+  setInterval(() => { if (lijnAan && !document.hidden) stuur('hart', true); }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && lijnAan) { stuur('hallo', true); spelGezien = Math.max(spelGezien, Date.now() - 14000); } });
+
+  // ---------- storing: duidelijk zeggen wat er mis is, en een knop om opnieuw te verbinden (Daniel, 29 nov) ----------
+  const stoorvak = document.createElement('div'); stoorvak.id = 'storing'; stoorvak.hidden = true; document.body.append(stoorvak);
+  let stoorSoort = '';
+  function storing() {
+    if (vraagstuk.get('demo')) return;   // proefpagina zonder spel
+    const nu = Date.now();
+    const soort = !lijnAan ? (nu - lijnWegSinds > 2500 ? 'lijn' : '')
+      : (nu - lijnSinds > 9000 && nu - spelGezien > 20000) ? 'spel' : '';
+    if (soort === stoorSoort) return;
+    stoorSoort = soort; stoorvak.hidden = !soort;
+    if (!soort) return;
+    stoorvak.innerHTML = soort === 'lijn'
+      ? `<div><b>Verbinding kwijt</b><p>De telefoon probeert opnieuw te verbinden&hellip;</p><p class="klein">Lukt het niet? Kijk of de telefoon internet heeft${new URLSearchParams(location.search).get('l') === '1' ? '' : ' en op hetzelfde wifi zit als het grote scherm'}.</p><button type="button" id="opnieuw">Opnieuw verbinden</button></div>`
+      : `<div><b>Het spel reageert niet</b><p>Staat het spel nog open op het grote scherm?</p><p class="klein">Is het spel opnieuw gestart, scan dan de code opnieuw: op het grote scherm onder Instellingen, Telefoon.</p><button type="button" id="opnieuw">Opnieuw verbinden</button></div>`;
+    stoorvak.querySelector('#opnieuw').addEventListener('pointerdown', e => { e.preventDefault(); location.reload(); });   // pointerdown: een klik komt op de telefoon niet door (touchstart wordt tegengehouden)
+  }
+  setInterval(storing, 1000);
+
+  // ---------- knopgeluid (Daniel, 29 nov): heel zacht 'flutter' bij de gooiknop ----------
+  // geluid/knop.mp3: zes snelle tikjes (om de 0,0625 s, vanaf 0,064 s) en vanaf 0,459 s de uitloop.
+  // Indrukken: vanaf het begin spelen; vasthouden: vier tikjes in een lus (grenzen in de stiltes ertussen, dus zonder naad);
+  // loslaten: meteen naar de uitloop. Op de iPhone klinkt het niet als de stilteknop aan staat (zo werkt Web Audio daar).
+  const KNOPGELUID = { volume: 0.06, begin: 0.05, lusIn: 0.140, lusUit: 0.390, staart: 0.455 };
+  const klank = { ctx: null, buf: null, bron: null, gain: null };
+  fetch('geluid/knop.mp3').then(r => r.arrayBuffer()).then(b => { klank.ruw = b; }).catch(() => {});
+  async function klankKlaar() {
+    if (!klank.ctx) { try { klank.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; } }
+    if (klank.ctx.state === 'suspended') { try { await klank.ctx.resume(); } catch {} }
+    if (!klank.buf && klank.ruw) { try { klank.buf = await klank.ctx.decodeAudioData(klank.ruw.slice(0)); maakOmhulsel(); } catch { klank.ruw = null; } }
+    return !!klank.buf;
+  }
+  // Het licht volgt het geluid (Daniel, 29 nov): per 5 ms hoe hard het geluid is (0..1), en dat wordt de gloed van de knop.
+  function maakOmhulsel() {
+    const d = klank.buf.getChannelData(0), sr = klank.buf.sampleRate, w = Math.round(sr * .005), uit = [];
+    for (let i = 0; i + w <= d.length; i += w) { let t = 0; for (let j = i; j < i + w; j++) t += d[j] * d[j]; uit.push(Math.sqrt(t / w)); }
+    const max = Math.max(...uit) || 1; klank.omh = uit.map(v => Math.min(1, v / max)); klank.stap = w / sr;
+  }
+  const luid = pos => klank.omh ? klank.omh[Math.min(klank.omh.length - 1, Math.max(0, Math.floor(pos / klank.stap)))] : 0;
+  function lichtLus() {
+    const k = klank.licht; if (!k) return;
+    const c = klank.ctx, l = klank.lopend; let pos = l ? l.vanaf + (c.currentTime - l.t0) : 0;
+    if (l && l.lus && pos > KNOPGELUID.lusUit) pos = KNOPGELUID.lusIn + (pos - KNOPGELUID.lusIn) % (KNOPGELUID.lusUit - KNOPGELUID.lusIn);
+    const klaar = !l || (!l.lus && pos >= klank.buf.duration);
+    // vast = gloed rond 0,55 met een flits op elk tikje; uitloop: met het geluid mee uitdoven
+    const v = luid(pos), basis = l?.lus ? .5 : 0;
+    k.style.setProperty('--licht', klaar ? '' : Math.min(1, basis + v * (1 - basis) * (l?.lus ? 1.15 : 2.2)).toFixed(3));   // uitloop is zachter: daar feller, zodat loslaten een flits blijft
+    if (klaar) { k.classList.remove('klank'); k.style.removeProperty('--licht'); klank.licht = null; return; }
+    requestAnimationFrame(lichtLus);
+  }
+  function klankSpeel(vanaf, lus) {
+    const c = klank.ctx, g = c.createGain(), s = c.createBufferSource();
+    g.gain.value = KNOPGELUID.volume; g.connect(c.destination);
+    s.buffer = klank.buf; s.connect(g);
+    if (lus) { s.loop = true; s.loopStart = KNOPGELUID.lusIn; s.loopEnd = KNOPGELUID.lusUit; }
+    s.start(0, vanaf); klank.lopend = { vanaf, lus, t0: c.currentTime }; return { s, g };
+  }
+  function klankStop(k) {   // heel kort uitfaden, dan klikt het niet
+    if (!k) return; const nu = klank.ctx.currentTime;
+    k.g.gain.setValueAtTime(k.g.gain.value, nu); k.g.gain.linearRampToValueAtTime(0, nu + .025); k.s.stop(nu + .03);
+  }
+  const knopGeluid = {
+    async in(knop) { klank.vast = true; klankStop(klank.bron); klank.bron = null; if (!(await klankKlaar()) || !klank.vast) return;
+      klank.bron = klankSpeel(KNOPGELUID.begin, true);
+      if (knop && klank.ctx.state === 'running') { const was = klank.licht; klank.licht = knop; knop.classList.add('klank'); if (!was) requestAnimationFrame(lichtLus); } },
+    // Volgende (Daniel, 29 nov): heel kort, alleen het laatste stukje (de uitloop), met het licht mee
+    async kort(knop) { if (klank.vast || !(await klankKlaar())) return; klankStop(klank.bron); klank.bron = null; klankSpeel(KNOPGELUID.staart, false);
+      if (knop && klank.ctx.state === 'running') { const was = klank.licht; klank.licht = knop; knop.classList.add('klank'); if (!was) requestAnimationFrame(lichtLus); } },
+    uit() { klank.vast = false; if (!klank.buf || !klank.ctx) return; klankStop(klank.bron); klank.bron = null; klankSpeel(KNOPGELUID.staart, false); },   // al losgelaten voor het geluid klaar was: dan alleen de uitloop
+  };
+  // eerste aanraking ergens: geluid alvast klaarzetten (de iPhone staat geluid pas toe na een aanraking)
+  addEventListener('pointerdown', () => { klankKlaar(); }, { once: true, capture: true });
 
   let staat = null, zijde = null;   // zijde: links of rechts bij Pepernotenpong (elke speler zijn eigen telefoon)
   const tril = () => {};   // geen voelbare feedback (Daniel, 28 nov: overal weglaten; op de iPhone kan het niet en dan liever voor iedereen gelijk)
@@ -202,21 +321,22 @@
   function houd(knop, rol) {
     let in_ = false;
     let ritme = null;
-    const neer = e => { e.preventDefault(); if (in_) return; in_ = true; knop.classList.add('in'); try { knop.setPointerCapture(e.pointerId); } catch {} tril(); stuur(rol, true);
+    const neer = e => { e.preventDefault(); if (in_) return; in_ = true; knop.classList.add('in'); try { knop.setPointerCapture(e.pointerId); } catch {} tril(); stuur(rol, true); if (rol === 'gooi') knopGeluid.in(knop);
     };
-    const op = () => { if (!in_) return; in_ = false; knop.classList.remove('in'); clearInterval(ritme); stuur(rol, false);
+    const op = () => { if (!in_) return; in_ = false; knop.classList.remove('in'); clearInterval(ritme); stuur(rol, false); if (rol === 'gooi') knopGeluid.uit();
       if (rol === 'gooi') { tril(30); knop.classList.add('flits'); requestAnimationFrame(() => setTimeout(() => knop.classList.remove('flits'), 90)); } };   // flits, dan dooft het licht
     knop.addEventListener('pointerdown', neer); knop.addEventListener('pointerup', op); knop.addEventListener('pointercancel', op); knop.addEventListener('lostpointercapture', op);
   }
-  const tik = (knop, rol) => knop.addEventListener('pointerdown', e => { e.preventDefault(); tril(); stuur(rol, true); setTimeout(() => stuur(rol, false), 80);
+  const tik = (knop, rol) => knop.addEventListener('pointerdown', e => { e.preventDefault(); tril(); stuur(rol, true); setTimeout(() => stuur(rol, false), 80); if (rol === 'volgende') knopGeluid.kort(knop);
     knop.classList.add('in'); setTimeout(() => knop.classList.remove('in'), 320); });   // het licht gaat even aan
 
   // een knop in lagen: schaduw, gloed, zes plakjes rand (dikte) en zes plakjes glas (bolling); inhoud = letter of pijl bovenop
   const bol = (inhoud = '', fijn = false) => {   // fijn = meer plakjes, voor de grote knoppen (anders zie je van opzij de treden)
     const R = fijn ? 9 : 6, G = fijn ? 14 : 6;
     let h = '<span class="bol"><i class="sch"></i><i class="gl"></i>';
-    for (let k = 0; k < R; k++) h += `<i class="s" style="--z:${(4 * k / (R - 1)).toFixed(2)};--r:50"></i>`;                                             // rand: 4% dik
-    for (let j = 1; j <= G; j++) h += `<i class="s" style="--z:${(4 + 8.5 * j / G).toFixed(2)};--r:${(31.2 * Math.sqrt(1 - (j / (G * 1.1)) ** 2)).toFixed(2)}"></i>`;   // glas: 8,5% bol
+    // k = kernplakje (om het andere): alleen die blijven staan terwijl de trommel draait (zie .laag.komt/.gaat hieronder)
+    for (let k = 0; k < R; k++) h += `<i class="s${k % 2 === 0 || k === R - 1 ? ' k' : ''}" style="--z:${(4 * k / (R - 1)).toFixed(2)};--r:50"></i>`;                                             // rand: 4% dik
+    for (let j = 1; j <= G; j++) h += `<i class="s${j % 2 === 0 || j === G ? ' k' : ''}" style="--z:${(4 + 8.5 * j / G).toFixed(2)};--r:${(31.2 * Math.sqrt(1 - (j / (G * 1.1)) ** 2)).toFixed(2)}"></i>`;   // glas: 8,5% bol
     return h + (inhoud ? `<em>${inhoud}</em>` : '') + '</span>';
   };
   function teken(st) {
@@ -240,8 +360,24 @@
       main.innerHTML = `<div class="regel">${esc(st.wie)} gooit</div><div class="knoppen rond"><button class="gooi j-g" id="k" aria-label="Gooi">${bol('', true)}</button>${st.uitleg === false ? '' : '<div class="bij">Houd vast om te schudden,<br>laat los om te gooien</div>'}</div>`;
       houd(main.querySelector('#k'), 'gooi');
     } else if (st.modus === 'knop') {
-      main.innerHTML = `<div class="regel"></div><div class="knoppen rond"><button class="juweel groot j-b" id="k" aria-label="${esc(st.tekst || 'Verder')}">${bol('', true)}</button><div class="bij groot">${esc(st.tekst || 'Verder')}</div></div>`;
-      tik(main.querySelector('#k'), 'volgende');
+      if (st.muziek) {
+        // stoelendans (Daniel, 29 nov): de muziek is hier de hoofdknop (groot, blauw, brandt zolang hij speelt); Volgende is klein
+        // en vraagt om bevestiging: één tik = 'Zeker?', nog een tik binnen 4 s = verder. Zo stopt niemand per ongeluk de dans.
+        main.innerHTML = `<div class="regel"></div><div class="knoppen rond met-muziek">
+          <button class="juweel groot j-c${st.speelt ? ' speelt' : ''}" id="m" aria-label="${esc(st.muziek)}">${bol(st.speelt ? '❚❚' : '▶', true)}</button><div class="bij groot">${esc(st.muziek)}</div>
+          <div class="volgrij"><button class="juweel j-b" id="k" aria-label="${esc(st.tekst || 'Verder')}">${bol()}</button><div class="bij" id="kt">${esc(st.tekst || 'Verder')}</div></div></div>`;
+        tik(main.querySelector('#m'), 'muziek');
+        const k = main.querySelector('#k'), kt = main.querySelector('#kt'); let zeker = 0;
+        k.addEventListener('pointerdown', e => {
+          e.preventDefault(); tril();
+          if (Date.now() - zeker < 4000) { stuur('volgende', true); setTimeout(() => stuur('volgende', false), 80); k.classList.add('in'); knopGeluid.kort(k); return; }
+          zeker = Date.now(); k.classList.add('in'); kt.textContent = 'Zeker? Tik nog eens';
+          setTimeout(() => { if (Date.now() - zeker >= 3900 && k.isConnected) { k.classList.remove('in'); kt.textContent = st.tekst || 'Verder'; } }, 4000);
+        });
+      } else {
+        main.innerHTML = `<div class="regel"></div><div class="knoppen rond"><button class="juweel groot j-b" id="k" aria-label="${esc(st.tekst || 'Verder')}">${bol('', true)}</button><div class="bij groot">${esc(st.tekst || 'Verder')}</div></div>`;
+        tik(main.querySelector('#k'), 'volgende');
+      }
     } else if (st.modus === 'vraag') {
       // de vraag staat op het grote scherm (de Sint leest hem voor); hier de antwoorden met hun tekst, en de klok als balk
       const klok = st.duur ? `<div class="klokbalk${st.loopt ? ' loopt' : ''}" style="--duur:${+st.duur}s; --rood:${Math.max(0, +st.duur - 5)}s"><i></i></div>` : '';
@@ -268,6 +404,8 @@
     main.insertAdjacentHTML('afterbegin', kop());
     if (st.modus !== 'pong') zijde = null;
   }
+  if (vraagstuk.get('demo') === 'gooi') setTimeout(() => teken({ modus: 'gooi', wie: 'Pietje' }), 300);   // proef: gooiknop met geluid en licht
+  if (vraagstuk.get('demo') === 'muziek') setTimeout(() => teken({ modus: 'knop', tekst: 'Volgende', muziek: vraagstuk.get('speelt') ? 'Pauze' : 'Muziek', speelt: !!vraagstuk.get('speelt') }), 300);   // proef: stoelendansknop
   if (vraagstuk.get('demo') === '1') {
     const rij = [{ modus: 'gooi', wie: 'Pietje' }, { modus: 'knop', tekst: 'Verder' },
       { modus: 'vraag', antwoorden: [0, 1, 2, 3], teksten: ['Uit Spanje', 'Uit Turkije', 'Uit Italië', 'Van de Noordpool'], wie: 'Pietje', duur: 15 }, { modus: 'jacht' }];

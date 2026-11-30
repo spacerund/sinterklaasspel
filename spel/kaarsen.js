@@ -15,7 +15,12 @@
   const maak = (cls, [x, y]) => { const i = document.createElement('i'); i.className = cls; i.style.left = x + '%'; i.style.top = y + '%'; laag.append(i); return i; };
   const schijn = KAARS.schijnsels.map(s => ({ el: maak('schijn', s), vlammen: s[2] }));
   const vlam = KAARS.vlammen.map(p => ({ el: maak('vlam', p), nu: 0.5, doel: 0.5, snel: 0.15, volgende: 0 }));
+  // De stapjes per beeld zijn afgesteld op 60 beelden per seconde. beelden() geeft een teller die zegt hoeveel van die beelden er
+  // sinds de vorige keer voorbij zijn (1 op een gewoon scherm, een half op 120 Hz), zodat het op elk scherm even snel flakkert.
+  const beelden = () => { let vorige = 0; return t => { const f = Math.min(3, (t - vorige) * .06); vorige = t; return f; }; };
+  const sinds = beelden();
   function stap(t) {
+    const f = sinds(t);
     for (const v of vlam) {
       if (t > v.volgende) {   // nieuw doel: meestal rustig, af en toe een flakkering
         const ruk = Math.random() < 0.12;
@@ -23,7 +28,7 @@
         v.snel = ruk ? 0.35 : 0.06 + Math.random() * 0.1;
         v.volgende = t + (ruk ? 60 : 90 + Math.random() * 260);
       }
-      v.nu += (v.doel - v.nu) * v.snel;
+      v.nu += (v.doel - v.nu) * (1 - Math.pow(1 - v.snel, f));
       v.el.style.opacity = (KAARS.basis + KAARS.flakker * v.nu).toFixed(3);
       v.el.style.transform = `translate(-50%, -50%) scale(${(0.92 + 0.14 * v.nu).toFixed(3)}, ${(0.9 + 0.2 * v.nu).toFixed(3)})`;
     }

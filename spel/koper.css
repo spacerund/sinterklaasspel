@@ -1,0 +1,311 @@
+/* =====================================================================
+   KOPER — de achterkant van het spel als koperen machine (Daniel, 29 nov).
+   Versie 2, na Daniel ("voelt cheap", "niet goed leesbaar") en het advies van ChatGPT als art director
+   (chat https://chatgpt.com/c/6b0c7895-d804-83eb-8b31-bbf6d4dfc0d6). Versie 1 (druk): docs/koper-menu/koper-v1-druk.css.
+   - ~70% minder sierwerk: geen versiering op de hoofdplaat (Daniel: een eindeloze metalen plaat, plaat.webp = midden van het paneel); de vensterlijst is glad (lijst.webp, Daniel: geen krullen); geen sierlijst per opdracht of knop
+   - vier materialen met elk een taak: koper = behuizing (paneel.webp), zwartbrons = vlakken met tekst (egaal #1d1713),
+     messing = alleen de hoofdknop (knop-uit/-in.webp), juweelglas = aan/uit
+   - twee letters: IM Fell (SC) alleen voor titel en kopjes; al het andere een rustige boekletter (Iowan/Palatino/Georgia), groot
+   - kleuren: ivoor op zwartbrons; goud alleen voor knoppen en accenten; geen schaduwen of goud in gewone tekst
+   - opdrachten als register: regels met een dun lijntje, geen losse kaarten
+   - drie soorten knoppen: messing (hoofdactie), eenvoudige rechthoek met bronzen rand (gewoon), tekst (Bewerken, Opbergen)
+   De selectors beginnen met 'html body' zodat ze winnen van de opmaak die instellingen.js zelf toevoegt.
+   ===================================================================== */
+:root {
+  --k-brons: #1d1713;      /* vlakken met tekst */
+  --k-brons-2: #2a2019;    /* gewone knop */
+  --k-ivoor: #f1e5ce;      /* hoofdtekst */
+  --k-ivoor-2: #c0af94;    /* bijtekst */
+  --k-goud: #d8b66f;       /* knoppen en accenten */
+  --k-lijn: rgba(216,182,111,.2);
+  --k-letter: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;   /* strak (Daniel, 29 nov): geen sierletters meer in de achterkant */
+  --k-kop: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- Instellingen: de behuizing ---------- */
+html body .inst { background: #120804 url(img/koper/plaat.webp) center / cover no-repeat; font: 18px/1.5 var(--k-letter); color: var(--k-ivoor); }
+html body .inst-kop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .9rem 1rem; padding: 2rem 5rem .9rem; border: 0; }
+html body .inst-kop h1 { grid-column: 2; grid-row: 1; font: 400 2.3rem var(--k-kop); letter-spacing: .12em; color: var(--k-ivoor); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+html body .inst-terug { grid-column: 1; grid-row: 1; justify-self: start; }
+html body .inst-melding { grid-column: 3; grid-row: 1; justify-self: end; color: var(--k-ivoor); }
+html body .inst-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: center; gap: .7rem; flex: none; }
+html body .inst-tabs button { width: 10.5rem; height: 2.7rem; padding: 0 0 2px; border: 0; background: url(img/koper/schakel-uit.webp) center / 100% 100% no-repeat;
+  font: 400 1.05rem var(--k-letter); color: var(--k-ivoor-2); filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+html body .inst-tabs button:hover { color: var(--k-ivoor); }
+html body .inst-tabs button[aria-selected="true"] { background-image: url(img/koper/schakel-aan.webp); color: #1d1208; font-weight: 600; border: 0; }
+
+/* het ene grote venster: zwartbrons in een gladde koperen lijst */
+html body .inst-body { margin: 0 5rem 2.6rem; padding: 1.4rem 2rem 2.5rem;
+  border-style: solid; border-width: 1.3rem; border-image: url(img/koper/lijst.webp) 64 / 1.3rem;
+  background: var(--k-brons); background-clip: padding-box; }
+html body .inst-body .smal { max-width: 64rem; }
+html body .inst-uitleg { color: var(--k-ivoor-2); font-size: 1rem; }
+html body .inst h2 { font: 400 1.35rem var(--k-kop); letter-spacing: .06em; color: var(--k-goud); }
+html body .inst section, html body .inst .bus { border: 0; border-bottom: 1px solid var(--k-lijn); background: none; padding: 1.4rem 0 1.6rem; margin: 0; max-width: none; }
+html body .inst label.veld > span, html body .inst #lijst .kaart-kop .soort, html body .inst .bus-kop b, html body .inst .bus-brief .soort, html body .inst .plank-rij .soort, html body .inst .wiz-veld > span {
+  font: 400 .95rem var(--k-kop); letter-spacing: .08em; text-transform: none; color: var(--k-goud); }
+
+/* velden */
+html body .inst input[type=text], html body .inst input[type=number], html body .inst textarea, html body .inst select {
+  background: #120d0a; color: var(--k-ivoor); border: 1px solid rgba(216,182,111,.28); border-radius: 3px; font: 1.05rem/1.45 var(--k-letter); }
+html body .inst input:focus, html body .inst textarea:focus, html body .inst select:focus { border-color: var(--k-goud); }
+html body .inst input::placeholder, html body .inst textarea::placeholder { color: rgba(241,229,206,.4); }
+
+/* ---------- knoppen: drie soorten ---------- */
+/* gewoon: rechthoek met dunne bronzen rand */
+html body .inst-knop, html body .afstand-doos button, html body .afstand-melding button, html body .regie .knop {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: 0 1.2rem; cursor: pointer;
+  background: var(--k-brons-2); border: 1px solid #8a6a3a; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,220,160,.08), 0 1px 2px rgba(0,0,0,.4);
+  font: 400 1rem var(--k-letter); letter-spacing: 0; text-transform: none; color: var(--k-ivoor); white-space: nowrap; filter: none; border-image: none; }
+html body .inst-knop:hover, html body .afstand-doos button:hover, html body .afstand-melding button:hover, html body .regie .knop:hover { background: #33271e; border-color: var(--k-goud); color: #fff; }
+html body .inst-knop.stil { color: var(--k-ivoor-2); }
+html body .inst-knop.gevaar { color: #eaa08c; border-color: #8a4a36; }
+html body .inst .inst-knop.zeker { background: #7a1a12; border-color: #c0503a; color: #fff; }
+/* hoofdactie: de messing knop (alleen deze) */
+html body .inst .inst-knop.plus, html body .inst .wiz-voet .inst-knop:last-child, html body .opzet .knop.hoofd {
+  min-height: 3.1rem; padding: 0 .9rem 2px; border-style: solid; border-width: 0 2.6rem; border-image: url(img/koper/knop-uit.webp) 0 118 fill / 0 2.6rem stretch;
+  background: none; border-radius: 0; box-shadow: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5));
+  font: 600 1.08rem var(--k-letter); color: #1d1208; text-shadow: 0 1px 0 rgba(255,236,190,.6); }
+html body .inst .inst-knop.plus:hover, html body .inst .wiz-voet .inst-knop:last-child:hover, html body .opzet .knop.hoofd:hover { background: none; color: #000; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)) brightness(1.07); }
+html body .inst .inst-knop.plus:active, html body .inst .wiz-voet .inst-knop:last-child:active, html body .opzet .knop.hoofd:active { border-image-source: url(img/koper/knop-in.webp); }
+html body .inst .inst-knop.plus { display: flex; width: auto; margin: 1.4rem auto 0; }
+/* tekstknoppen */
+html body .inst .meer, html body .inst #lijst .kaart-kop .meer, html body .inst .plank .meer, html body .inst .bus .meer, html body .inst .plank-kop {
+  font: 400 1rem var(--k-letter); letter-spacing: 0; text-transform: none; color: var(--k-goud); border-bottom: 1px solid rgba(216,182,111,.4); }
+html body .inst .meer:hover { color: var(--k-ivoor); }
+
+/* aan/uit: het groene juweel van de telefoon */
+html body .inst input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 1.8rem; height: 1.8rem; margin: 0; flex: none; cursor: pointer; border: 0;
+  background: url(img/juweel-d-uit.webp) center / 100% no-repeat; filter: drop-shadow(0 1px 2px #000); }
+html body .inst input[type=checkbox]:checked { background-image: url(img/juweel-d-aan.webp); filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 5px rgba(40,220,110,.5)); }
+
+/* ---------- opdrachten: een register ---------- */
+html body .inst #lijst { grid-template-columns: minmax(0, 1fr); gap: 0; }
+html body .inst #lijst .lootje { border: 0; border-bottom: 1px solid var(--k-lijn); background: none; box-shadow: none; padding: 1.1rem .2rem 1.2rem; height: 12.5rem; }
+html body .inst #lijst .lootje.open { height: auto; border-color: var(--k-lijn); background: rgba(216,182,111,.04); }
+html body .inst #lijst .lootje.uit { opacity: .5; }
+html body .inst #lijst .lootje > .naamvak { border: 0; }
+html body .inst #lijst .lootje textarea { font: 1.2rem/1.45 var(--k-letter); color: var(--k-ivoor); }
+html body .inst #lijst .lootje .gevolg-rij.samenvatting, html body .inst .bus-gevolg { font: 1rem var(--k-letter); letter-spacing: 0; text-transform: none; color: var(--k-ivoor-2); }
+html body .inst #lijst .lootje .gevolg-rij.samenvatting b, html body .inst .bus-gevolg b { color: var(--k-goud); font-weight: 400; }
+html body .inst #lijst .lootje .nr { color: rgba(216,182,111,.6); font-size: .95rem; }
+html body .inst .naamvak .naamlaag { font: 1.2rem/1.45 var(--k-letter); }
+
+/* ---------- kaart bewerken ---------- */
+html body .inst .wiz { background: rgba(6,2,1,.8); }
+html body .inst .wiz-vak { width: min(46rem, 100%); padding: .4rem 1rem .6rem; box-shadow: none;
+  border-style: solid; border-width: 1.3rem; border-image: url(img/koper/lijst.webp) 64 / 1.3rem; background: var(--k-brons); background-clip: padding-box; }
+html body .inst .wiz-kop { font: 400 .95rem var(--k-kop); letter-spacing: .08em; text-transform: none; color: var(--k-goud); }
+html body .inst .wiz h3 { font: 400 1.7rem var(--k-letter); color: var(--k-ivoor); }
+html body .inst .wiz p, html body .inst .wiz-rij-kop { color: var(--k-ivoor-2); font-size: 1.05rem; }
+html body .inst .wiz-keuze { background: #120d0a; border: 1px solid rgba(216,182,111,.25); border-radius: 3px; }
+html body .inst .wiz-keuze b { font: 600 1.1rem var(--k-letter); } html body .inst .wiz-keuze span { font-size: 1rem; color: var(--k-ivoor-2); }
+html body .inst .wiz-keuze.gekozen { border-color: var(--k-goud); background: #241a12; box-shadow: inset 3px 0 0 var(--k-goud); }
+html body .inst .wiz-aan button { min-height: 2.3rem; padding: 0 .9rem; background: var(--k-brons-2); border: 1px solid rgba(138,106,58,.8); border-radius: 3px; font: 1rem var(--k-letter); color: var(--k-ivoor-2); }
+html body .inst .wiz-aan button.aan { background: #3a2a1a; border-color: var(--k-goud); color: var(--k-ivoor); box-shadow: inset 0 0 0 1px var(--k-goud); }
+html body .inst .wiz-voorbeeld, html body .inst .wiz-zegt { background: #120d0a; border-left-color: var(--k-goud); }
+
+/* ---------- beginscherm ---------- */
+html body .laag-ui.sluier:has(.opzet) { background: #120804 url(img/koper/plaat.webp) center / cover no-repeat; }
+html body .opzet .boventitel { color: var(--k-goud); }
+html body .opzet .titel { color: var(--k-ivoor); text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+html body .opzet .uitleg, html body .opzet .stap-tekst, html body .opzet .stap-klein { color: #efe2c6; text-shadow: 0 1px 2px rgba(0,0,0,.8); font-family: var(--k-letter); font-style: normal; }
+html body .opzet .stappen { border: 0; gap: .6cqw; }
+html body .opzet .stappen button { width: 14cqw; height: 3.4cqw; padding: 0 0 .15cqw; border: 0; background: url(img/koper/schakel-uit.webp) center / 100% 100% no-repeat;
+  font: 400 1.45cqw var(--k-letter); color: var(--k-ivoor-2); filter: drop-shadow(0 .15cqw .15cqw rgba(0,0,0,.45)); }
+html body .opzet .stappen button span { color: inherit; }
+html body .opzet .stappen button.nu { background-image: url(img/koper/schakel-aan.webp); color: #1d1208; font-weight: 600; border: 0; }
+html body .opzet .namen:not(:empty), html body .opzet .stap-blok:not(:empty) { margin-left: auto; margin-right: auto; max-width: 56cqw; padding: .6cqw 1.4cqw;
+  border-style: solid; border-width: 1.1cqw; border-image: url(img/koper/lijst.webp) 64 / 1.1cqw; background: var(--k-brons); background-clip: padding-box; }
+html body .opzet .naam-rij input { color: var(--k-ivoor); font-family: var(--k-letter); }
+html body .opzet .knop { display: inline-flex; align-items: center; justify-content: center; min-height: 3.6cqw; padding: 0 1.6cqw; background: var(--k-brons-2); border: .08cqw solid #8a6a3a;
+  border-radius: .25cqw; font: 400 1.7cqw var(--k-letter); letter-spacing: 0; color: var(--k-ivoor); }
+html body .opzet .knop:hover, html body .opzet .knop:focus-visible { background: #33271e; border-color: var(--k-goud); color: #fff; }
+html body .opzet .knop.hoofd { min-height: 4.4cqw; border-width: 0 3.3cqw; border-image-width: 0 3.3cqw; padding: 0 1cqw .15cqw; font-size: 1.9cqw; }
+html body .opzet .knop.hoofd::before { content: none; }
+html body .opzet .opzet-links .hand-link { font: 400 1.45cqw var(--k-letter); letter-spacing: 0; color: #f0d79a; text-shadow: 0 1px 2px #000; }
+html body .opzet .stap-keuze { background: #120d0a; border-color: rgba(216,182,111,.3); }
+html body .opzet .stap-keuze.gekozen { border-color: var(--k-goud); background: #241a12; }
+
+/* ---------- koppelvak telefoon en melding ---------- */
+html body .afstand-doos { width: min(34rem, 94vw); padding: .6rem 1rem 1rem; box-shadow: none; font-family: var(--k-letter);
+  border-style: solid; border-width: 1.3rem; border-image: url(img/koper/lijst.webp) 64 / 1.3rem; background: var(--k-brons); background-clip: padding-box; }
+html body .afstand-doos h2 { color: var(--k-ivoor); }
+html body .afstand-melding { background: var(--k-brons); border: 1px solid #8a6a3a; border-left: 4px solid #c0503a; font-family: var(--k-letter); }
+
+/* ---------- menu bovenin het spel: een smalle zwartbronzen balk, gewone knoppen ---------- */
+html body .regie { padding: .5cqw .8cqw; background: rgba(29,23,19,.92); border: .08cqw solid #6a4f2c; border-radius: .3cqw; color: var(--k-ivoor-2); font: 400 1.25cqw var(--k-letter); }
+html body .regie:empty { border: 0; padding: 0; background: none; }
+html body .regie > div:first-child { white-space: nowrap; color: var(--k-ivoor); }
+html body .regie .rechts { gap: .5cqw; }
+html body .regie .knop { min-height: 2.6cqw; padding: 0 1cqw; font-size: 1.2cqw; border-width: .08cqw; }
+html body .regie .knop.telefoon-weg { border-color: #c0503a; color: #f3c1b5; }
+html body .regie .vol { color: var(--k-ivoor-2); font-size: 1.05cqw; }
+/* register: regels zo hoog als hun tekst; onderregel in gewone letters */
+html body .inst #lijst .lootje:not(.open) { height: auto; grid-template-rows: auto auto auto auto; }
+html body .inst #lijst .lootje:not(.open) > .naamvak textarea { height: auto !important; min-height: 2.2rem; field-sizing: content; overflow: hidden; }   /* groeit mee met de tekst */
+html body .inst #lijst .lootje .gevolg-rij, html body .inst #lijst .lootje .gevolg-rij * { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--k-letter); }
+html body .inst #lijst .lootje .gevolg-rij.leeg { font-size: 1rem; color: var(--k-ivoor-2); }
+/* beginscherm compacter, zodat alles binnen het paneel past (ook met vijf namen) */
+html body .opzet .stappen { margin: .4cqw auto 1cqw; }
+html body .opzet .stappen button { width: auto; min-width: 11cqw; padding: 0 1.6cqw .15cqw; height: 3cqw; font-size: 1.35cqw; }
+html body .namen-kaart .titel { font-size: 3.6cqw; margin: .1em 0 .2em; }
+html body .opzet .uitleg { font-size: 1.5cqw; max-width: 56cqw; margin-left: auto; margin-right: auto; }
+html body .opzet .naam-rij input { font-size: 1.75cqw; }
+html body .opzet .naam-rij { margin: .1cqw 0; }
+html body .namen-kaart .knoppen { margin-top: 1.2cqw; }
+html body .opzet .opzet-links { margin-top: .8cqw; }
+html body .inst-knop:focus-visible, html body .opzet .knop:focus-visible { outline: 2px solid var(--k-goud); outline-offset: 2px; }
+
+/* ---------- strakke letter overal (Daniel: versieringen in de letters zijn overbodig en druk) ----------
+   Koppen: dezelfde letter in rustige hoofdletters met wat spatiëring; geen kleine hoofdletters of schuine letters meer. */
+html body .inst-kop h1 { font: 500 1.7rem var(--k-kop); letter-spacing: .28em; text-transform: uppercase; }
+html body .inst h2 { font: 600 .95rem var(--k-kop); letter-spacing: .16em; text-transform: uppercase; }
+html body .inst label.veld > span, html body .inst #lijst .kaart-kop .soort, html body .inst .bus-kop b, html body .inst .bus-brief .soort, html body .inst .plank-rij .soort, html body .inst .wiz-veld > span, html body .inst .wiz-kop {
+  font: 600 .78rem var(--k-kop); letter-spacing: .14em; text-transform: uppercase; }
+html body .inst .wiz h3 { font: 500 1.5rem var(--k-letter); }
+html body .inst, html body .inst *:not(.naamlaag):not(.naamlaag *) { font-style: normal; }
+html body .inst #lijst .lootje .gevolg-rij.leeg { font-style: normal; }
+html body .inst-tabs button { font: 500 1rem var(--k-letter); letter-spacing: .02em; }
+html body .inst-tabs button[aria-selected="true"] { font-weight: 600; }
+/* beginscherm */
+html body .opzet .boventitel { font: 600 1.15cqw var(--k-kop); letter-spacing: .4em; text-transform: uppercase; }
+html body .opzet .titel, html body .namen-kaart .titel { font: 500 3.1cqw var(--k-kop); letter-spacing: .02em; text-transform: none; }
+html body .opzet .stappen button { font: 500 1.25cqw var(--k-letter); letter-spacing: .02em; }
+html body .opzet .naam-rij .nr { font: 500 1.4cqw var(--k-letter); }
+html body .opzet .stap-overzicht dt { font: 600 1.2cqw var(--k-kop); letter-spacing: .12em; text-transform: uppercase; }
+html body .opzet .knop.hoofd { font-weight: 600; }
+/* koppelvak en menu bovenin */
+html body .afstand-doos h2 { font: 600 1rem var(--k-kop); letter-spacing: .16em; text-transform: uppercase; }
+html body .afstand-status { font-style: normal; }
+
+/* melding 'klik één keer' (Daniel: zat over de titel en de knoppen): onderaan, klein, strak; in Instellingen helemaal weg */
+html body .klik-melding { top: auto; bottom: 1.2rem; padding: .45rem 1rem; background: rgba(29,23,19,.94); border: 1px solid #6a4f2c; border-radius: 3px;
+  color: var(--k-ivoor-2); font: 400 .95rem var(--k-letter); box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+html body:has(.inst) .klik-melding { display: none; }
+
+/* stap Afstandsbediening op het beginscherm: QR links, korte regels rechts (Daniel: was rommelig) */
+html body .opzet .stap-blok:has(.stap-telefoon) { max-width: 50cqw; padding: 1.6cqw 2cqw; }
+html body .opzet .stap-telefoon { display: grid; grid-template-columns: 13cqw 1fr; gap: 2.4cqw; align-items: center; text-align: left; font-family: var(--k-letter); }
+html body .opzet .stap-telefoon .afstand-qr { width: 13cqw; margin: 0; border-width: .5cqw; }
+html body .opzet .stap-telefoon p { margin: 0 0 .9cqw; font-size: 1.35cqw; line-height: 1.45; color: var(--k-ivoor-2); }
+html body .opzet .stap-telefoon .afstand-groot { font-size: 1.65cqw; color: var(--k-ivoor); }
+html body .opzet .stap-telefoon .afstand-status { color: var(--k-ivoor); font-size: 1.4cqw; }
+html body .opzet .stap-telefoon .afstand-klein { margin: 0; font-size: 1.15cqw; color: rgba(192,175,148,.8); }
+
+/* stappen Cadeautjes en Klaar: dezelfde strakke letter, rustig (Daniel: rommelig) */
+html body .opzet .stap-blok:has(.stap-tabel), html body .opzet .stap-blok:has(.stap-overzicht) { max-width: 44cqw; padding: 1.2cqw 2.4cqw; }
+html body .opzet .stap-tabel { width: 100%; margin: 0; font: 400 1.5cqw var(--k-letter); }
+html body .opzet .stap-tabel th { font-weight: 400; color: var(--k-ivoor-2); text-align: left; padding: .8cqw 2cqw .8cqw 0; }
+html body .opzet .stap-tabel td { color: var(--k-ivoor); text-align: right; padding: .8cqw 0; }
+html body .opzet .stap-tabel tr + tr > * { border-top-color: var(--k-lijn); }
+html body .opzet .stap-overzicht { font: 400 1.45cqw var(--k-letter); max-width: none; gap: .7cqw 2.4cqw; }
+html body .opzet .stap-overzicht dt { font: 600 1cqw var(--k-kop); letter-spacing: .14em; text-transform: uppercase; color: var(--k-goud); align-self: center; text-align: left; }
+html body .opzet .stap-overzicht dd { color: var(--k-ivoor); text-align: left; }
+html body .opzet .stap-tekst, html body .opzet .stap-klein { font-size: 1.4cqw; }
+/* stap Klaar: 'Het spel begint' als gewone regel, niet schuin */
+html body .opzet .aftel-invoer { justify-content: flex-start; margin-top: 1.2cqw; padding-top: 1cqw; border-top: 1px solid var(--k-lijn); font: 400 1.45cqw var(--k-letter); font-style: normal; color: var(--k-ivoor-2); }
+html body .opzet .aftel-invoer select, html body .opzet .aftel-invoer input { font: 500 1.45cqw var(--k-letter); color: var(--k-ivoor); }
+html body .opzet .stap-blok .stap-klein { text-align: left; margin-top: .8cqw; font-size: 1.2cqw; color: var(--k-ivoor-2); }
+html body .opzet .tekst-link { font: inherit; color: var(--k-goud); }
+
+/* ronde-intro en andere kaarten in het spel: ook de strakke letter, niet schuin (Daniel, 29 nov) */
+html body .kaart .boventitel { font: 600 1.25cqw var(--k-kop); letter-spacing: .4em; text-transform: uppercase; }
+html body .kaart .titel { font: 500 4.4cqw var(--k-kop); letter-spacing: .01em; text-transform: none; }
+html body .kaart .uitleg { font: 400 1.75cqw/1.5 var(--k-letter); font-style: normal; color: #efe2c6; }
+html body .kaart .klok-invoer { font-family: var(--k-letter); font-style: normal; }
+/* knoppen in het spel zelf (Gooi, Volgende, 'X begint'): dezelfde strakke letter */
+html body .knop { font-family: var(--k-letter); font-weight: 500; letter-spacing: .03em; text-transform: none; }
+html body .regie .vol, html body .regie .vol * { font-family: var(--k-letter); }
+
+/* rustiger formulieren (Daniel: 'druk'): labels in gewone letters, geen gouden hoofdletters; alleen het kopje van een blok in hoofdletters */
+html body .inst label.veld > span, html body .inst .wiz-veld > span { font: 500 .95rem var(--k-letter); letter-spacing: 0; text-transform: none; color: var(--k-ivoor-2); }
+html body .inst code { font: inherit; color: var(--k-ivoor); background: rgba(216,182,111,.12); padding: 0 .3em; border-radius: 2px; }
+html body .inst .meer.gevaar-link { color: #d9a090; border-bottom-color: rgba(217,160,144,.4); font-size: .95rem; }
+html body .inst .vlag { font-size: 1rem; color: var(--k-ivoor-2); }
+html body .inst .meer.zeker { color: #ff9c86; border-bottom-color: #ff9c86; font-weight: 600; }
+html body .inst .meer.gevaar-link { background: none; border: 0; border-bottom: 1px solid rgba(217,160,144,.4); padding: 0 0 .1rem; cursor: pointer; }
+
+/* ---------- drie lettermaten, niet meer (Daniel: groot-klein-groot door elkaar is onrustig) ----------
+   titel (h1/h3 en de grote titel op het beginscherm), kopje (klein, hoofdletters, goud) en tekst (alles verder, één maat). */
+html body .inst :is(input, textarea, select, button, label, p, span, div, a, dd, dt, b, i, small, li, td, th, mark, em, strong) { font-size: 1rem; }
+html body .inst .naamvak .naamlaag, html body .inst #lijst .lootje textarea { font-size: 1rem; line-height: 1.45; }
+html body .inst-kop h1 { font-size: 1.7rem; }
+html body .inst .wiz h3 { font-size: 1.35rem; }
+html body .inst h2, html body .inst h2 span, html body .inst #lijst .kaart-kop .soort, html body .inst .bus-kop b, html body .inst .bus-brief .soort,
+html body .inst .plank-rij .soort, html body .inst .wiz-kop, html body .inst .wiz-kop span { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+html body .inst h2 .meer { font-size: .9rem; letter-spacing: 0; text-transform: none; font-weight: 400; }
+html body .inst .ster, html body .inst .wis, html body .inst .meer[data-doe="lootje-weg"] { font-size: 1.05rem; }
+/* beginscherm: zelfde gedachte in cqw */
+html body .opzet :is(.uitleg, .stap-tekst, .stap-klein, .stap-tabel, .stap-overzicht dd, .aftel-invoer, .aftel-invoer select, .aftel-invoer input, .naam-rij input, .stap-telefoon p, .knop, .hand-link) { font-size: 1.5cqw; }
+html body .opzet .stappen button, html body .opzet .stap-overzicht dt, html body .opzet .boventitel, html body .opzet .naam-rij .nr { font-size: 1.1cqw; }
+html body .opzet .knop.hoofd { font-size: 1.5cqw; }
+html body .namen-kaart .titel, html body .opzet .titel { font-size: 3cqw; }
+
+/* rondes: per worp één regel (getal, soort, korte naam) en de tekst over de volle breedte eronder (Daniel: tekst werd een smal kolommetje) */
+html body .inst .actie { grid-template-columns: 2.6rem minmax(8rem, 12rem) 1fr; grid-template-areas: "oog soort kort" ". tekst tekst"; gap: .5rem .8rem;
+  align-items: center; padding: .9rem 0; margin: 0; border-bottom: 1px solid var(--k-lijn); }
+html body .inst .actie .oog { grid-area: oog; font: 600 1rem var(--k-letter); color: var(--k-goud); text-align: left; padding: 0; }
+html body .inst .actie .oog small { font: 400 .78rem var(--k-letter); color: var(--k-ivoor-2); }
+html body .inst .actie select { grid-area: soort; }
+html body .inst .actie textarea { grid-area: tekst; width: 100%; }
+html body .inst .actie .kort { grid-area: kort; justify-self: end; width: 100%; max-width: 14rem; color: var(--k-goud); }
+html body .inst .rij3 { grid-template-columns: 1.3fr 1fr 1fr; }
+html body .inst .vlag { align-items: center; line-height: 1.35; }
+
+/* namen in opdrachten: alleen gearceerd (licht vlakje), geen streep eronder (Daniel, 29 nov) */
+html body .inst .naamvak .naamlaag mark { box-shadow: none; background: rgba(216,182,111,.26); border-radius: 2px; }
+/* regel Goed?/Fout? onder een opdracht: alles één maat (Daniel: raar grootteverschil) */
+html body .inst #lijst .lootje .gevolg-rij.samenvatting, html body .inst #lijst .lootje .gevolg-rij.samenvatting * { font-size: .9rem !important; line-height: 1.4; }
+html body .inst #lijst .lootje .gevolg-rij.samenvatting b { font-weight: 600; margin-right: .35rem; }
+
+/* binnenvlak van de vensters: echt materiaal, donker geborsteld brons (Daniel: egaal zwart is geen materiaal) */
+html body .inst-body, html body .inst .wiz-vak, html body .opzet .namen:not(:empty), html body .opzet .stap-blok:not(:empty), html body .afstand-doos {
+  background: #1d1713 url(img/koper/brons.webp) center / cover; background-clip: padding-box; }
+html body .inst-body { background-attachment: local; }
+
+/* brons op ware grootte (herhaald), niet opgerekt: anders wordt het wazig (Daniel: 'raar vaag') */
+html body .inst-body, html body .inst .wiz-vak, html body .opzet .namen:not(:empty), html body .opzet .stap-blok:not(:empty), html body .afstand-doos {
+  background-size: 1536px auto; background-repeat: repeat; background-position: 0 0; }   /* gespiegelde tegel: naadloos */
+
+
+/* =====================================================================
+   PROEF 'register' (Daniel, 29 nov: Pentiment is echt mooi): Instellingen = een bladzijde uit het register van de Sint.
+   Papier (registerpapier.webp, ChatGPT), inkt, rode rubrieken, oude boekletter (IM Fell), dunne rode lijnen als in een kasboek.
+   Geen kaders, geen koper. Aan met ?register.
+   ===================================================================== */
+html.register { --inkt: #2b1d12; --inkt-2: rgba(43,29,18,.66); --rood: #9b2418; --boekletter: "IM Fell English", Georgia, serif; --boekkop: "IM Fell English SC", Georgia, serif; }
+html.register body .inst { background: #efe2c4 url(img/koper/registerpapier.webp) center / cover; color: var(--inkt); font: 19px/1.5 var(--boekletter); }
+html.register body .inst::before { content: ""; position: absolute; inset: 1.6rem; pointer-events: none; border: 1px solid rgba(155,36,24,.45); box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px rgba(155,36,24,.3); }
+html.register body .inst-kop { padding: 3rem 6rem .4rem; }
+html.register body .inst-kop h1 { font: 400 2.6rem var(--boekkop) !important; letter-spacing: .08em !important; text-transform: none !important; color: var(--rood) !important; text-shadow: none !important; }
+html.register body .inst-tabs { gap: 2.2rem; }
+html.register body .inst-tabs button { width: auto; height: auto; background: none !important; filter: none !important; padding: .1rem 0 !important;
+  font: 400 1.25rem var(--boekletter) !important; color: var(--inkt-2) !important; border-bottom: 1px solid transparent !important; }
+html.register body .inst-tabs button[aria-selected="true"] { color: var(--rood) !important; border-bottom-color: var(--rood) !important; font-weight: 400 !important; }
+html.register body .inst-terug { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--inkt-2) !important; font: italic 400 1.1rem var(--boekletter) !important; padding: 0 !important; }
+html.register body .inst-body { margin: .6rem 6rem 3rem; padding: 1rem 0 3rem; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important;
+  border-top: 1px solid rgba(155,36,24,.5) !important; }
+html.register body .inst-body, html.register body .inst-body *:not(input[type=checkbox]) { font-family: var(--boekletter) !important; color: var(--inkt) !important; text-shadow: none !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.register body .inst-body :is(.inst-uitleg, .gevolg-rij, .gevolg-rij *, label.veld > span, .nr, .teller) { color: var(--inkt-2) !important; font-style: italic; }
+html.register body .inst-body :is(h2, h2 span, .soort, .bus-kop b) { font-family: var(--boekkop) !important; color: var(--rood) !important; font-size: 1.05rem !important; letter-spacing: .06em !important; }
+html.register body .inst-body #lijst .lootje { border-bottom: 1px solid rgba(155,36,24,.28) !important; padding: 1.1rem 0 1.3rem; }
+html.register body .inst-body #lijst .lootje textarea, html.register body .inst-body .naamvak .naamlaag { font-size: 1.2rem !important; line-height: 1.5 !important; }
+html.register body .inst-body section, html.register body .inst-body .bus { border-bottom: 1px solid rgba(155,36,24,.28) !important; }
+/* velden: alleen een dunne inktlijn */
+html.register body .inst-body :is(input[type=text], input[type=number], textarea, select) { background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(43,29,18,.35) !important; border-radius: 0 !important; box-shadow: none !important; }
+html.register body .inst-body #lijst .lootje textarea { border-bottom: 0 !important; }
+html.register body .inst-body :is(input, textarea)::placeholder { color: rgba(43,29,18,.35) !important; font-style: italic; }
+/* knoppen: woorden, geen vakken; de hoofdactie in rood */
+html.register body .inst-body :is(.inst-knop, .meer) { background: none !important; border: 0 !important; border-image: none !important; border-bottom: 1px solid rgba(43,29,18,.4) !important; border-radius: 0 !important;
+  padding: 0 0 .05rem !important; min-height: 0 !important; filter: none !important; box-shadow: none !important; font-style: italic; }
+html.register body .inst-body .inst-knop.plus { color: var(--rood) !important; border-bottom-color: var(--rood) !important; font-size: 1.2rem !important; margin-top: 1.6rem; }
+html.register body .inst-body :is(.meer.gevaar-link, .meer[data-doe="lootje-weg"]) { color: var(--rood) !important; border-bottom-color: rgba(155,36,24,.4) !important; }
+/* aan/uit: een rood inktvinkje in een getekend vakje */
+html.register body .inst-body input[type=checkbox] { width: 1rem; height: 1rem; background: transparent; border: 1px solid var(--inkt); border-radius: 0; filter: none; }
+html.register body .inst-body input[type=checkbox]:checked { background: var(--rood); border-color: var(--rood); box-shadow: inset 0 0 0 2px #efe2c4; }
+/* namen: rood, zonder vlak (rubriek in de tekst) */
+html.register body .inst-body .naamvak .naamlaag mark { background: rgba(155,36,24,.13); border-radius: 0; }
+html.register body .inst-body .ster { color: var(--inkt-2) !important; }
+html.register body .inst-body .naamvak .naamlaag, html.register body .inst-body .naamvak .naamlaag mark { color: transparent !important; }
+html.register body .inst-body .naamvak .naamlaag .hint { color: rgba(43,29,18,.38) !important; }

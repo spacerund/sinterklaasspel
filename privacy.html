@@ -21,13 +21,16 @@
   <p>De namen van de spelers, je instellingen, eigen opdrachten en de stand van het spel worden alleen in de browser van je eigen computer bewaard. Ze gaan niet naar een server, behalve de namen als de stem aanstaat (zie verderop). Wis je de gegevens van de site in je browser, dan zijn ze weg.</p>
 
   <h2>Telefoon als dobbelsteen</h2>
-  <p>Gebruik je een telefoon als dobbelsteen, dan lopen de knopdrukken via een doorgeefluik bij Cloudflare naar het spel. Daarbij gaan geen namen of andere persoonsgegevens mee.</p>
+  <p>Gebruik je een telefoon als dobbelsteen, dan lopen de knopdrukken via een doorgeefluik bij Cloudflare naar het spel. Het spel stuurt de telefoon terug wie er aan de beurt is (de voornaam) en bij een quizvraag de antwoorden. Het doorgeefluik bewaart alleen de laatste stand, tot het spel en de telefoon weg zijn.</p>
 
   <h2>Opdrachten van de anderen</h2>
   <p>Maak je in het spel een link waarmee de andere spelers vooraf een opdracht insturen, dan worden die opdrachten (met een voornaam als iemand die invult) tijdelijk bewaard bij Cloudflare. Ze worden gewist zodra ze in het spel zijn opgehaald of weggegooid. Wat blijft liggen, wordt uiterlijk 60 dagen nadat het spel de opdrachten voor het laatst heeft bekeken gewist.</p>
 
   <h2>De stem van de Sint</h2>
   <p>Staat de stem aan, dan gaat elke naam die je invult via een server bij Cloudflare eerst naar Anthropic, waar een taalmodel controleert of het een naam is die de Sint kan uitspreken, en daarna naar ElevenLabs, die er spraak van maakt. Beide bedrijven zitten in de Verenigde Staten. De opname van een naam wordt bewaard en opnieuw gebruikt voor iedereen die dezelfde naam invult. Er wordt niet bijgehouden wie welke naam heeft ingevuld. Vul daarom alleen voornamen of bijnamen in, geen volledige namen.</p>
+
+  <h2>Karaoke</h2>
+  <p>Start je een karaoke-opdracht, dan laadt het spel een video van YouTube (via youtube-nocookie.com). YouTube ziet dan het IP-adres van je computer.</p>
 
   <h2>Lettertypes</h2>
   <p>De lettertypes op deze pagina's komen van Google Fonts. Daarbij ziet Google het IP-adres van je apparaat.</p>

@@ -9,6 +9,7 @@
 <meta property="og:description" content="Jullie gooien. De Sint bepaalt de buit. Een gratis dobbelspel voor een doldwaze pakjesavond.">
 <meta property="og:image" content="https://sinterklaasspel.app/img/landing/kamer-deel.jpg">
 <meta name="theme-color" content="#120404">
+<link rel="preload" as="image" href="img/landing/kamer.webp" fetchpriority="high">   <!-- het grote beeld is een CSS-achtergrond: zonder dit ziet de browser hem pas na de letterstijlen -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -243,7 +244,7 @@
     <h1>Sinterklaasspel</h1>
     <p class="onder">Jullie gooien. De Sint bepaalt de&nbsp;buit.</p>
     <p class="held-zin">Een berg cadeautjes, twee dobbelstenen en een Sint die de lakens uitdeelt. Het dobbelspel voor een doldwaze pakjesavond waarop niets zeker&nbsp;is.</p>
-    <p class="held-feiten">Een gratis avondvullend opdrachtenspel rond de tafel en op het grote scherm, vanaf 4 spelers.</p>
+    <p class="held-feiten">Een gratis avondvullend opdrachtenspel rond de tafel en op het grote scherm, vanaf 4 spelers. Voor volwassenen en tieners vanaf 14&nbsp;jaar.</p>
     <div class="held-acties">
       <a class="knop" href="handleiding.html" id="hw-knop">Hoe werkt het?</a>
       <a class="knop" href="spel/" id="begin-knop" aria-expanded="false" aria-controls="begin">Klaar om te beginnen?</a>
@@ -351,6 +352,7 @@
     if (!opTelefoon && keuze === 'nu') { location.href = 'spel/'; return; }   // op de laptop meteen naar het spel (met de eigen wizard)
     document.querySelectorAll('.keuze').forEach(x => x.setAttribute('aria-pressed', String(x === k)));
     $('uitkomst-nu').hidden = keuze !== 'nu'; $('uitkomst-later').hidden = keuze !== 'later';
+    if (keuze === 'later') kaartKlaar();
     setTimeout(() => $('uitkomst-' + keuze).scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }));
   // ---------- Op een andere dag: de uitnodigingskaart (overgenomen van de vorige landingspagina) ----------
@@ -417,8 +419,13 @@
     }
   }
   ['datum', 'tijd', 'waar', 'aantal', 'extra'].forEach(id => $(id).addEventListener('input', teken));
-  Promise.all([document.fonts.load('italic 44px "IM Fell English"'), document.fonts.load('74px "IM Fell English"'), document.fonts.load('118px "IM Fell English SC"')])
-    .catch(() => {}).then(async () => { teken(); beeld = await laad('img/landing/groeten.webp'); teken(); });
+  // poster (272 KB) en de letters voor het doek pas ophalen als de kaart opengaat, niet bij het laden van de pagina
+  let kaartGevraagd = false;
+  function kaartKlaar() {
+    if (kaartGevraagd) return; kaartGevraagd = true;
+    Promise.all([document.fonts.load('italic 44px "IM Fell English"'), document.fonts.load('74px "IM Fell English"'), document.fonts.load('118px "IM Fell English SC"')])
+      .catch(() => {}).then(async () => { teken(); beeld = await laad('img/landing/groeten.webp'); teken(); });
+  }
   $('bewaar').addEventListener('click', async () => { $('ansicht').toBlob(async blob => {
     const bestand = new File([blob], 'uitnodiging-sinterklaasspel.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [bestand] }) && matchMedia('(pointer: coarse)').matches) {
@@ -439,10 +446,10 @@
     // muziek: start zo snel als de telefoon het toestaat (meestal bij de eerste tik), knop om te dempen
     const knopM = $('muziek'), bron = $('muziekbron');
     let gedempt = false; try { gedempt = localStorage.getItem('gb-muziek') === 'uit'; } catch {}
-    bron.src = 'audio/grote-boek.mp3'; bron.preload = 'auto'; bron.volume = 0.45; knopM.hidden = false;
+    bron.src = 'audio/grote-boek.mp3'; bron.volume = 0.45; knopM.hidden = false;
     const toonM = () => { knopM.setAttribute('aria-pressed', String(!gedempt)); knopM.innerHTML = gedempt ? '&#9834; Muziek aan' : '&#9834; Muziek uit'; };
     const speel = () => { if (!gedempt && bron.paused) bron.play().catch(() => {}); };
-    toonM(); speel();
+    toonM();   // geen speel() bij het laden: een telefoon weigert dat toch, maar haalde er wel 3,4 MB voor op; de eerste tik start de muziek
     const eersteKeer = () => { speel(); ['pointerdown', 'keydown', 'touchstart'].forEach(t => removeEventListener(t, eersteKeer, true)); };
     ['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, eersteKeer, true));
     knopM.addEventListener('click', e => {
