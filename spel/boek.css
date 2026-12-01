@@ -340,9 +340,9 @@ html.boekmenu body .regie .boekje { width: 4.6cqw; aspect-ratio: 1; padding: 0; 
 html.boekmenu body .regie .boekje:hover { filter: drop-shadow(0 .3cqw .8cqw rgba(0,0,0,.8)) drop-shadow(0 0 .8cqw rgba(226,191,98,.45)) brightness(1.05); transform: rotate(-6deg) scale(1.06); }
 
 /* de onderbalk: geen donker vlak meer, alleen een zachte schaduw op tafel */
-html.boekmenu body .laag-ui.balk { background: radial-gradient(ellipse 55% 85% at 50% 100%, rgba(8,2,1,.72), rgba(8,2,1,.35) 55%, transparent 80%) !important; }
+html.boekmenu body .laag-ui.balk { background: radial-gradient(ellipse 62% 100% at 50% 100%, rgba(8,2,1,.8), rgba(8,2,1,.55) 50%, rgba(8,2,1,.22) 72%, transparent 88%) !important; }
 html.boekmenu body .laag-ui:is(.balk, .label-boven) :is(.wie, .actie, .som, .getal), html.boekmenu body .laag-ui.label-boven {
-  font-family: "IM Fell English", Georgia, serif !important; color: #f3e2b4 !important; text-shadow: 0 0 .25cqw #000, 0 0 1.4cqw rgba(0,0,0,.85), 0 0 2.6cqw rgba(255,170,80,.18) !important; }
+  font-family: "IM Fell English", Georgia, serif !important; color: #f3e2b4 !important; text-shadow: 0 0 .12cqw #000, 0 .08cqw .25cqw #000, 0 0 .7cqw rgba(0,0,0,.95), 0 0 1.8cqw rgba(0,0,0,.85), 0 0 3.2cqw rgba(0,0,0,.6) !important; }   /* Daniel, 1 dec: viel weg tegen baard en bont */
 html.boekmenu body .laag-ui.balk .wie, html.boekmenu body .laag-ui.label-boven { font-family: "IM Fell English SC", Georgia, serif !important; color: #ecc970 !important; letter-spacing: .04em; }
 html.boekmenu body .laag-ui.balk .actie { font-style: italic; }
 html.boekmenu body .laag-ui.label-boven small { font-family: "IM Fell English", Georgia, serif !important; color: #eedfb8 !important; }
@@ -351,7 +351,7 @@ html.boekmenu body .laag-ui:is(.balk, .sluier:not(:has(.opzet))) .knop {
   min-height: 0 !important; height: auto !important; padding: 0 0 .15cqw !important; background: none !important; border: 0 !important; border-image: none !important; border-radius: 0 !important;
   box-shadow: none !important; filter: none !important; border-bottom: .1cqw solid rgba(236,201,112,.55) !important;
   font: 2.3cqw "IM Fell English SC", Georgia, serif !important; letter-spacing: .05em !important; text-transform: none !important; color: #ecc970 !important;
-  text-shadow: 0 0 .25cqw #000, 0 0 1.4cqw rgba(0,0,0,.85) !important; cursor: pointer; transition: color .25s, border-color .25s, text-shadow .25s; }
+  text-shadow: 0 0 .12cqw #000, 0 .08cqw .25cqw #000, 0 0 .7cqw rgba(0,0,0,.95), 0 0 1.8cqw rgba(0,0,0,.85) !important; cursor: pointer; transition: color .25s, border-color .25s, text-shadow .25s; }
 html.boekmenu body .laag-ui:is(.balk, .sluier:not(:has(.opzet))) .knop:hover, html.boekmenu body .laag-ui:is(.balk, .sluier:not(:has(.opzet))) .knop:focus-visible {
   color: #fff1c8 !important; border-bottom-color: #fff1c8 !important; text-shadow: 0 0 .25cqw #000, 0 0 1.2cqw rgba(255,200,120,.55) !important; outline: none; }
 html.boekmenu body .laag-ui:is(.balk, .sluier:not(:has(.opzet))) .knop.stil { font-size: 1.7cqw !important; color: rgba(243,226,180,.75) !important; border-bottom-color: rgba(243,226,180,.3) !important; }
@@ -374,7 +374,7 @@ html.boekmenu .spel-hoofdstuk .spel-volume input { accent-color: #9b2418; width:
 /* ronde-intro en andere kaarten in de scène: boekletter met kaarslicht in plaats van de strakke letter van het koperen menu */
 html.boekmenu body .laag-ui.sluier:not(:has(.opzet)) .kaart { background: none !important; border: 0 !important; box-shadow: none !important; border-image: none !important; }
 html.boekmenu body .laag-ui.sluier:not(:has(.opzet)) .kaart :is(.boventitel, .titel, .uitleg, .stap-klein, p, div) {
-  font-family: "IM Fell English", Georgia, serif !important; color: #f3e2b4 !important; text-shadow: 0 0 .25cqw #000, 0 0 1.4cqw rgba(0,0,0,.85) !important; }
+  font-family: "IM Fell English", Georgia, serif !important; color: #f3e2b4 !important; text-shadow: 0 0 .12cqw #000, 0 .08cqw .25cqw #000, 0 0 .7cqw rgba(0,0,0,.95), 0 0 1.8cqw rgba(0,0,0,.85) !important; }
 html.boekmenu body .laag-ui.sluier:not(:has(.opzet)) .kaart :is(.boventitel, .titel) { font-family: "IM Fell English SC", Georgia, serif !important; color: #ecc970 !important; }
 html.boekmenu body .laag-ui.sluier:not(:has(.opzet)) .kaart .titel { font-size: 4.6cqw !important; letter-spacing: .03em; }
 html.boekmenu body .laag-ui.sluier:not(:has(.opzet)) .kaart .uitleg { font-style: italic; font-size: 1.9cqw !important; line-height: 1.45; }
