@@ -167,6 +167,11 @@ html.boekmenu body .opzet :is(.stap-blok, .stap-blok *) { font-size: 1.32cqw !im
 html.boekmenu body .opzet :is(.stap-klein, .afstand-klein, .stap-overzicht dt, .stap-tabel th) { font-size: 1.02cqw !important; }
 html.boekmenu body .opzet .stap-telefoon .afstand-groot { font-size: 1.32cqw !important; }
 html.boekmenu body .opzet .tekst-link { color: var(--rood) !important; border-bottom: .08cqw solid rgba(155,36,24,.4); text-decoration: none; background: none; padding: 0; cursor: pointer; }
+/* Daniel, 1 dec: geen grote verschillen in letters op de rechterbladzijde. Alles één maat, één letter, rechtop; alleen kleur onderscheidt. */
+html.boekmenu body .opzet .stap-blok :is(.stap-klein, .stap-overzicht dt, .stap-overzicht dd, .stap-overzicht i, .stap-tabel th, .stap-tabel td, .aftel-invoer, .aftel-invoer select, .aftel-invoer input, .tekst-link) { font-size: 1.32cqw !important; font-family: "IM Fell English", Georgia, serif !important; font-style: normal !important; font-weight: 400 !important; letter-spacing: normal !important; text-transform: none !important; }
+html.boekmenu body .opzet .stap-blok :is(.stap-klein, .stap-tabel th) { color: var(--inkt) !important; }
+html.boekmenu body .opzet .stap-blok .stap-overzicht dt { color: var(--inkt-2) !important; }
+html.boekmenu body .opzet .stap-blok .aftel-invoer select { padding: 0 !important; }
 
 /* ---------- Hoe werkt het? als hoofdstuk (Daniel, 29 nov: echt alles moet in het boek) ---------- */
 html.boekmenu .uitleg-boek { font: var(--m-tekst)/1.5 "IM Fell English", Georgia, serif; color: #2b1d12; }

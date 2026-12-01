@@ -514,7 +514,7 @@
     const el = await toon(`<div class="kaart">
         <div class="boventitel">${esc(r.titel)}</div>
         <div class="titel">${esc(r.naam)}</div>
-        <div class="uitleg">${esc(S.dubbelAan === false ? r.uitleg.replace(/\s*Dubbel gegooid\?[^.!]*[.!]/g, '') : r.uitleg)}</div>
+        <div class="uitleg">${esc(r.uitleg)}</div>
         ${r.timerMinuten ? (r.geheimeKlok
           ? `<div class="klok-invoer">De klok loopt in het geheim. Niemand weet hoe lang nog.<input id="minuten" type="hidden" value="${r.timerMinuten}"></div>`
           : `<div class="klok-invoer">Speeltijd <input id="minuten" type="number" min="1" max="180" value="${r.timerMinuten}"> minuten</div>`) : ''}
@@ -726,7 +726,7 @@
   // ---------- uitkomst ----------
   // dubbel: twee gelijke stenen in een ronde met dubbel aan = na de actie nog een keer
   let geenDubbel = false;   // overslaan: dan ook geen extra worp
-  const isDubbel = () => !geenDubbel && S.dubbelAan !== false && ronde()?.dubbel && laatsteOgen.length > 1 && laatsteOgen.every(o => o === laatsteOgen[0]);
+  const isDubbel = () => false;   // Daniel, 1 dec: dubbel gooien = nog een keer is helemaal uit het spel
   const somHtml = () => laatsteOgen.length > 1
     ? `<div class="som">${isDubbel() ? 'Dubbel! &nbsp;' : ''}${laatsteOgen.join(' + ')}</div>` : '';
   const verderTekst = () => isDubbel() ? `${esc(speler())} gooit nog een keer` : 'Volgende';

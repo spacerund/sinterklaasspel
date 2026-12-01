@@ -36,10 +36,9 @@
         naam: 'Cadeautjes verdelen',
         beloning: 'Heb je de opdracht gedaan? Pak dan een cadeau van de stapel en maak het open.',
         kort: { 2: 'Drie cadeaus', 3: 'Twee cadeaus', 4: 'Eén voor links', 5: 'Eén voor iemand', 6: 'Pakjesregen', 7: 'Pak een cadeau', 8: 'Samen met rechts', 11: 'Stoelendans' },
-        uitleg: 'Om de beurt gooien met twee stenen. Wat je van de stapel pakt, maak je meteen open. Dubbel gegooid? Dan mag je nog een keer. Is de stapel op, dan begint ronde 2.',
+        uitleg: 'Om de beurt gooien met twee stenen. Wat je van de stapel pakt, maak je meteen open. Is de stapel op, dan begint ronde 2.',
         dobbel: true,
         stenen: 2,
-        dubbel: true,
         // geen klok: deze ronde duurt tot de stapel op is (Daniel, 27 nov); verder met 'volgende ronde' in het menu
         acties: {
           2:  'De Sint is je gunstig gezind! {naam}, pak drie cadeaus van de stapel en maak ze open.',
@@ -64,7 +63,6 @@
         geheimeKlok: false,
         dobbel: true,
         stenen: 2,
-        dubbel: true,
         timerMinuten: 20,
         acties: {
           2:  'Omwenteling! Iedereen schuift zijn hele stapel cadeaus door naar links.',

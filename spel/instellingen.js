@@ -470,8 +470,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         <label class="veld"><span>Uitleg op het scherm</span><textarea data-veld="uitleg">${esc(r.uitleg)}</textarea></label>
         ${r.dobbel ? `<label class="veld"><span>Beloning na een opdracht</span><input type="text" data-veld="beloning" value="${esc(r.beloning || '')}" placeholder="bv. Gedaan? Pak een cadeau van de stapel."></label>` : ''}
         <div class="rij3">
-          <div><label class="vlag"><input type="checkbox" data-veld="dobbel" ${r.dobbel ? 'checked' : ''}> Met dobbelsteen</label>
-          ${r.dobbel && r.stenen === 2 ? `<label class="vlag"><input type="checkbox" data-veld="dubbel" ${r.dubbel ? 'checked' : ''}> Dubbel gegooid: nog een keer</label>` : ''}</div>
+          <div><label class="vlag"><input type="checkbox" data-veld="dobbel" ${r.dobbel ? 'checked' : ''}> Met dobbelsteen</label></div>
           ${r.dobbel ? `<label class="veld"><span>Aantal dobbelstenen</span><select data-veld="stenen">
             <option value="1" ${r.stenen === 2 ? '' : 'selected'}>1 steen: 6 uitkomsten</option>
             <option value="2" ${r.stenen === 2 ? 'selected' : ''}>2 stenen: 11 uitkomsten (2 t/m 12)</option></select></label>` : '<span></span>'}
@@ -710,10 +709,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 
   function htmlAlgemeen() {
     return `<section>
-        <h2><span>Dubbel gooien</span></h2>
-        <label class="vlag"><input type="checkbox" data-veld="dubbelAan" ${S.dubbelAan !== false ? 'checked' : ''}> Dubbel gegooid (twee dezelfde): nog een keer gooien. Geldt voor alle rondes; uit = nooit, ook niet in rondes waar het aanstaat.</label>
-      </section>
-      <section>
         <h2><span>Quizvragen</span></h2>
         <label class="veld"><span>Bedenktijd bij een quizvraag, in seconden (0 = geen klok)</span><input type="number" min="0" max="120" data-veld="quizTijd" value="${S.quizTijd ?? 15}"></label>
       </section>
