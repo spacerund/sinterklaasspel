@@ -9,7 +9,7 @@
 window.korteActie = function (r, oog) {
   const eigen = r.kort?.[oog]?.trim(); if (eigen) return eigen;
   const a = (r.acties?.[oog] || '').trim();
-  const vast = { lootje: 'Sint zegt', 'lootje-samen': 'Sint zegt, samen', omkeren: 'Andersom', overslaan: 'Overslaan' };
+  const vast = { lootje: 'Sint zegt', 'lootje-samen': 'Sint zegt, samen', omkeren: 'Omkeren', overslaan: 'Overslaan' };
   if (vast[a]) return vast[a];
   if (!a) return 'Niets';
   const uitroep = a.match(/^([^!.?]{2,22})!/); if (uitroep) return uitroep[1];   // 'Stoelendans!', 'Robin Hood!'
@@ -64,6 +64,19 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     d.lootjes.forEach(l => { if (typeof l.tekst !== 'string') l.tekst = ''; }); return d; };   // een kaart zonder tekst (vreemd importbestand) mag het menu niet laten vastlopen
   // lege regel: mag weg bij het opruimen. Een quizvraag, spelletje of karaoke zonder tekst blijft staan, anders verdwijnen de antwoorden ongemerkt
   const leeg = l => !l.tekst.trim() && !l.vraag && !l.minispel && !l.video;
+  // ---------- worpen: standaard uit het thema, eigen keuzes erover (4 dec) ----------
+  // eigenWorpen = { '<ronde>-<ogen>': actie }. Alleen wat afwijkt staat erin, dus een nieuwe standaard komt vanzelf bij iedereen aan.
+  const WORPEN = STANDAARD.worpkeuzes || [], worpKeuze = a => WORPEN.find(k => k.tekst === a);
+  window.__eenmalig = Object.fromEntries(WORPEN.filter(k => k.daarna).map(k => [k.tekst, { tekst: k.daarna, kort: worpKeuze(k.daarna)?.kort }]));   // valt één keer per spel (spel.js)
+  function pasWorpen(o) {
+    o.rondes = JSON.parse(JSON.stringify(STANDAARD.rondes)); o.worpkeuzes = STANDAARD.worpkeuzes;
+    for (const [plek, a] of Object.entries(o.eigenWorpen || {})) {
+      const [i, oog] = plek.split('-'), r = o.rondes[i];
+      if (!r?.acties || !(oog in r.acties) || typeof a !== 'string') { delete o.eigenWorpen[plek]; continue; }
+      r.acties[oog] = a; r.kort = r.kort || {};
+      const k = worpKeuze(a); if (k) r.kort[oog] = k.kort; else delete r.kort[oog];
+    }
+  }
   function vervang(nieuw) { Object.keys(S).forEach(k => delete S[k]); Object.assign(S, normaal(nieuw)); }
   normaal(S); normaal(STANDAARD);
   // Bewaarde instellingen bijwerken als de standaard nieuwer is. Deze publieke versie begint schoon (versie 1):
@@ -114,8 +127,9 @@ window.zeker = function (knop, vraag = 'Zeker?') {
       Object.values(o.commentaar || {}).forEach(lijst => Array.isArray(lijst) && lijst.forEach((z, i) => { if (PIET[z]) lijst[i] = PIET[z]; }));
       o.versie = 9; o.bijgewerkt = true;
     }
-    // rondes liggen vast (Daniel, 1 dec): stenen, worpen en beloningen altijd zoals in het thema; het tabblad Rondes is weg
-    o.rondes = JSON.parse(JSON.stringify(STANDAARD.rondes));
+    // rondes komen altijd uit het thema; wat iemand in het hoofdstuk Dobbelen koos (eigenWorpen) gaat er overheen (4 dec)
+    if (!o.eigenWorpen || typeof o.eigenWorpen !== 'object' || Array.isArray(o.eigenWorpen)) o.eigenWorpen = {};
+    pasWorpen(o);
     if ((o.versie || 1) < 10) {   // versie 10 (1 dec): standaardteksten aangepast ({naam} vooraan). Oude tekst -> nieuwe, aan/uit blijft; dan ontbrekende erbij
       const nieuw = STANDAARD.vervangen || {};
       (o.lootjes || []).forEach(l => { if (l && nieuw[l.tekst]) l.tekst = nieuw[l.tekst]; });
@@ -151,8 +165,8 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     'lootje': ['Sint zegt', 'De Sint leest een opdracht voor uit het Grote Boek'],
     'lootje-samen': ['Sint zegt, samen', 'De Sint leest een opdracht voor, voor de speler samen met een aangewezen speler'],
     'omkeren': ['Omkeren', 'De beurtvolgorde draait om'],
-    'vraag': ['Sint vraagt', 'Een meerkeuzevraag uit het Grote Boek (finale)'],
-    'pong': ['Pepernotenpong', 'Pepernotenpong tegen een aangewezen speler (finale)'],
+    'vraag': ['Sint vraagt', 'Een meerkeuzevraag uit het Grote Boek'],
+    'pong': ['Pepernotenpong', 'Pepernotenpong tegen een aangewezen speler'],
     'overslaan': ['Overslaan', 'Wie gooit slaat deze beurt over'],
   };
   const ogenVan = r => r.stenen === 2 ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6];
@@ -355,7 +369,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 
   // ---------- menu ----------
   let wilNieuw = false;
-  let paneel = null, tab = 'rondes', bijSluiten = null, meldTimer;
+  let paneel = null, tab = 'lootjes', bijSluiten = null, meldTimer;
   function melding(t, duur = 1500) {
     const m = paneel?.querySelector('.inst-melding'); if (!m) return;
     m.textContent = t; m.style.opacity = 1; clearTimeout(meldTimer); meldTimer = setTimeout(() => m.style.opacity = 0, duur);
@@ -372,6 +386,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
         <div class="inst-tabs" role="tablist">
           <button data-tab="spel">Het spel</button>
           <button data-tab="uitleg">Hoe werkt het?</button>
+          <button data-tab="rondes">Dobbelen</button>
           <button data-tab="lootjes">Sint zegt</button>
           <button data-tab="bediening">Telefoon</button>
           <button data-tab="muziek">Muziek</button>
@@ -413,7 +428,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
 
   function toonTab(t) {
-    if (t === 'rondes') t = 'lootjes';   // tabblad Rondes bestaat niet meer (1 dec)
     tab = t;
     paneel.querySelectorAll('.inst-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     paneel.querySelector('[data-tab="lootjes"]').textContent = `Sint zegt (${S.lootjes.filter(l => l.aan).length})`;
@@ -457,37 +471,35 @@ window.zeker = function (knop, vraag = 'Zeker?') {
   }
   const groei = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; tekenLaag(ta); };
 
-  const HULP = `Namen in de acties en de beloning: <code>{naam}</code>, <code>{links}</code>, <code>{rechts}</code> en <code>{iemand}</code>. Alles wordt meteen bewaard.`;
-
+  // ---------- hoofdstuk Dobbelen (4 dec): één ronde per opengeslagen boek, per worp één regel ----------
+  // Vaste hoogte per regel (boek.css), zodat elke ronde precies op twee bladzijden past en nooit halverwege begint.
+  function worpRegel(i, o, eigen) {
+    const r = S.rondes[i], a = r.acties[o] ?? '', vast = VAST[a], k = worpKeuze(a), finale = i === S.rondes.length - 1;
+    eigen = eigen || (!vast && !k);
+    const soorten = Object.entries(VAST).filter(([s]) => finale ? !['omkeren', 'overslaan'].includes(s) : !['vraag', 'pong'].includes(s));
+    const keuze = (w, t, aan) => `<option value="${w}" ${aan ? 'selected' : ''}>${esc(t)}</option>`;
+    return `<div class="worp" data-oog="${o}">
+        <div class="worp-nr">${o}${r.stenen === 2 ? `<small>${kans(o)}</small>` : ''}</div>
+        <select data-veld="worp" aria-label="Wat gebeurt er bij worp ${o}">
+          ${WORPEN.map((x, n) => x.in.includes(i + 1) || (x === k && !eigen) ? keuze('k' + n, x.kort, !eigen && x === k) : '').join('')}
+          ${soorten.map(([s, v]) => keuze(s, v[0], !eigen && s === a)).join('')}
+          ${keuze('eigen', 'Eigen tekst', eigen)}</select>
+        ${eigen ? `<div class="naamvak"><div class="naamlaag" aria-hidden="true"></div><textarea rows="2" maxlength="160" data-veld="worptekst" placeholder="Wat moet de speler doen?">${esc(naarBeeld(a))}</textarea></div>`
+          : `<p class="worp-tekst">${esc(vast ? vast[1] + '.' : voorbeeld(a) + (k.daarna ? ` Valt één keer, daarna: ${worpKeuze(k.daarna)?.kort || voorbeeld(k.daarna)}.` : ''))}</p>`}
+      </div>`;
+  }
+  const rondeAnders = i => Object.keys(S.eigenWorpen || {}).some(k => k.startsWith(i + '-'));
+  function rondeKnoppen(i) {   // onderaan de ronde: namen invoegen (alleen met een eigen tekst) en terug naar de standaard
+    const eigen = Object.values(S.rondes[i].acties).some(a => !VAST[a] && !worpKeuze(a)) || paneel?.querySelector(`[data-ronde="${i}"] [data-veld=worptekst]`);
+    return `${eigen ? `<span class="naamknoppen"><i>Namen in een eigen tekst:</i> ${naamKnoppen()}</span>` : ''}${rondeAnders(i) ? '<button type="button" class="meer" data-doe="ronde-standaard">Terug naar de standaard</button>' : ''}`;
+  }
   function htmlRondes() {
-    return `<p class="inst-uitleg">${HULP}</p>` + S.rondes.map((r, i) => `
-      <section data-ronde="${i}">
-        <h2><span>Ronde ${i + 1}</span>${S.rondes.length > 1 ? `<button class="meer gevaar-link" data-doe="ronde-weg">Ronde verwijderen</button>` : ''}</h2>
-        <div class="rij2">
-          <label class="veld"><span>Titel</span><input type="text" data-veld="titel" value="${esc(r.titel)}"></label>
-          <label class="veld"><span>Naam van de ronde</span><input type="text" data-veld="naam" value="${esc(r.naam)}"></label>
-        </div>
-        <label class="veld"><span>Uitleg op het scherm</span><textarea data-veld="uitleg">${esc(r.uitleg)}</textarea></label>
-        ${r.dobbel ? `<label class="veld"><span>Beloning na een opdracht</span><input type="text" data-veld="beloning" value="${esc(r.beloning || '')}" placeholder="bv. Gedaan? Pak een cadeau van de stapel."></label>` : ''}
-        <div class="rij3">
-          <div><label class="vlag"><input type="checkbox" data-veld="dobbel" ${r.dobbel ? 'checked' : ''}> Met dobbelsteen</label></div>
-          ${r.dobbel ? `<label class="veld"><span>Aantal dobbelstenen</span><select data-veld="stenen">
-            <option value="1" ${r.stenen === 2 ? '' : 'selected'}>1 steen: 6 uitkomsten</option>
-            <option value="2" ${r.stenen === 2 ? 'selected' : ''}>2 stenen: 11 uitkomsten (2 t/m 12)</option></select></label>` : '<span></span>'}
-          <div><label class="veld"><span>Klok in minuten</span><input type="number" min="0" max="240" data-veld="timerMinuten" value="${r.timerMinuten || ''}"></label>
-          ${r.timerMinuten ? `<label class="vlag"><input type="checkbox" data-veld="geheimeKlok" ${r.geheimeKlok ? 'checked' : ''}> Geheime klok (niet in beeld)</label>` : ''}</div>
-        </div>
-        ${r.dobbel ? ogenVan(r).map(o => {
-          const a = r.acties?.[o] ?? '', loot = Object.keys(VAST).includes(a);
-          return `<div class="actie" data-oog="${o}">
-            <div class="oog ${r.stenen === 2 ? 'getal' : ''}">${r.stenen === 2 ? o : OGEN[o]}${r.stenen === 2 ? `<small>${kans(o)}</small>` : ''}</div>
-            <select data-veld="soort"><option value="actie" ${loot ? '' : 'selected'}>Actie</option>${Object.entries(VAST).map(([k, v]) => `<option value="${k}" ${a === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
-            <textarea rows="1" data-veld="actie" placeholder="${loot ? VAST[a][1] : 'Wat moet de speler doen?'}" ${loot ? 'disabled' : ''}>${loot ? '' : esc(a)}</textarea>
-            <input type="text" class="kort" data-veld="kort" maxlength="24" title="Korte naam in de worplijst bij de stenen" value="${esc(r.kort?.[o] || '')}" placeholder="${esc(window.korteActie({ acties: r.acties }, o))}">
-          </div>`;
-        }).join('') : `<label class="veld"><span>Tekst bij elke beurt</span><textarea rows="1" data-veld="beurt">${esc(r.beurt)}</textarea></label>`}
-      </section>`).join('') +
-      `<div class="knoprij"><button class="inst-knop" data-doe="ronde-erbij">Ronde toevoegen</button></div>`;
+    return S.rondes.map((r, i) => {
+      const ogen = ogenVan(r), half = Math.floor(ogen.length / 2), rij = l => l.map(o => worpRegel(i, o)).join('');
+      return `<section class="worpronde" data-ronde="${i}">
+        <div class="worpblad">${i ? '' : '<p class="inst-uitleg">Kies per worp wat er gebeurt. Bij twee stenen vallen 6, 7 en 8 het vaakst. Een eigen tekst staat op het scherm, maar de Sint spreekt hem niet uit.</p>'}<h2><span>${esc(r.titel)}: ${esc(r.naam)}</span></h2>${rij(ogen.slice(0, half))}</div>
+        <div class="worpblad">${rij(ogen.slice(half))}<div class="worp-voet">${rondeKnoppen(i)}</div></div>
+      </section>`; }).join('');
   }
 
   let zoekterm = '', sintZien = false;
@@ -747,36 +759,17 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     if (!veld) return;
     const sec = el.closest('[data-ronde]'), lo = el.closest('[data-lootje]');
     if (sec) {
-      const r = S.rondes[+sec.dataset.ronde], oog = el.closest('[data-oog]')?.dataset.oog;
-      if (veld === 'dobbel') {
+      const i = +sec.dataset.ronde, rij = el.closest('[data-oog]'), o = rij.dataset.oog;
+      const zet = a => { const std = STANDAARD.rondes[i].acties[o]; S.eigenWorpen = S.eigenWorpen || {}; if (a === std) delete S.eigenWorpen[i + '-' + o]; else S.eigenWorpen[i + '-' + o] = a; pasWorpen(S); };
+      if (veld === 'worp') {
         if (e.type !== 'change') return;
-        r.dobbel = el.checked;
-        if (r.dobbel && !r.acties) r.acties = { 1: '', 2: '', 3: '', 4: '', 5: 'lootje', 6: '' };
-        if (!r.dobbel && !r.beurt) r.beurt = 'Jij bent aan de beurt, {naam}.';
-        bewaar(); return toonTab('rondes');
-      }
-      if (veld === 'geheimeKlok') { if (e.type !== 'change') return; r.geheimeKlok = el.checked; bewaar(); return; }
-      if (veld === 'dubbel') { if (e.type !== 'change') return; r.dubbel = el.checked; bewaar(); return; }
-      if (veld === 'stenen') {
-        if (e.type !== 'change') return;
-        // van twee stenen naar één vervallen de acties bij 8 t/m 12: dan eerst vragen. De keuzelijst springt terug en er komt een knop naast
-        if (+el.value === 2 || ![8, 9, 10, 11, 12].some(o => r.acties?.[o])) return zetStenen(r, +el.value);
-        el.value = 2;
-        if (!sec.querySelector('[data-doe=stenen-een]')) el.insertAdjacentHTML('afterend', '<button type="button" class="inst-knop gevaar" data-doe="stenen-een">Naar 1 steen: worp 8 t/m 12 vervalt</button>');
-        return;
-      }
-      if (veld === 'soort') {
-        if (e.type !== 'change') return;
-        r.acties[oog] = el.value === 'actie' ? '' : el.value;
-        bewaar(); return toonTab('rondes');
-      }
-      if (veld === 'actie') { r.acties[oog] = el.value; const k = el.closest('.actie')?.querySelector('.kort'); if (k) k.placeholder = window.korteActie({ acties: r.acties }, oog); }
-      else if (veld === 'kort') { r.kort = r.kort || {}; if (el.value.trim()) r.kort[oog] = el.value; else delete r.kort[oog]; }
-      else if (veld === 'timerMinuten') {
-        const had = !!r.timerMinuten, m = Math.max(0, Number(el.value) || 0); if (m) r.timerMinuten = m; else delete r.timerMinuten;
-        if (had !== !!m && e.type === 'change') { bewaar(); return toonTab('rondes'); }   // vinkje 'geheime klok' tonen of verbergen
-      }
-      else r[veld] = el.value;
+        const w = el.value, eigen = w === 'eigen', oud = S.rondes[i].acties[o] ?? '';
+        if (!eigen) zet(/^k\d+$/.test(w) ? WORPEN[+w.slice(1)].tekst : w);
+        else if (VAST[oud]) zet('');   // een vaste soort heeft geen tekst om op verder te schrijven; anders begint de eigen tekst met wat er stond
+        rij.insertAdjacentHTML('afterend', worpRegel(i, o, eigen)); const nieuw = rij.nextElementSibling; rij.remove();
+        const ta = nieuw.querySelector('textarea'); if (ta) { tekenLaag(ta); ta.focus({ preventScroll: true }); } else nieuw.querySelector('select').focus({ preventScroll: true });
+      } else if (veld === 'worptekst') zet(naarOpslag(el.value).replace(/\s*\n\s*/g, ' '));
+      if (veld === 'worp' || e.type === 'change') sec.querySelector('.worp-voet').innerHTML = rondeKnoppen(i);
     } else if (lo) {
       const l = S.lootjes[+lo.dataset.lootje];
       if (veld === 'aan') { l.aan = el.checked; lo.classList.toggle('uit', !l.aan); tellers(); }
@@ -785,12 +778,6 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     else if (veld === 'dubbelAan') S.dubbelAan = el.checked;
     else if (veld === 'quizTijd') { const n = parseInt(el.value, 10); S.quizTijd = n >= 0 ? n : 15; }
     bewaar();
-  }
-  function zetStenen(r, n) {   // de bestaande teksten schuiven mee: 1-6 wordt 2-7 (en terug); de rest blijft leeg om in te vullen
-    const oud = r.acties || {}, schuif = n === 2 ? 1 : -1; r.stenen = n; r.acties = {};
-    ogenVan(r).forEach(o => r.acties[o] = oud[o - schuif] ?? '');
-    delete r.kort;   // de korte namen hoorden bij de oude nummers; de worplijst leidt ze weer af uit de acties (korteActie)
-    bewaar(); toonTab('rondes');
   }
   function nieuwLootje(teksten) {   // lege regel onderaan (of een geplakte lijst) en de cursor erin
     S.lootjes = S.lootjes.filter(l => !leeg(l));                // geen lege regels laten slingeren
@@ -1003,17 +990,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     const sec = e.target.closest('[data-ronde]'), lo = e.target.closest('[data-lootje]');
     if (doe === 'klaar') return sluit();
     if (doe === 'nieuwe-code') { if (zeker(e.target.closest('[data-doe]'), 'Zeker? De telefoon moet opnieuw scannen')) window.__afstand?.nieuweCode(); return; }
-    if (doe === 'stenen-een') { if (zeker(e.target.closest('[data-doe]'))) zetStenen(S.rondes[+sec.dataset.ronde], 1); return; }
-    if (doe === 'ronde-erbij') {
-      S.rondes.push({ titel: `Ronde ${S.rondes.length + 1}`, naam: 'Nieuwe ronde', uitleg: '', dobbel: true,
-        acties: { 1: '', 2: '', 3: '', 4: '', 5: 'lootje', 6: '' } });
-      bewaar(); toonTab('rondes'); paneel.querySelector('.inst-body').scrollTop = 1e6;
-    }
-    if (doe === 'ronde-weg') {
-      const i = +sec.dataset.ronde;
-      if (!zeker(e.target.closest('[data-doe]'), 'Zeker verwijderen?')) return;
-      S.rondes.splice(i, 1); bewaar(); toonTab('rondes');
-    }
+    if (doe === 'ronde-standaard') { Object.keys(S.eigenWorpen).filter(k => k.startsWith(sec.dataset.ronde + '-')).forEach(k => delete S.eigenWorpen[k]); pasWorpen(S); bewaar(); return toonTab('rondes'); }
     if (doe === 'lootje-plus') return wizard();
     if (doe === 'bus-nieuw') {
       const titel = paneel.querySelector('#bus-titel')?.value.trim() || '', knop = e.target.closest('[data-doe]');
@@ -1105,7 +1082,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
 
   addEventListener('keydown', e => {
     if (paneel && e.key === 'Escape') sluit();
-    if (paneel && e.key === 'Enter' && !e.shiftKey && e.target.matches?.('textarea[data-veld=actie], textarea[data-veld=beurt]')) { e.preventDefault(); e.target.blur(); }
+    if (paneel && e.key === 'Enter' && !e.shiftKey && e.target.matches?.('textarea[data-veld=worptekst]')) { e.preventDefault(); e.target.blur(); }
     const rij = paneel && e.target.closest?.('[data-lootje]');
     if (rij && e.key === 'Enter' && !e.shiftKey && e.target.tagName === 'TEXTAREA') {   // Enter = klaar; in de laatste regel: meteen een nieuwe
       e.preventDefault();
@@ -1113,7 +1090,7 @@ window.zeker = function (knop, vraag = 'Zeker?') {
     }
   });
   addEventListener('paste', e => {   // een hele lijst in een lootje plakken: elke regel wordt een lootje
-    if (paneel && e.key === 'Enter' && !e.shiftKey && e.target.matches?.('textarea[data-veld=actie], textarea[data-veld=beurt]')) { e.preventDefault(); e.target.blur(); }
+    if (paneel && e.key === 'Enter' && !e.shiftKey && e.target.matches?.('textarea[data-veld=worptekst]')) { e.preventDefault(); e.target.blur(); }
     const rij = paneel && e.target.closest?.('[data-lootje]'); if (!rij) return;
     const regels = (e.clipboardData?.getData('text') || '').split('\n').map(r => r.trim()).filter(Boolean);
     if (regels.length < 2) return;

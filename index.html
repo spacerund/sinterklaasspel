@@ -209,6 +209,10 @@
     .held::before { background: linear-gradient(0deg, var(--nacht) 0%, var(--nacht) calc(100% - 46svh), rgba(18,4,4,0) calc(100% - 26svh)) !important; }
   }
   /* de feitenregel weer in de sierletter (Daniel, 29 nov) */
+  .held p.held-feiten { margin-bottom: 1.4rem !important; }
+  /* leeftijdslabel (Daniel, 4 dec) */
+  .held p.leeftijd { display: flex; align-items: center; gap: .9rem; margin: 0 0 2rem; color: var(--tekst); font-size: 1.15rem; line-height: 1.4; }
+  .held p.leeftijd b { flex: none; font: 400 1.6rem/1 "IM Fell English SC", Georgia, serif; font-variant-numeric: lining-nums; color: var(--goud-licht); border: 2px solid var(--goud-licht); padding: .35rem .6rem .4rem; letter-spacing: .03em; }
   .held p.held-feiten { margin-top: 1rem !important; font: 400 1.05rem/1.6 "IM Fell English SC", Georgia, serif !important; letter-spacing: .1em !important; color: var(--goud-licht) !important; }
   @media (max-width: 820px) { .held p.held-feiten { font-size: 1.15rem !important; } }
   /* maker: het A.vontura Games-logo in de kleine-formaatversie (F-klein, ~/dev/personal/avontura/avontura-games-logo/), in goud via een masker */
@@ -254,7 +258,8 @@
     <h1>Sinterklaasspel</h1>
     <p class="onder">Jullie gooien. De Sint bepaalt de&nbsp;buit.</p>
     <p class="held-zin">Een berg cadeautjes, twee dobbelstenen en een Sint die de lakens uitdeelt. Het dobbelspel voor een doldwaze pakjesavond waarop niets zeker&nbsp;is.</p>
-    <p class="held-feiten">Een gratis avondvullend opdrachtenspel rond de tafel en op het grote scherm, vanaf 4 spelers. Voor volwassenen en tieners vanaf 14&nbsp;jaar.</p>
+    <p class="held-feiten">Een gratis avondvullend opdrachtenspel rond de tafel en op het grote scherm, vanaf 4 spelers.</p>
+    <p class="leeftijd"><b>14+</b> <span>Voor volwassenen en tieners vanaf 14&nbsp;jaar</span></p>
     <div class="held-acties">
       <a class="knop" href="handleiding.html" id="hw-knop">Hoe werkt het?</a>
       <a class="knop" href="spel/" id="begin-knop" aria-expanded="false" aria-controls="begin">Klaar om te beginnen?</a>

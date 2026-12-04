@@ -252,7 +252,7 @@
   .naam-rij .joker.aan::before { content: '\2713\00a0'; }
   .namen.geen-jokers .joker { display: none; }
   /* 'spreek je uit als' en Luister: alleen als de stem aanstaat (.met-stem) */
-  .naam-rij .uitspraak, .naam-rij .luister { display: none; }
+  .naam-rij .uitspraak, .naam-rij .luister, .naam-rij .anders { display: none; }
   .namen.met-stem { width: calc(var(--kol, 1) * 52cqw); }   /* breder: er staat een vakje en een knop bij */
   .namen.met-stem .naam-rij .uitspraak { display: block; flex: .9; min-width: 0; font-size: 1.6cqw; font-style: italic; color: rgba(243,230,200,.85); }
   .namen.met-stem .naam-rij .luister { display: block; font-family: "IM Fell English SC", serif; font-size: 1.3cqw; letter-spacing: .12em; background: none; border: 0;
@@ -322,6 +322,8 @@
   .opening button { font: 400 clamp(1rem, 1.5vw, 1.4rem) "IM Fell English SC", Georgia, serif; letter-spacing: .12em; color: #1a0605; background: linear-gradient(180deg, #f3d98f, #c2933a); border: 1px solid #5d3a10; border-radius: 3px; padding: .7em 1.8em; cursor: pointer; box-shadow: 0 .3em 1em rgba(0,0,0,.6); }
   .opening p.aftelklok { font: 400 clamp(2rem, 4.5vw, 4.2rem) "IM Fell English SC", Georgia, serif; font-variant-numeric: tabular-nums; color: #e9c66a; letter-spacing: .08em; }
   .opening p.nodig { font-style: normal; font-size: clamp(.9rem, 1.3vw, 1.2rem); max-width: 34em; text-align: center; margin: -.6em 1em 1.8em; color: rgba(240,226,192,.8); }
+  .opening p.leeftijd { display: flex; align-items: center; gap: .7em; font-style: normal; font-size: clamp(1rem, 1.4vw, 1.3rem); margin: -.4em 1em 1.5em; color: #f0e2c0; }   /* leeftijdslabel (Daniel, 4 dec) */
+  .opening p.leeftijd b { font: 400 1.35em/1 "IM Fell English SC", Georgia, serif; font-variant-numeric: lining-nums; color: #e9c66a; border: 2px solid #e9c66a; padding: .22em .4em .26em; letter-spacing: .03em; }
   .opening.weg { opacity: 0; pointer-events: none; }
   .opening-knoppen { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; }
   .opening button.tweede { color: #f3d98f; background: rgba(26,6,5,.72); border-color: #c9a24a; }
@@ -356,6 +358,8 @@
   .opzet .namen.met-stem .naam-rij.uitspraak-open .uitspraak { display: block; }
   .opzet .namen.met-stem .naam-rij .luister { font-size: 1.45cqw; color: rgba(226,191,98,.9); opacity: .45; transition: opacity .2s; }
   .opzet .namen.met-stem .naam-rij:hover .luister, .opzet .namen.met-stem .naam-rij:focus-within .luister, .opzet .namen.met-stem .naam-rij.uitspraak-open .luister { opacity: 1; }
+  .opzet .namen.met-stem .naam-rij:not(.uitspraak-open) .anders { display: none; }
+  .opzet .namen.met-stem .naam-rij .anders:disabled { opacity: .4; cursor: default; }
   .opzet .stap-tabel { margin: .4cqw auto 0; border-collapse: collapse; font-size: 2.3cqw; }
   .opzet .stap-tabel th { font-weight: 400; text-align: right; color: rgba(243,230,200,.8); padding: .7cqw 2cqw .7cqw 0; }
   .opzet .stap-tabel td { text-align: left; color: var(--goud); padding: .7cqw 0; }
@@ -498,6 +502,7 @@
 <div class="opening" id="opening"><h1>Sinterklaasspel</h1>
   <p id="opening-zin">Het dobbelspel met cadeautjes, geleid door de Sint zelf.</p>
   <p class="nodig">Nodig: een stapel ingepakte cadeautjes en één scherm dat de hele tafel kan zien.</p>
+  <p class="leeftijd"><b>14+</b> Voor volwassenen en tieners vanaf 14 jaar</p>
   <div class="opening-knoppen"><button id="opening-hand" class="tweede">Hoe werkt het?</button><button id="opening-knop">Open het boek</button></div></div>
 <script>
   // openingsscherm: het muziekje begint bij de eerste klik of toets (eerder mag geluid niet van de browser), de knop gaat door naar de namen
@@ -994,7 +999,24 @@
       .then(b => (klankCtx ||= new (window.AudioContext || window.webkitAudioContext)()).decodeAudioData(b)).catch(e => { klanken.delete(url); throw e; }));
     return klanken.get(url);
   };
-  const naamUrl = n => LUIK + '/naam/' + encodeURIComponent(gezegd(n));   // ook op de laptop de worker: zelfde namen en kosten als online (de worker kent localhost)
+  // Daniel, 4 dec: de ene opname van een naam klinkt beter dan de andere. De tafel kiest zelf (knop 'Anders' bij de namen): opname 0, 1 of 2, onthouden per naam.
+  const OPNAMES = 3, OPNAME = 'cadeauspel-sint-opname';
+  let opnameLijst = {}; try { opnameLijst = JSON.parse(localStorage.getItem(OPNAME)) || {}; } catch {}
+  const opnameVan = n => opnameLijst[gezegd(n).trim().toLowerCase()] || 0;
+  const naamUrl = (n, v = opnameVan(n)) => {   // ook op de laptop de worker: zelfde namen en kosten als online (de worker kent localhost)
+    const q = []; if (v) q.push('v=' + v);
+    return LUIK + '/naam/' + encodeURIComponent(gezegd(n)) + (q.length ? '?' + q.join('&') : '');
+  };
+  async function andereOpname(n) {   // naar de volgende opname die te krijgen is; false = er is nu geen andere
+    const nu = opnameVan(n);
+    for (let k = 1; k < OPNAMES; k++) {
+      const v = (nu + k) % OPNAMES;
+      try { await klank(naamUrl(n, v)); } catch { continue; }
+      opnameLijst[gezegd(n).trim().toLowerCase()] = v; try { localStorage.setItem(OPNAME, JSON.stringify(opnameLijst)); } catch {}
+      return true;
+    }
+    return false;
+  }
   function wavVan(stukken, hz) {   // Float32-stukken achter elkaar -> WAV (16 bits, mono)
     const n = stukken.reduce((s, x) => s + x.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
     const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -1024,7 +1046,7 @@
       return wavVan(stukken, hz);
     } catch { return null; }   // een naam die (nog) niet te krijgen is: dan zegt de Sint deze zin niet
   }
-  window.__vooraf = { heeft: async (tekst, vraag) => { await voorafKlaar; return !!voorafZoek(stemZin(tekst, vraag)); }, warmNaam: n => klank(naamUrl(n)).catch(() => {}) };
+  window.__vooraf = { heeft: async (tekst, vraag) => { await voorafKlaar; return !!voorafZoek(stemZin(tekst, vraag)); }, warmNaam: n => klank(naamUrl(n)).catch(() => {}), andereOpname };
   // eerst vooraf ingesproken; alleen met ?stem=1 op de laptop mag de Sint een zin live laten maken (dat kost geld)
   const stemBlob = zin => vooraf(zin).then(b => b || (window.__stemLokaal ? fetch('/spreek?t=' + encodeURIComponent(gezegd(zin))).then(r => r.ok ? r.blob() : null) : null)).catch(() => null);
   const stemmen = new Set();

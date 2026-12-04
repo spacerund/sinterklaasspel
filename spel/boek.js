@@ -6,7 +6,7 @@
 // =====================================================================
 (() => {
   if (!document.documentElement.classList.contains('boekmenu')) return;
-  const HOOFDSTUK = { spel: 'Het spel', uitleg: 'Hoe werkt het?', rondes: 'Rondes', lootjes: window.__thema === 'kerst' ? 'Kerstman zegt' : 'Sint zegt', bediening: 'Telefoon', muziek: 'Muziek', algemeen: 'Algemeen' };
+  const HOOFDSTUK = { spel: 'Het spel', uitleg: 'Hoe werkt het?', rondes: 'Dobbelen', lootjes: window.__thema === 'kerst' ? 'Kerstman zegt' : 'Sint zegt', bediening: 'Telefoon', muziek: 'Muziek', algemeen: 'Algemeen' };
   let vak, body, voet, vel, blad = 0, tabNu = null, bezig = false, wissel = null;
   const VOLGORDE = ['spel', 'uitleg', 'rondes', 'lootjes', 'bediening', 'muziek', 'algemeen'];
 

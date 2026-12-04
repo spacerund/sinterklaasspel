@@ -81,10 +81,6 @@ html.boekmenu body .inst-body #lijst .lootje:hover .kaart-acties, html.boekmenu 
 html.boekmenu body .inst-body #lijst .kaart-kop .ster:not(.aan) { opacity: 0; } html.boekmenu body .inst-body #lijst .lootje:hover .ster { opacity: 1; }
 html.boekmenu body .inst-body #lijst .gevolg-rij.samenvatting:empty { display: none; }
 html.boekmenu body .inst-body #lijst .lootje { padding: .9rem 0 1rem !important; }
-/* rondes: worpen die naar het boek gaan hebben geen eigen tekst: het lege, uitgegrijsde vak weg; dobbelsteenogen groter */
-html.boekmenu body .inst-body .actie textarea:disabled { display: none; }
-html.boekmenu body .inst-body .actie .oog { font-size: 1.6rem !important; line-height: 1; }
-html.boekmenu body .inst-body .actie .oog.getal { font-size: 1.15rem !important; }
 /* muziek: niets in te stellen, dus geen hoofdstuk */
 html.boekmenu body .inst-tabs [data-tab="muziek"] { display: none; }
 /* telefoon: de code past op de linkerbladzijde */
@@ -102,7 +98,6 @@ html.boekmenu body .boek-vak .inst-body #lijst .lootje textarea { font-size: var
 html.boekmenu body .boek-vak .inst-body :is(.nr, .soort, .soort *, .gevolg-rij, .gevolg-rij *, label.veld > span, .inst-uitleg, .teller, .oog small, .kaart-acties, .kaart-acties *, .klinkt, .bus-kop span, h2, h2 *, .meer, .wis, .ster, .codes-rij, .codes-rij *) { font-size: var(--m-klein) !important; }
 html.boekmenu body .boek-vak .inst-body .smal::before { font-size: var(--m-titel) !important; }
 html.boekmenu body .boek-vak .inst-tabs button, html.boekmenu body .boek-vak .inst-terug, html.boekmenu .boek-voet, html.boekmenu .boek-voet * { font-size: var(--m-klein) !important; }
-html.boekmenu body .boek-vak .inst-body .actie .oog { font-size: var(--m-tekst) !important; }
 html.boekmenu body .boek-vak .inst-body .naamvak .naamlaag mark { font-size: inherit !important; }
 html.boekmenu body .inst .naamvak .naamlaag mark { padding: 0 !important; margin: 0 !important; box-shadow: 0 0 0 1.5px rgba(43,29,18,.32) !important; }   /* geen ruimte erbij: het randje mag de tekst niet verschuiven */
 html.boekmenu body .inst .naamvak .naamlaag { border-color: transparent !important; border-width: 0 !important; }
@@ -400,3 +395,42 @@ body .laag-ui.geheim-laag { inset: 0; display: flex; align-items: center; justif
 .geheim-laag .geheim-tekst { font: 2.9cqw/1.38 "IM Fell English", Georgia, serif; }
 .geheim-laag .knoppen { margin-top: 2.4cqw; }
 .geheim-laag .knop.hoofd { font-size: 2cqw; }
+
+/* namen op papier: Luister, Anders en 'spreek je uit als' in inkt en binnen de bladzijde (Daniel, 4 dec; ze stonden in goud en vielen weg) */
+html.boekmenu body .opzet .namen.met-stem .naam-rij { gap: .9cqw; }
+html.boekmenu body .opzet .namen.met-stem .naam-rij input.naam { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+html.boekmenu body .opzet .namen.met-stem .naam-rij .uitspraak { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; font-size: 1.32cqw !important; }
+html.boekmenu body .opzet .namen.met-stem .naam-rij .luister { font: 400 1.32cqw "IM Fell English", Georgia, serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #9b2418 !important; text-shadow: none !important; opacity: 1 !important;
+  border-bottom: .08cqw solid rgba(155,36,24,.4) !important; padding: 0 !important; white-space: nowrap; flex: 0 0 auto; }
+html.boekmenu body .opzet .namen.met-stem .naam-rij .anders:disabled { opacity: .45 !important; }
+html.boekmenu body .opzet .naam-rij input::placeholder { color: rgba(43,29,18,.5) !important; opacity: 1; }
+/* één kolom op de bladzijde, nooit breder dan het papier (Luister viel buiten beeld); bij veel spelers scrollt de lijst */
+html.boekmenu body .opzet .namen { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-flow: row !important; }
+
+/* =====================================================================
+   DOBBELEN (4 dec, Daniel: 'kwam in het boek niet helemaal goed uit'): één ronde per opengeslagen boek, per worp één regel.
+   Elke regel is even hoog, zodat een ronde altijd precies op twee bladzijden past.
+   ===================================================================== */
+html.boekmenu body .inst-body .worpronde { border: 0 !important; margin: 0 !important; padding: 0 !important; }
+html.boekmenu body .inst-body .worpblad { break-inside: avoid; }
+html.boekmenu body .inst-body .worpronde:not(:first-child) .worpblad, html.boekmenu body .inst-body .worpblad + .worpblad { break-before: column; }
+html.boekmenu body .inst-body .worpblad h2 { margin: 0 0 .6cqw !important; padding: 0 !important; border: 0 !important; }
+html.boekmenu body .boek-vak .inst-body .worpblad h2, html.boekmenu body .boek-vak .inst-body .worpblad h2 span { font-size: var(--m-tekst) !important; line-height: 2cqw !important; color: var(--rood); }
+html.boekmenu body .inst-body .worpronde:not(:first-child) .worpblad + .worpblad { padding-top: 2.6cqw; }   /* links en rechts beginnen op dezelfde hoogte */
+html.boekmenu body .inst-body .worpblad .inst-uitleg { margin: 0 0 1cqw !important; }
+html.boekmenu body .inst-body .worp { display: grid; grid-template-columns: 3.6cqw 1fr; grid-template-rows: 2.3cqw 3.2cqw; height: 6.3cqw; align-items: start; border-bottom: 1px solid rgba(43,29,18,.14); margin-bottom: .55cqw; }
+html.boekmenu body .inst-body .worp-nr { grid-row: 1 / 3; color: var(--rood); line-height: 2.1cqw !important; font-variant-numeric: lining-nums; }
+html.boekmenu body .boek-vak .inst-body .worp-nr { font-size: var(--m-tekst) !important; line-height: 2.1cqw !important; }
+html.boekmenu body .boek-vak .inst-body .worp-nr small { display: block; font-size: var(--m-klein) !important; line-height: 1.5 !important; color: var(--inkt-2); }
+html.boekmenu body .boek-vak .inst-body .worp select { width: 100%; height: 2.1cqw; min-height: 0 !important; padding: 0 1.6cqw 0 0 !important; margin: 0 0 0 -.28cqw !important; border: 0 !important; text-align: left; line-height: 2.1cqw !important; cursor: pointer; }
+html.boekmenu body .boek-vak .inst-body .worp .worp-tekst { margin: 0; font-size: var(--m-klein) !important; line-height: 1.45 !important; color: var(--inkt-2); }
+html.boekmenu body .inst-body .worp .naamvak { height: 3.1cqw; overflow: hidden; align-self: start; }
+html.boekmenu body .boek-vak .inst-body .worp .naamvak :is(textarea, .naamlaag, .naamlaag *) { font-size: var(--m-klein) !important; line-height: 1.45 !important; }
+html.boekmenu body .boek-vak .inst-body .worp .naamvak textarea { height: 3.1cqw !important; min-height: 0 !important; width: 100%; padding: 0 !important; margin: 0; border: 0 !important; resize: none; overflow-y: auto; background: rgba(43,29,18,.05) !important; }
+html.boekmenu body .inst-body .worp .naamvak .naamlaag { padding: 0 !important; }
+html.boekmenu body .inst-body .worp-voet { display: flex; flex-wrap: wrap; gap: .2cqw 1.6cqw; justify-content: space-between; align-items: baseline; }
+html.boekmenu body .inst-body .worp-voet .naamknoppen { display: flex; gap: 1cqw; margin: 0; }
+html.boekmenu body .boek-vak .inst-body .worp-voet * { font-size: var(--m-klein) !important; }
+
+/* telefoon: de hint over de muis viel over de knop van het openingsscherm, en een tik zet het geluid daar vanzelf aan */
+@media (max-width: 700px) { html.boekmenu body .klik-melding { display: none !important; } }
